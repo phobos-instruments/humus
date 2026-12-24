@@ -22,15 +22,20 @@ bool PatcherCanvas::beginPan(const juce::MouseEvent& e) {
 }
 
 void PatcherCanvas::mouseDown(const juce::MouseEvent& e) {
+    closeNoteEditor(true);
     auto p = modelPos(e);
     if (e.mods.isMiddleButtonDown() && beginPan(e)) return;
     grabKeyboardFocus();
 
     if (e.mods.isPopupMenu()) {
-        if (auto n = hitNode(p); !n.empty()) {
+        if (frontAnnotation(hitAnnotation(p, true))) {
+            showAddMenu(p, e.getScreenPosition());
+        } else if (auto n = hitNode(p); !n.empty()) {
             if (!selection_.count(n)) { select(n); notifySelection(); refresh(); }
             if (isPodBox(n)) showPodMenu(n, e.getScreenPosition());
             else             showNodeMenu(n, e.getScreenPosition());
+        } else if (Bent dot; hitBend(p, dot)) {
+            showCordMenu(dot.line.cord, p, e.getScreenPosition(), dot.index);
         } else if (Edge ce; hitCord(p, ce)) {
             std::string sn, dn;
             int sp, dp;
@@ -57,6 +62,8 @@ void PatcherCanvas::mouseDown(const juce::MouseEvent& e) {
         return;
     }
 
+    if (pressFrontAnnotation(e, p)) return;
+
     std::string node; int port; bool isOutlet, isMidi, isVideo, isControl;
     if (hitPort(p, node, port, isOutlet, isMidi, isVideo, isControl)) {
         if (beginGrab({node, port, isOutlet, isMidi, isVideo, isControl}, p, e.mods)) return;
@@ -68,14 +75,7 @@ void PatcherCanvas::mouseDown(const juce::MouseEvent& e) {
     }
 
     const bool additive = e.mods.isShiftDown() || e.mods.isCommandDown();
-    Edge ce;
-    if (hitCord(p, ce)) {
-        if (additive) {
-            toggleCord(ce);
-        } else {
-            selectedCords_ = {ce};
-            selection_.clear(); primary_.clear(); notifySelection();
-        }
+    if ((!additive && pressBend(e, p)) || pressCord(p, additive)) {
         refresh();
         return;
     }
@@ -84,6 +84,7 @@ void PatcherCanvas::mouseDown(const juce::MouseEvent& e) {
     std::string n = hitNode(p);
 
     if (n.empty()) {
+        if (pressAnnotation(e, p)) return;
         if (e.getNumberOfClicks() >= 2) {
             drag_ = Drag::None;
             openQuickAdd(p, e.getScreenPosition());
@@ -97,7 +98,7 @@ void PatcherCanvas::mouseDown(const juce::MouseEvent& e) {
         if (selection_.count(n)) selection_.erase(n); else selection_.insert(n);
         primary_ = selection_.empty() ? "" : n;
     } else {
-        if (!selection_.count(n)) { selection_.clear(); selection_.insert(n); }
+        if (!selection_.count(n)) { selection_.clear(); selection_.insert(n); noteSelection_.clear(); }
         primary_ = n;
     }
     notifySelection();
@@ -110,6 +111,8 @@ void PatcherCanvas::mouseDown(const juce::MouseEvent& e) {
     dragLead_ = n;
     origPos_.clear();
     for (auto& s : selection_) origPos_[s] = host_.position(s);
+    captureNotes({});
+    captureCarriedBends();
     refresh();
 }
 
@@ -121,11 +124,17 @@ void PatcherCanvas::mouseDrag(const juce::MouseEvent& e) {
         return;
     }
     if (drag_ != Drag::None) autoScrollWhileDragging(e);
-    if (drag_ == Drag::Move) {
-        const bool hasLead = origPos_.count(dragLead_) > 0;
-        const auto d = snapMove(modelPos(e) - dragStart_, hasLead ? origPos_[dragLead_] : juce::Point<int>(),
-                                e.mods.isAltDown() || !hasLead);
+    if (drag_ == Drag::Resize) {
+        resizeNote(modelPos(e), e.mods.isShiftDown());
+        refresh();
+    } else if (drag_ == Drag::Move) {
+        const auto lead = moveLead();
+        const auto d = snapMove(modelPos(e) - dragStart_, lead.value_or(juce::Point<int>()),
+                                e.mods.isAltDown() || !lead.has_value());
+        pushMoveUndoOnce(d);
         for (auto& kv : origPos_) host_.setPosition(kv.first, kv.second + d);
+        moveNotes(d);
+        moveCarriedBends(d);
         updateDragHints();
         refresh();
     } else if (drag_ == Drag::Cord) {
@@ -137,6 +146,8 @@ void PatcherCanvas::mouseDrag(const juce::MouseEvent& e) {
         refresh();
     } else if (drag_ == Drag::Grab) {
         dragGrab(modelPos(e));
+    } else if (drag_ == Drag::Bend) {
+        dragBend(modelPos(e), e.mods.isAltDown(), e.mods.isCommandDown());
     } else if (drag_ == Drag::Select || drag_ == Drag::CordBand) {
         dragBand(modelPos(e));
     }
@@ -172,10 +183,14 @@ void PatcherCanvas::mouseUp(const juce::MouseEvent& e) {
         commitDragHints();
     } else if (drag_ == Drag::Grab) {
         dropGrab(modelPos(e), e.mods);
+    } else if (drag_ == Drag::Bend) {
+        dropBend();
     }
-    if (drag_ == Drag::Pan || drag_ == Drag::Grab || drag_ == Drag::Cord)
+    if (drag_ == Drag::Pan || drag_ == Drag::Grab || drag_ == Drag::Cord || drag_ == Drag::Bend)
         setMouseCursor(juce::MouseCursor::NormalCursor);
     drag_ = Drag::None;
+    noteOrig_.clear();
+    origBends_.clear();
     refused_ = false;
     dragNode_.clear();
     cordTarget_ = false;
@@ -209,9 +224,17 @@ void PatcherCanvas::mouseMove(const juce::MouseEvent& e) {
         hoverCord_ = ce;
         changed = true;
     }
+    if (h) moveGrip(p);
 
     const bool grab = ph && grabbable({node, port, isOutlet, isMidi, isVideo, isControl}, e.mods);
-    setMouseCursor(grab ? juce::MouseCursor::DraggingHandCursor
+    const bool overBox = ph || h || !hitNode(p).empty();
+    hoverAnnotation(p, overBox);
+    if (const auto grip = gripAt(p); !grip.empty() && (frontAnnotation(grip) || !overBox)) {
+        setMouseCursor(gripCursor(grip, p));
+        if (changed) refresh();
+        return;
+    }
+    setMouseCursor(grab || (h && gripOnDot_) ? juce::MouseCursor::DraggingHandCursor
                    : (ph || h) ? juce::MouseCursor::PointingHandCursor
                    : (e.mods.isAltDown() && hitNode(p).empty())
                        ? juce::MouseCursor::CrosshairCursor
@@ -271,10 +294,13 @@ juce::String PatcherCanvas::getTooltip() {
     if (portHover_) {
         const auto kind = hoverPortMidi_ ? PortKind::Midi : hoverPortVideo_ ? PortKind::Video : PortKind::Audio;
         juce::String t = juce::String(hoverPortNode_) + dash() + portWord(kind, hoverPortOut_, hoverPort_ + 1);
-        if (!hoverPortMidi_ && !hoverPortVideo_)
-            if (const auto label = portName(hoverPortNode_, hoverPort_, hoverPortOut_); !label.empty())
+        if (!hoverPortMidi_) {
+            const auto label = hoverPortVideo_ ? videoPortName(hoverPortNode_, hoverPort_, hoverPortOut_)
+                                               : portName(hoverPortNode_, hoverPort_, hoverPortOut_);
+            if (!label.empty())
                 t = juce::String(hoverPortNode_) + dash() + juce::String(label) + "  ("
-                    + portWord(PortKind::Audio, hoverPortOut_, hoverPort_ + 1) + ")";
+                    + portWord(kind, hoverPortOut_, hoverPort_ + 1) + ")";
+        }
         std::string node = hoverPortNode_;
         int port = hoverPort_;
         realPort(hoverPortNode_, hoverPort_, hoverPortOut_, hoverPortMidi_, node, port);

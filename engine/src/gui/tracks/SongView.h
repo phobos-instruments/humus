@@ -26,6 +26,7 @@
 #include "gui/tracks/TracksGeometry.h"
 #include "gui/pianoroll/NoteEdit.h"
 #include "gui/tracks/TimelineChips.h"
+#include "gui/tracks/TrackMeter.h"
 #include "gui/tracks/BlockLaneGesture.h"
 #include "gui/tracks/TimelineItems.h"
 #include "gui/tracks/TracksLayout.h"
@@ -96,6 +97,8 @@ public:
     std::string addTrack(bool audio, const std::string& target);
     std::string addMidiTrack();
     void showAddTrackMenu(juce::Point<int> screenPos);
+    enum class NewTrack { Audio = 1, Midi = 3, Video = 4 };
+    std::string makeTrack(NewTrack kind);
     void placeTracedMelody(const ClipEditor::ClipInfo& ci, const std::vector<NoteEvent>& notes);
     int placeMidiFile(const std::string& node, int atTick, const juce::File& f);
     std::string dropTargetMidiNode(int y);
@@ -116,6 +119,10 @@ public:
                     double b0, double v0, double b1, double v1);
     void pencilStep(const std::string& node, const std::string& param, double beat, double v);
     int clipIndexOfId(const std::string& node, int id) const;
+    enum class GhostChoice { RemoveLoop = 1, CopyHere };
+    static juce::PopupMenu ghostMenu();
+    void applyGhostChoice(GhostChoice choice, const std::string& node, int clipId, int repeatStart);
+    int ghostAtForTest(int row, juce::Point<int> p, int& repeatStart) const { return ghostAt(row, p, repeatStart); }
     void setClipboard(PatternChannel data, int spanTicks);
     bool pasteClipboardInto(const std::string& node, int atTick);
 
@@ -147,6 +154,16 @@ public:
     void setNodeMutedForTest(const std::string& n, bool m) { setNodeMuted(n, m); }
     juce::Rectangle<int> muteBoxForTest(int row) const { return muteBox(row); }
     juce::Rectangle<int> soloBoxForTest(int row) const { return soloBox(row); }
+    juce::Rectangle<int> recBoxForTest(int row) const { return recBox(row); }
+    juce::Rectangle<int> autoSwitchBoxForTest(int row) const { return autoSwitchBox(row); }
+    const char* mapTargetForTest(int row, juce::Point<int> p) const { return headerMapTarget(row, p); }
+    juce::Rectangle<int> meterBoxForTest(int row) const { return meterBox(row); }
+    trackmeter::Source meterSourceForTest(int row) const { return meterSourceOf(row); }
+    void feedMeterForTest(int row, float peak) { meters_[rows_[(size_t) row]].take(peak, 0.0); }
+    float meterFillForTest(int row) const {
+        const auto it = meters_.find(rows_[(size_t) row]);
+        return it != meters_.end() ? it->second.fill() : 0.0f;
+    }
     juce::Rectangle<int> chipBoundsForTest(int row, const ClipEditor::ClipInfo& ci) const {
         return clipChipBounds(row, ci);
     }
@@ -191,7 +208,11 @@ private:
     void showInputMenu(const std::string& node, juce::Point<int> screen);
 public:
     void pollInputLights();
+    void pollMeters();
 private:
+    trackmeter::Source meterSourceOf(int row) const;
+    void paintRowMeter(juce::Graphics& g, int row) const;
+    bool recordParamOn(const std::string& node) const;
     void traceRows(const char* what) const;
     void traceSel(const char* what, const juce::MouseEvent&) const;
 
@@ -222,9 +243,13 @@ private:
     juce::Rectangle<int> podFoldBox(const trackslayout::Slot& s) const {
         return {2, s.y + (s.h - 12) / 2, 12, 12};
     }
-    juce::Rectangle<int> muteBox(int row) const { return {kStripW - 78, rowTop(row) + 4, 22, 14}; }
-    juce::Rectangle<int> soloBox(int row) const { return {kStripW - 54, rowTop(row) + 4, 22, 14}; }
-    juce::Rectangle<int> recBox(int row) const { return {kStripW - 28, rowTop(row) + 4, 22, 14}; }
+    static constexpr int kMeterW = 6, kMeterRoom = kMeterW + 6;
+    juce::Rectangle<int> muteBox(int row) const { return {kStripW - 72 - kMeterRoom, rowTop(row) + 4, 22, 14}; }
+    juce::Rectangle<int> soloBox(int row) const { return {kStripW - 48 - kMeterRoom, rowTop(row) + 4, 22, 14}; }
+    juce::Rectangle<int> recBox(int row) const { return {kStripW - 22 - kMeterRoom, rowTop(row) + 4, 22, 14}; }
+    juce::Rectangle<int> meterBox(int row) const {
+        return {kStripW - kMeterW - 3, rowTop(row) + 4, kMeterW, juce::jmax(0, rowH_ - 9)};
+    }
     juce::Rectangle<int> foldBox(int row) const { return {2, rowTop(row) + 4, 14, 14}; }
     int chipX(int row) const { return hasLanes(row) && !wantsBoxRow(row) ? 32 : 18; }
     juce::Rectangle<int> inputBox(int row) const {
@@ -235,11 +260,18 @@ private:
     }
     juce::Rectangle<int> destRect(int row, const std::string& node) const {
         if (rowH_ < kDestChipBottom) return {};
-        return timelinechrome::midiDestChipRect({chipX(row), rowTop(row) + 37, kStripW - 8 - chipX(row), 17},
+        return timelinechrome::midiDestChipRect({chipX(row), rowTop(row) + 37, kStripW - kMeterRoom - 2 - chipX(row), 17},
                                                 host().model(), node);
     }
     juce::Rectangle<int> destBox(int row, const std::string& node) const { return destRect(row, node).expanded(2); }
-    juce::Rectangle<int> heldBox(int row) const { return {kStripW - 22, rowTop(row) + 21, 14, 13}; }
+    juce::Rectangle<int> heldBox(int row) const { return {kStripW - 16 - kMeterRoom, rowTop(row) + 21, 14, 13}; }
+    static constexpr int kAutoSwitchBottom = 35;
+    juce::Rectangle<int> autoSwitchBox(int row) const {
+        if (rowH_ < kAutoSwitchBottom) return {};
+        return {2, rowTop(row) + 21, 14, 13};
+    }
+    bool hasAutoSwitch(int row) const;
+    const char* headerMapTarget(int row, juce::Point<int> p) const;
     juce::Rectangle<int> heldLaneBox(const trackslayout::Slot& s) const {
         return {kStripW - 28, s.y + (s.h - 13) / 2, 14, 13};
     }
@@ -281,11 +313,20 @@ private:
     void paintNotes(juce::Graphics&, juce::Rectangle<int> b, int clipLeft,
                     const std::string& node, const ClipEditor::ClipInfo& ci,
                     juce::Colour accent);
+    struct Ghost { int repeatStart = 0; int from = 0; int to = 0; };
+    std::vector<Ghost> ghostsOf(const std::string& node, const ClipEditor::ClipInfo& ci,
+                                int fromTick, int toTick) const;
+    void paintGhosts(juce::Graphics&, const std::string& node, const ClipEditor::ClipInfo& ci,
+                     juce::Rectangle<int> clipRect, juce::Colour fill, juce::Colour ink);
+    int ghostAt(int row, juce::Point<int> p, int& repeatStart) const;
+    bool selectGhostOwner(int row, juce::Point<int> p);
+    bool showGhostMenuAt(int row, juce::Point<int> p, juce::Point<int> screenPos);
     double clipSecondsAtX(const ClipEditor::ClipInfo& ci, int x) const;
 
     void mouseDownAt(const juce::MouseEvent&);
     bool mouseDownAutoLane(const juce::MouseEvent&, juce::Point<int> p);
     void mouseDownHeader(const juce::MouseEvent&, int row, juce::Point<int> p);
+    void selectFromHeader(const juce::MouseEvent&, int row, juce::Point<int> p);
     void mouseDownBody(const juce::MouseEvent&, int row, juce::Point<int> p);
     bool mouseDownBoxRow(const juce::MouseEvent&, juce::Point<int> p);
     void mouseDragAt(const juce::MouseEvent&);
@@ -333,6 +374,7 @@ private:
     int boxAt(int row, juce::Point<int> p, bool& leftEdge, bool& rightEdge) const;
     bool nodeHasMuteParam(const std::string& node) const;
     bool nodeMuted(const std::string& node) const;
+    bool hasChannel(const std::string& node) const;
     void setNodeMuted(const std::string& node, bool muted);
     double takeStartBeat(const std::string& node) const;
     bool rowRecording(int row) const;
@@ -471,6 +513,8 @@ private:
     std::set<std::string> expanded_;
     std::map<std::string, unsigned> inputSeen_;
     std::map<std::string, double> inputLitAt_;
+    std::map<std::string, trackmeter::Ballistics> meters_;
+    double meterAt_ = 0.0;
     std::set<std::string> collapsedPods_;
     std::vector<trackslayout::Slot> slots_;
     int rowH_ = kRowHDefault;

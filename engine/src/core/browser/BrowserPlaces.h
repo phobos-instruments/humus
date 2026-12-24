@@ -28,10 +28,11 @@ struct PlaceRoots {
     std::string presets;
     std::vector<NamedFolder> computer;
     std::string home;
+    std::string downloads;
 };
 
 struct Place {
-    enum class Type { Recent, Favourites, Projects, Shelf, Recordings, Presets, Watched, Collection, Folder };
+    enum class Type { Recent, Favourites, Projects, Shelf, Recordings, Presets, Watched, Collection, Folder, Downloads };
     Type type = Type::Recent;
     std::string path;
     std::string name;

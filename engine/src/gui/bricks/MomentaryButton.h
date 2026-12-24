@@ -10,6 +10,7 @@
 #include "gui/editor/MomentaryPress.h"
 #include "gui/style/Colours.h"
 #include "gui/style/IconGlyph.h"
+#include "gui/style/LitPad.h"
 #include "gui/style/LookAndFeel.h"
 
 namespace hum {
@@ -39,10 +40,17 @@ public:
         repaint();
     }
     std::optional<IconGlyph> icon() const { return icon_; }
+    void wearLitPad(int family, bool primary = false) {
+        litPad_ = true;
+        litFamily_ = family;
+        primary_ = primary;
+        repaint();
+    }
 
     bool confirmHold() const { return press_.confirmHold(); }
 
     static constexpr float kDimAlpha = 0.35f;
+    static constexpr float kPrimaryCorner = 6.0f, kPrimaryFont = 18.0f, kPrimaryIcon = 0.62f;
     const std::string& param() const { return param_; }
 
     void setWriter(std::function<void(double)> write, std::function<int()> coverTicks) {
@@ -59,7 +67,47 @@ public:
         }
     }
 
+    void showLocked(bool locked) {
+        if (locks_ && locked_ == locked) return;
+        locks_ = true;
+        locked_ = locked;
+        repaint();
+    }
+
+    void paintPrimary(juce::Graphics& g, bool over, bool held) {
+        const auto accent = litFamily_ >= 0 ? Palette::familyAccent((Family) litFamily_) : Palette::accent;
+        const auto lit = LitPad::lamp(accent);
+        const auto r = getLocalBounds().toFloat().reduced(1.0f).translated(0.0f, held ? 1.0f : 0.0f);
+        const auto face = held ? lit.brighter(0.15f) : (over ? lit.brighter(0.06f) : lit);
+        g.setGradientFill(juce::ColourGradient(face.brighter(0.3f), r.getX(), r.getY(), face.darker(0.1f), r.getX(), r.getBottom(), false));
+        g.fillRoundedRectangle(r, kPrimaryCorner);
+        g.setColour(ink::lit::shadow.withAlpha(alpha::dim));
+        g.drawRoundedRectangle(r, kPrimaryCorner, 1.0f);
+        const auto ink = LitPad::inkOn(lit, lit);
+        g.setColour(ink);
+        if (icon_) {
+            const float side = juce::jmin(r.getWidth(), r.getHeight()) * kPrimaryIcon;
+            drawIconGlyph(g, *icon_, r.withSizeKeepingCentre(side, side), ink, isEnabled());
+            return;
+        }
+        g.setFont(juce::FontOptions(juce::jmin(kPrimaryFont, r.getHeight() * 0.45f), juce::Font::bold));
+        g.drawFittedText(getButtonText(), r.toNearestInt().reduced(4, 0), juce::Justification::centred, 1, 0.8f);
+    }
+
     void paintButton(juce::Graphics& g, bool over, bool down) override {
+        const bool held = getToggleState() || down;
+        if (litPad_ && primary_) {
+            paintPrimary(g, over, held);
+            return;
+        }
+        if (litPad_) {
+            const auto accent = litFamily_ >= 0 ? Palette::familyAccent((Family) litFamily_) : Palette::accent;
+            LitPad::paintCap(g, getLocalBounds().toFloat(), LitPad::Look{icon_, icon_ ? juce::String() : getButtonText()},
+                             locks_ ? locked_ : held, over, down, LitPad::lamp(accent), LitPad::unlit(accent),
+                             locks_ && held && !locked_);
+            paintConfirm(g);
+            return;
+        }
         if (!icon_) {
             juce::TextButton::paintButton(g, over, down);
             paintConfirm(g);
@@ -98,6 +146,10 @@ protected:
     }
 
 private:
+    bool litPad_ = false;
+    bool primary_ = false;
+    bool locks_ = false, locked_ = false;
+    int litFamily_ = -1;
     void syncTimer() {
         if (press_.takeRestart()) startTimerHz(momentary::kTicksPerSecond);
         else if (!press_.running()) stopTimer();

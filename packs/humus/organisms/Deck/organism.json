@@ -7,6 +7,172 @@
         "deck"
       ],
       "category": "Players",
+      "actions": [
+        {
+          "name": "cues",
+          "permission": "read",
+          "description": "Where the deck's cue and hot cues sit, in seconds of the track. A hot cue that is not set is left out.",
+          "input": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          },
+          "output": {
+            "type": "object",
+            "properties": {
+              "said": {
+                "type": "string"
+              },
+              "cue": {
+                "type": "number",
+                "description": "The cue, in seconds"
+              },
+              "track_seconds": {
+                "type": "number",
+                "description": "The loaded track's length; 0 when none is loaded"
+              }
+            },
+            "required": [
+              "said",
+              "cue",
+              "track_seconds"
+            ],
+            "additionalProperties": {
+              "type": "number",
+              "description": "hot_cue_1 to hot_cue_8, in seconds, for each one set"
+            }
+          }
+        },
+        {
+          "name": "set_cue",
+          "permission": "edit",
+          "description": "Put the cue or a hot cue at a time in the loaded track, such as the drop or the first vocal.",
+          "input": {
+            "type": "object",
+            "properties": {
+              "cue": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 8,
+                "description": "0 for the cue, 1 to 8 for a hot cue"
+              },
+              "seconds": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Where, in seconds from the track's start"
+              },
+              "snap": {
+                "type": "boolean",
+                "description": "Move it to the nearest beat of the deck's grid (default false)"
+              }
+            },
+            "required": [
+              "cue",
+              "seconds"
+            ],
+            "additionalProperties": false
+          },
+          "output": {
+            "type": "object",
+            "properties": {
+              "said": {
+                "type": "string"
+              },
+              "cue": {
+                "type": "integer"
+              },
+              "seconds": {
+                "type": "number",
+                "description": "Where it landed, after snapping"
+              }
+            },
+            "required": [
+              "said",
+              "cue",
+              "seconds"
+            ]
+          }
+        },
+        {
+          "name": "clear_cue",
+          "permission": "edit",
+          "description": "Take a hot cue away.",
+          "input": {
+            "type": "object",
+            "properties": {
+              "cue": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 8,
+                "description": "The hot cue, 1 to 8"
+              }
+            },
+            "required": [
+              "cue"
+            ],
+            "additionalProperties": false
+          },
+          "output": {
+            "type": "object",
+            "properties": {
+              "said": {
+                "type": "string"
+              },
+              "cue": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "said",
+              "cue"
+            ]
+          }
+        },
+        {
+          "name": "jump_to_cue",
+          "permission": "transport",
+          "description": "Send the deck's playhead to the cue or a hot cue, and start it playing unless play is false.",
+          "input": {
+            "type": "object",
+            "properties": {
+              "cue": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 8,
+                "description": "0 for the cue, 1 to 8 for a hot cue"
+              },
+              "play": {
+                "type": "boolean",
+                "description": "Start playing from there (default true)"
+              }
+            },
+            "required": [
+              "cue"
+            ],
+            "additionalProperties": false
+          },
+          "output": {
+            "type": "object",
+            "properties": {
+              "said": {
+                "type": "string"
+              },
+              "cue": {
+                "type": "integer"
+              },
+              "seconds": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "said",
+              "cue",
+              "seconds"
+            ]
+          }
+        }
+      ],
       "params": [
         {
           "name": "File",
@@ -387,6 +553,13 @@
         },
         {
           "name": "Roll_1",
+          "min": 0.0,
+          "max": 1.0,
+          "def": 0.0,
+          "bool": true
+        },
+        {
+          "name": "RollLatch",
           "min": 0.0,
           "max": 1.0,
           "def": 0.0,

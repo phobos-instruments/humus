@@ -56,7 +56,7 @@ void Helix::reset() {
         stretch_[t].reset();
     }
     prevRolling_ = false;
-    prevPlayAll_ = prevStopAll_ = false;
+    prevPlayAll_ = prevStopAll_ = prevClearAll_ = prevRevAll_ = prevHalfAll_ = false;
     expectBeats_ = 0.0;
 }
 
@@ -90,6 +90,11 @@ void Helix::process(const float* const* in, int numIn, float* const* out, int nu
     const bool rolling = transport.playing() && spb > 0.0;
     const bool frozen = params.get("Follow", 1.0) >= 0.5 && !transport.playing();
 
+    const bool muteAll = params.get("MuteAll", 0.0) >= 0.5;
+    const bool clearAll = params.get("ClearAll", 0.0) >= 0.5;
+    const bool clearAllPressed = clearAll && !prevClearAll_;
+    prevClearAll_ = clearAll;
+
     bool anySolo = false;
     for (int t = 0; t < kStrands; ++t)
         anySolo = anySolo || strandParams_[(size_t) t].solo.on(params);
@@ -107,6 +112,13 @@ void Helix::process(const float* const* in, int numIn, float* const* out, int nu
     const double bar = transport.beatsPerBar();
     const Grid playAllGrid = gridFor(master.playSync, -1, beats0, bar, spb);
     const Grid stopAllGrid = gridFor(master.stopSync, -1, beats0, bar, spb);
+    const bool revAll = params.get("RevAll", 0.0) >= 0.5;
+    const bool halfAll = params.get("HalfAll", 0.0) >= 0.5;
+    const bool revAllMoved = revAll != prevRevAll_;
+    const bool halfAllMoved = halfAll != prevHalfAll_;
+    prevRevAll_ = revAll;
+    prevHalfAll_ = halfAll;
+    const Grid flipAllGrid = revAllMoved || halfAllMoved ? gridFor(flipAllSync(), -1, beats0, bar, spb) : Grid {};
 
     std::array<int, kStrands> pendAt {}, revAt {}, halfAt {};
     for (int t = 0; t < kStrands; ++t) {
@@ -120,7 +132,7 @@ void Helix::process(const float* const* in, int numIn, float* const* out, int nu
                 s.pos = (double) ((s.slice - 1) * (s.len / kSlices));
             s.slicePrev = s.slice;
         }
-        const bool audible = !sp.mute.on(params) && (!anySolo || sp.solo.on(params));
+        const bool audible = !muteAll && !sp.mute.on(params) && (!anySolo || sp.solo.on(params));
         if (!audible) s.level = 0.0f;
         const int sync = syncOf(t);
         const bool rec = sp.rec.on(params);
@@ -140,22 +152,21 @@ void Helix::process(const float* const* in, int numIn, float* const* out, int nu
         if (jumped) anchorToTransport(s, sync, beats0, spb);
 
         const Grid grid = gridFor(sync, t, beats0, bar, spb);
-        const bool quant = sync != 0 && rolling && s.len > 0
-                           && (s.state == SState::Play || s.state == SState::Dub);
+        const bool looping = rolling && s.len > 0 && (s.state == SState::Play || s.state == SState::Dub);
 
-        auto latch = [&](bool want, bool have, int& pend, double& beat, auto&& apply) {
+        auto latch = [&](bool want, bool have, int& pend, double& beat, const Grid& at, auto&& apply) {
             if (want == have) { pend = -1; return; }
             if (pend == (want ? 1 : 0)) return;
-            if (!quant || grid.inGrace) { apply(s, want); pend = -1; return; }
+            if (!looping || at.sync == 0 || at.inGrace) { apply(s, want); pend = -1; return; }
             pend = want ? 1 : 0;
-            beat = grid.nextLine;
+            beat = at.nextLine;
         };
-        latch(rev, s.reverse, s.revPend, s.revBeat,
+        latch(rev || revAll, s.reverse, s.revPend, s.revBeat, revAllMoved ? flipAllGrid : grid,
               [this](Strand& x, bool v) { applyRev(x, v); });
-        latch(half, s.half, s.halfPend, s.halfBeat,
+        latch(half || halfAll, s.half, s.halfPend, s.halfBeat, halfAllMoved ? flipAllGrid : grid,
               [this](Strand& x, bool v) { applyHalf(x, v); });
 
-        if (clear && !s.prevClear) clearStrand(s);
+        if ((clear && !s.prevClear) || clearAllPressed) clearStrand(s);
         if (undo && !s.prevUndo) undoPress(s);
         if (redo && !s.prevRedo) redoPress(s);
 

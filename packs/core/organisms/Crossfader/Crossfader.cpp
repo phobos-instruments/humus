@@ -8,15 +8,6 @@
 
 namespace hum {
 
-namespace {
-float cutTarget(float fade, bool cutA, bool cutB) {
-    if (cutA && cutB) return 0.5f;
-    if (cutA) return 0.0f;
-    if (cutB) return 1.0f;
-    return fade;
-}
-}
-
 void Crossfader::process(const float* const* in, int numIn,
                          float* const* out, int numOut,
                          int numSamples, const Transport&) {
@@ -25,9 +16,7 @@ void Crossfader::process(const float* const* in, int numIn,
     const float trimB = (float) params.get("TrimB", 1.0);
     const float fade = (float) params.get("Fade", 0.5);
     const float curve = (float) params.get("Curve", 0.0);
-    const float target = cutTarget(fade,
-                                   params.get("CutA", 0.0) >= 0.5,
-                                   params.get("CutB", 0.0) >= 0.5);
+    const float target = crossfadeCut(fade, params.get("CutA", 0.0) >= 0.5, params.get("CutB", 0.0) >= 0.5);
     const double cutMs = std::max(0.0, params.get("CutTime", 0.0));
     const float step = cutMs <= 0.0 ? 1.0f : (float) (1000.0 / (cutMs * sampleRate_));
     if (!seeded_) {

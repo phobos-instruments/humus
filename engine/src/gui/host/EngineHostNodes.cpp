@@ -47,13 +47,27 @@ const Organism* EngineHost::liveNode(const std::string& name) {
     return graph_ ? graph_->find(name) : nullptr;
 }
 
+const Organism* EngineHost::reclassProbe(const std::string& name) const {
+    const auto it = reclassProbes_.find(name);
+    return it != reclassProbes_.end() ? it->second.get() : nullptr;
+}
+
+const Organism* EngineHost::currentNode(const std::string& name) {
+    if (const auto* probe = reclassProbe(name)) return probe;
+    return graph_ ? graph_->find(name) : nullptr;
+}
+
 int EngineHost::inletsOf(const std::string& name) {
-    if (auto* c = liveNode(name)) return std::max(c->numAudioInputs(), countInlets(model_, name));
+    const auto* c = reclassProbe(name);
+    if (c == nullptr) c = liveNode(name);
+    if (c != nullptr) return std::max(c->numAudioInputs(), countInlets(model_, name));
     return countInlets(model_, name);
 }
 
 int EngineHost::outletsOf(const std::string& name) {
-    if (auto* c = liveNode(name)) return std::max(c->numAudioOutputs(), countOutlets(model_, name));
+    const auto* c = reclassProbe(name);
+    if (c == nullptr) c = liveNode(name);
+    if (c != nullptr) return std::max(c->numAudioOutputs(), countOutlets(model_, name));
     return countOutlets(model_, name);
 }
 
@@ -65,6 +79,21 @@ void EngineHost::nodeActivity(const std::string& name, float& audioPeak, float& 
     if (i < 0) return;
     audioPeak = graph_->nodeAudioActivity(i);
     midiCount = graph_->nodeMidiActivity(i);
+}
+
+float EngineHost::takeHeldPeak(const std::string& name) {
+    const int i = graph_ ? graph_->indexOf(name) : -1;
+    return i >= 0 ? graph_->takeNodeHeldPeak(i) : 0.0f;
+}
+
+float EngineHost::nodeOutputPeak(const std::string& name) {
+    const int i = graph_ && audioAlive() ? graph_->indexOf(name) : -1;
+    return i >= 0 ? graph_->nodeAudioActivity(i) : 0.0f;
+}
+
+float EngineHost::nodeInputPeak(const std::string& name) {
+    const int i = graph_ && audioAlive() ? graph_->indexOf(name) : -1;
+    return i >= 0 ? graph_->nodeInputActivity(i) : 0.0f;
 }
 
 bool EngineHost::armNodeCapture(int samples) {

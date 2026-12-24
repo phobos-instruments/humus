@@ -21,9 +21,17 @@ if(HUM_PLUGIN_EXPORT AND TARGET hum_interface)
     NEEDS_MIDI_OUTPUT TRUE
     COPY_PLUGIN_AFTER_BUILD FALSE
     VST3_AUTO_MANIFEST ${HUM_VST3_MANIFEST})
+  # Where the DAW's open project lives: read from the host window on macOS,
+  # unknown elsewhere until each DAW is mapped.
+  if(APPLE)
+    set(HUM_DAW_DOCUMENT_SOURCE src/plugin/DawDocumentMac.mm)
+  else()
+    set(HUM_DAW_DOCUMENT_SOURCE src/plugin/DawDocumentNone.cpp)
+  endif()
   target_sources(Humus PRIVATE src/plugin/HumusProcessor.cpp src/plugin/HumusEditor.cpp src/plugin/HumusEntry.cpp
                                src/plugin/PluginSession.cpp src/plugin/PatchPanes.cpp
-                               src/plugin/VideoWindows.cpp src/plugin/DesktopSession.cpp)
+                               src/plugin/VideoWindows.cpp src/plugin/DesktopSession.cpp
+                               src/plugin/SessionLoops.cpp ${HUM_DAW_DOCUMENT_SOURCE})
   target_include_directories(Humus PRIVATE src ${HUM_GENERATED_DIR})
   add_dependencies(Humus hum_build_id)
   target_link_libraries(Humus PRIVATE hum_interface juce::juce_audio_utils)
@@ -43,6 +51,19 @@ if(HUM_PLUGIN_EXPORT AND TARGET hum_interface)
     file(WRITE "${HUM_PLUGIN_EXPORTS}"
       "{\n  global: GetPluginFactory; ModuleEntry; ModuleExit;\n  local: *;\n};\n")
     target_link_options(Humus_VST3 PRIVATE "-Wl,--version-script=${HUM_PLUGIN_EXPORTS}")
+  endif()
+  # macOS merges a weak symbol that two loaded images both export, so the Humus
+  # plug-in inside the Humus app took the app's copy of a singleton for some
+  # calls and kept its own for others (Gitea #192: the interface ticker kept a
+  # closed editor's patcher and crashed on its next tick). Each format exports
+  # only the entry points its host calls, as on Linux.
+  if(APPLE)
+    set(HUM_VST3_EXPORTS "${CMAKE_CURRENT_BINARY_DIR}/humus-vst3-exports.txt")
+    file(WRITE "${HUM_VST3_EXPORTS}" "_GetPluginFactory\n_bundleEntry\n_bundleExit\n")
+    target_link_options(Humus_VST3 PRIVATE "-Wl,-exported_symbols_list,${HUM_VST3_EXPORTS}")
+    set(HUM_AU_EXPORTS "${CMAKE_CURRENT_BINARY_DIR}/humus-au-exports.txt")
+    file(WRITE "${HUM_AU_EXPORTS}" "_HumusAUFactory\n_JuceAUFactory\n")
+    target_link_options(Humus_AU PRIVATE "-Wl,-exported_symbols_list,${HUM_AU_EXPORTS}")
   endif()
   target_compile_definitions(Humus PUBLIC
     JUCE_WEB_BROWSER=0 JUCE_VST3_CAN_REPLACE_VST2=0)
@@ -96,12 +117,15 @@ if(HUM_PLUGIN_EXPORT AND TARGET hum_interface)
   if(HUM_HOSTING_TESTS AND HUM_TESTS)
     target_compile_definitions(hum_tests PRIVATE
       HUM_HUMUS_VST3_DIR="$<TARGET_FILE_DIR:Humus_VST3>/../../.."
+      HUM_HUMUS_VST3_BINARY="$<TARGET_FILE:Humus_VST3>"
       HUM_HAVE_HUMUS_PLUGIN=1)
     target_sources(hum_tests PRIVATE src/plugin/HumusProcessor.cpp src/plugin/HumusEditor.cpp src/plugin/PluginSession.cpp
                                      src/plugin/PatchPanes.cpp src/plugin/VideoWindows.cpp
-                                     src/plugin/DesktopSession.cpp
+                                     src/plugin/DesktopSession.cpp src/plugin/SessionLoops.cpp
+                                     ${HUM_DAW_DOCUMENT_SOURCE}
                                      tests/plugins/HostedPluginTests.cpp tests/plugins/HumusPluginDawTests.cpp
                                      tests/plugins/HumusPluginEditTests.cpp tests/plugins/HumusPluginSessionTests.cpp
+                                     tests/plugins/HumusPluginLoopTests.cpp
                                      tests/plugins/HumusPluginMidiTests.cpp
                                      tests/plugins/HumusPluginGuardTests.cpp
                                      tests/plugins/HumusPluginVideoTests.cpp

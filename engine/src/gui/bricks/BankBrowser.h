@@ -16,7 +16,9 @@
 #include "core/tuning/ScaleLibrary.h"
 #include "gui/app/AppSettings.h"
 #include "gui/bricks/RowMarquee.h"
+#include "gui/browser/BrowserPaint.h"
 #include "gui/common/Localisation.h"
+#include "gui/editor/files/BankFavourites.h"
 #include "gui/editor/files/BankRows.h"
 #include "gui/editor/files/BankSlotModels.h"
 #include "gui/style/Colours.h"
@@ -28,7 +30,7 @@ class BankBrowser : public juce::Component {
 public:
     using Row = files::BankRow;
     using Bucket = files::BankBucket;
-    static constexpr const char* kScalesKind = "Scales";
+    static constexpr const char* kScalesKind = banks::kScalesKind;
 
     static juce::String recentKey(const std::string& className) {
         return juce::String("banks.recent.")
@@ -87,6 +89,7 @@ public:
     static juce::String bucketLabel(Bucket bucket) {
         switch (bucket) {
             case Bucket::All:      return tr("bank-browser.source-all", "All");
+            case Bucket::Favourites: return tr("bank-browser.source-favourites", "Favourites");
             case Bucket::Recent:   return tr("bank-browser.source-recent", "Recent");
             case Bucket::Yours:    return tr("bank-browser.source-yours", "Yours");
             case Bucket::Imported: return tr("bank-browser.source-imported", "Imported");
@@ -147,6 +150,9 @@ public:
         for (const auto& ref : recentRefs(className)) add(fileRow(ref, true));
         if (!current.empty()) add(fileRow(current, false));
         describeScales(out, className, slot);
+        for (auto& row : out)
+            if (!row.missing && row.source != files::BankSource::Factory) row.file = banks::resolve(row.ref, className);
+        files::markBankFavourites(out, files::bankFavourites());
 
         std::sort(out.begin(), out.end(), [](const Row& a, const Row& b) {
             const auto ak = files::lowerAscii(a.kind), bk = files::lowerAscii(b.kind);
@@ -286,6 +292,9 @@ public:
         search_.setText(juce::String::fromUTF8(text.c_str()), true);
     }
     void clickRowForTest(int row, bool onCross) { pick(row, onCross ? kRowW - 6 : 20); }
+    void clickHeartForTest(int row) {
+        if (row >= 0 && row < (int) shown_.size()) pick(row, heartFrom(shown_[(size_t) row], 0) + kHeartW / 2);
+    }
     bool clearForTest() {
         if (!clearBtn_.isVisible()) return false;
         clearBtn_.onClick();
@@ -294,8 +303,11 @@ public:
 
 private:
     void rebuild() {
+        const auto was = bucket_ < (int) buckets_.size() ? buckets_[(size_t) bucket_].bucket : Bucket::All;
         buckets_ = files::bankBuckets(all_);
-        if (bucket_ >= (int) buckets_.size()) bucket_ = 0;
+        bucket_ = 0;
+        for (int i = 0; i < (int) buckets_.size(); ++i)
+            if (buckets_[(size_t) i].bucket == was) bucket_ = i;
         sources_.updateContent();
         sources_.selectRow(bucket_, true);
         kinds_.clear(juce::dontSendNotification);
@@ -326,10 +338,16 @@ private:
         refilter();
     }
 
-    void pick(int row, int x) {
+    void pick(int row, int x, int width = 0) {
         if (row < 0 || row >= (int) shown_.size()) return;
         const auto entry = shown_[(size_t) row];
-        const bool onCross = x >= crossFrom() && files::bankRowForgettable(entry);
+        const int heart = heartFrom(entry, width);
+        if (files::bankRowHearted(entry, files::bankFavourites()) && x >= heart && x < heart + kHeartW) {
+            files::toggleBankFavourite(all_, entry.ref, files::bankFavourites());
+            rebuild();
+            return;
+        }
+        const bool onCross = x >= (width > 0 ? width - kCrossW : crossFrom()) && files::bankRowForgettable(entry);
         if (onCross) {
             auto forget = onForget_;
             all_.erase(std::remove_if(all_.begin(), all_.end(),
@@ -351,7 +369,11 @@ private:
 
     int crossFrom() const {
         const int w = list_.getWidth() > 0 ? list_.getWidth() : kRowW;
-        return w - 18;
+        return w - kCrossW;
+    }
+
+    int heartFrom(const Row& e, int width) const {
+        return (width > 0 ? width : crossFrom() + kCrossW) - (files::bankRowForgettable(e) ? kCrossW : 0) - kHeartW;
     }
 
     struct SourceModel : juce::ListBoxModel {
@@ -384,10 +406,14 @@ private:
             g.setColour(Palette::textDim);
             g.setFont(juce::FontOptions(9.0f));
             g.drawText(files::bankBadge(e.kind), 6, 0, 40, h, juce::Justification::centredLeft, false);
-            const int cross = files::bankRowForgettable(e) ? 18 : 0;
+            const int cross = files::bankRowForgettable(e) ? kCrossW : 0;
+            const int heart = files::bankRowHearted(e, files::bankFavourites()) ? kHeartW : 0;
+            if (heart > 0)
+                browser::paint::drawHeart(g, juce::Rectangle<float>((float) (w - cross - heart), 0.0f, (float) heart, (float) h),
+                                 e.favourite, true);
             if (e.recent && !e.missing) {
                 g.setColour(Palette::accent);
-                g.fillEllipse((float) (w - cross) - 12.0f, (float) h * 0.5f - 2.0f, 4.0f, 4.0f);
+                g.fillEllipse((float) (w - cross - heart) - 12.0f, (float) h * 0.5f - 2.0f, 4.0f, 4.0f);
             }
             if (cross > 0) {
                 g.setColour(e.missing ? Palette::warnAmber() : Palette::textDim);
@@ -397,7 +423,7 @@ private:
             }
             g.setColour(e.missing ? Palette::warnAmber() : Palette::text);
             g.setFont(juce::FontOptions(12.0f));
-            const int room = w - 72 - cross;
+            const int room = w - 72 - cross - heart;
             const int nameW = e.detail.empty() ? room : std::min(room, kNameColumnW);
             g.drawText(juce::String::fromUTF8(e.name.c_str()), 50, 0, nameW, h,
                        juce::Justification::centredLeft, true);
@@ -419,7 +445,9 @@ private:
                        juce::Justification::centredLeft, false);
             g.restoreState();
         }
-        void listBoxItemClicked(int row, const juce::MouseEvent& e) override { owner.pick(row, e.x); }
+        void listBoxItemClicked(int row, const juce::MouseEvent& e) override {
+            owner.pick(row, e.x, e.eventComponent != nullptr ? e.eventComponent->getWidth() : 0);
+        }
         juce::String getTooltipForRow(int row) override {
             if (row < 0 || row >= (int) owner.shown_.size()) return {};
             const auto& e = owner.shown_[(size_t) row];
@@ -428,6 +456,8 @@ private:
                              + juce::String::fromUTF8(e.ref.c_str());
             if (e.missing)
                 return tr("bank-browser.gone", "Not found - click the cross to forget it: {ref}", {{"ref", ref}});
+            if (files::bankRowHearted(e, files::bankFavourites()) && !e.favourite)
+                return tr("bank-browser.heart", "Click the heart to keep it under Favourites: {ref}", {{"ref", ref}});
             if (files::bankRowForgettable(e))
                 return tr("bank-browser.unlink",
                           "Brought in from outside your library - the cross unlinks it: {ref}", {{"ref", ref}});
@@ -437,6 +467,7 @@ private:
     };
 
     static constexpr int kRecents = 8;
+    static constexpr int kCrossW = 18, kHeartW = 18;
     static constexpr int kNameColumnW = 118;
     static constexpr int kSourcesW = 104;
     static constexpr int kRowW = 420 - 12 - kSourcesW - 4;

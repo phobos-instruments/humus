@@ -35,7 +35,7 @@ struct Playhead {
 
 double clipTick(const std::vector<ClipSpan>& clips, int clip, double beats);
 Playhead playheadAt(const std::vector<ClipSpan>& clips, int clip, double beats, int durationTicks, bool playing);
-int durationOf(const std::vector<ClipSpan>& clips, int clip, int patternTicks);
+int durationOf(const std::vector<ClipSpan>& clips, int clip, int patternTicks, int emptyTicks);
 
 enum class LoopTap { CloseTake, Disarm, StartTake, Overdub };
 LoopTap loopTapFor(bool armed, bool takeOpen, bool hasNotes);
@@ -48,6 +48,7 @@ struct Geometry {
     int snap = 1;
     bool free = false;
     int barTicks = 1;
+    int beatTicks = 1;
 
     float tickToX(double tick) const { return (float) (gridLeft + tick * ppt); }
     int xToTick(float x) const { return (int) std::lround((x - gridLeft) / ppt); }

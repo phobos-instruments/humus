@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Gabriele Arcangelo Scalici (Phobos Instruments)
 // SPDX-License-Identifier: AGPL-3.0-only
 #pragma once
+#include <utility>
 #include <vector>
 
 #include <juce_gui_basics/juce_gui_basics.h>
@@ -11,7 +12,23 @@
 namespace hum {
 namespace help_detail {
 
-inline std::vector<Block> parseMarkdown(const juce::String& raw) {
+enum class Dialect { Help, Page };
+
+inline juce::String numberedMark(const juce::String& line) {
+    int digits = 0;
+    while (digits < line.length() && juce::CharacterFunctions::isDigit(line[digits])) ++digits;
+    if (digits == 0 || !line.substring(digits).startsWith(". ")) return {};
+    return line.substring(0, digits + 1);
+}
+
+inline bool firstParaSettled(const std::vector<Block>& blocks) {
+    for (size_t i = 0; i < blocks.size(); ++i)
+        if (blocks[i].kind == Block::Para && blocks[i].a.isNotEmpty())
+            return i + 1 < blocks.size() || !blocks[i].bullet;
+    return false;
+}
+
+inline std::vector<Block> parseMarkdown(const juce::String& raw, bool untilFirstPara = false, Dialect dialect = Dialect::Help) {
     juce::StringArray lines;
     lines.addLines(raw);
 
@@ -26,6 +43,7 @@ inline std::vector<Block> parseMarkdown(const juce::String& raw) {
     };
 
     for (int i = 0; i < lines.size(); ++i) {
+        if (untilFirstPara && firstParaSettled(blocks)) return blocks;
         const auto t = lines[i].trim();
         if (t.startsWith("```")) {
             flush();
@@ -77,10 +95,11 @@ inline std::vector<Block> parseMarkdown(const juce::String& raw) {
             continue;
         }
 
-        const bool bullet = t.startsWith("- ") || t.startsWith("* ");
-        const auto text = bullet ? t.substring(2).trim() : t;
+        const auto number = dialect == Dialect::Page ? numberedMark(t) : juce::String();
+        const bool bullet = t.startsWith("- ") || t.startsWith("* ") || number.isNotEmpty();
+        const auto text = number.isNotEmpty() ? t.substring(number.length()).trim() : bullet ? t.substring(2).trim() : t;
 
-        if (text.startsWith("**") && text.substring(2).contains("**")) {
+        if (dialect == Dialect::Help && text.startsWith("**") && text.substring(2).contains("**")) {
             const auto label = text.substring(2).upToFirstOccurrenceOf("**", false, false);
             const auto rest = text.substring(2).fromFirstOccurrenceOf("**", false, false).trim();
             if (rest.isNotEmpty()) {
@@ -98,6 +117,7 @@ inline std::vector<Block> parseMarkdown(const juce::String& raw) {
             Block b{Block::Para, tidy(text), {}};
             b.rich = true;
             b.bullet = true;
+            b.mark = number;
             blocks.push_back(std::move(b));
             continue;
         }
@@ -106,6 +126,12 @@ inline std::vector<Block> parseMarkdown(const juce::String& raw) {
     }
     flush();
     return blocks;
+}
+
+inline juce::String firstParagraph(const juce::String& raw) {
+    for (const auto& b : parseMarkdown(raw, true))
+        if (b.kind == Block::Para && b.a.isNotEmpty()) return b.a;
+    return {};
 }
 
 inline std::pair<juce::String, std::vector<Block>>
@@ -126,6 +152,34 @@ struct LinkSpan {
     int open = -1, mid = -1, close = -1;
     bool found() const { return close >= 0; }
 };
+
+using LinkAreas = std::vector<std::pair<juce::Rectangle<float>, juce::String>>;
+
+inline LinkAreas linkAreasOf(const juce::TextLayout& layout, const std::vector<TextLink>& links, juce::Point<float> origin) {
+    LinkAreas areas;
+    for (int l = 0; l < layout.getNumLines(); ++l) {
+        const auto& line = layout.getLine(l);
+        for (const auto* run : line.runs) {
+            if (run == nullptr || run->glyphs.isEmpty()) continue;
+            for (const auto& link : links) {
+                if (!link.chars.contains(run->stringRange.getStart())) continue;
+                const auto& first = run->glyphs.getReference(0);
+                const auto& last = run->glyphs.getReference(run->glyphs.size() - 1);
+                const float x0 = origin.x + line.lineOrigin.x + first.anchor.x;
+                const float x1 = origin.x + line.lineOrigin.x + last.anchor.x + last.width;
+                const float top = origin.y + line.lineOrigin.y - line.ascent;
+                areas.push_back({{x0, top, x1 - x0, line.ascent + line.descent}, link.url});
+            }
+        }
+    }
+    return areas;
+}
+
+inline juce::String urlIn(const LinkAreas& areas, juce::Point<float> p) {
+    for (const auto& [area, url] : areas)
+        if (area.contains(p)) return url;
+    return {};
+}
 
 inline bool isWebUrl(const juce::String& url) {
     return url.startsWith("https://") || url.startsWith("http://");

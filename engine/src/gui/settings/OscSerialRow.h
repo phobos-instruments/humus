@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Gabriele Arcangelo Scalici (Phobos Instruments)
 // SPDX-License-Identifier: AGPL-3.0-only
 #pragma once
+#include <algorithm>
 #include <string>
+#include <vector>
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
@@ -10,6 +12,8 @@
 #include "gui/host/MidiState.h"
 #include "gui/host/OscHost.h"
 #include "gui/common/Localisation.h"
+#include "gui/sheet/SheetButton.h"
+#include "gui/sheet/SheetCard.h"
 #include "hum/SerialPort.h"
 
 namespace hum {
@@ -35,12 +39,16 @@ public:
         addAndMakeVisible(baud_);
     }
 
+    static constexpr int kPortW = 220;
+    static constexpr int kBaudW = 110;
+    static constexpr int kGap = 8;
+
     void resized() override {
-        auto r = getLocalBounds();
-        enable_.setBounds(r.removeFromLeft(190));
-        port_.setBounds(r.removeFromLeft(200).reduced(0, 1));
-        r.removeFromLeft(8);
-        baud_.setBounds(r.removeFromLeft(100).reduced(0, 1));
+        auto r = getLocalBounds().withSizeKeepingCentre(getWidth(), sheet::kControlH);
+        enable_.setBounds(r.removeFromLeft(sheet::kWideLabelW));
+        port_.setBounds(r.removeFromLeft(std::min(kPortW, r.getWidth() - kGap - kBaudW)));
+        r.removeFromLeft(kGap);
+        baud_.setBounds(r.removeFromLeft(kBaudW));
     }
 
 private:
@@ -71,7 +79,7 @@ private:
     }
 
     SettingsHost* host_;
-    juce::ToggleButton enable_;
+    SheetTick enable_;
     juce::ComboBox port_, baud_;
     std::vector<std::string> devices_;
 

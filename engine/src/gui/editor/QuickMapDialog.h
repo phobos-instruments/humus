@@ -7,6 +7,8 @@
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
+#include "core/midi/MidiControl.h"
+#include "core/midi/MidiHold.h"
 #include "core/midi/MidiSource.h"
 #include "core/params/RangeEnd.h"
 #include "gui/common/Localisation.h"
@@ -21,6 +23,7 @@ class QuickMapDialog : public juce::Component, private juce::Timer {
 public:
     static void show(BrickHost& host, const std::string& organism, const std::string& param);
     static void close();
+    static void revertOpen();
     static bool isOpen();
 
     QuickMapDialog(BrickHost& host, std::string organism, std::string param);
@@ -40,13 +43,6 @@ public:
     void cancelForTest() { revert(); }
 
 private:
-    struct Remembered {
-        MidiSource source;
-        std::string param;
-        double min = 0.0, max = 1.0;
-        ControlShape shape;
-    };
-
     struct Slot {
         RangeEnd end = RangeEnd::Whole;
         std::string param;
@@ -75,6 +71,7 @@ private:
     void fitToSlots();
     void commit();
     void revert();
+    void restoreMap();
     void timerCallback() override;
     std::pair<double, double> bounds() const;
 
@@ -84,7 +81,8 @@ private:
     juce::ComboBox mode_;
     bool ranged_ = false;
     std::vector<std::unique_ptr<Slot>> slots_;
-    std::vector<Remembered> before_;
+    std::vector<MidiMapEntry> before_;
+    std::shared_ptr<const MidiHold> hold_;
     std::vector<std::string> devices_;
     juce::TextButton okBtn_{tr("quick-map.ok", "OK")}, cancelBtn_{tr("quick-map.cancel", "Cancel")};
     bool wasArmed_ = false;

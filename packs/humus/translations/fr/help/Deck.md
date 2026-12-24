@@ -6,15 +6,17 @@ Une platine DJ pour fichiers audio et vidéos : pitch fader, grille rythmique, r
 
 **Beatmatching** Charger un morceau détecte son BPM, sa grille et sa tonalité. Active Sync sur deux platines et toutes deux suivent le tempo du patch, en rythme avec chaque séquenceur et chaque delay du patch.
 
-**Vidéos** Charge une vidéo et la platine joue son son et envoie son image par la sortie vidéo ; l'image suit le plateau, scratch compris. PictureSync recale l'image par rapport au son, en millisecondes, si ton écran est en retard ou en avance.
+**Vidéos** Charge une vidéo et la platine joue son son et envoie son image par la sortie vidéo ; l'image suit le plateau, scratch compris, et un roll fait bégayer l'image avec le son pendant que le morceau continue dessous. PictureSync recale l'image par rapport au son, en millisecondes, si ton écran est en retard ou en avance.
 
 **Crête** Appuie sur Crête et la platine met en boucle la partie la plus forte du morceau pendant huit temps, en partant du temps qui la précède quand Quantize est activé, pour régler les niveaux sur le plus gros coup. Appuie encore pour la deuxième plus forte, et encore pour la troisième ; les trois sont marquées sur la vue d'ensemble. Le nombre à côté du bouton est l'échantillon le plus fort du morceau, et passe au rouge à pleine échelle. L'image d'une vidéo suit, donc sa scène la plus forte boucle aussi.
+
+**Roll** Maintiens l'un des pads de roll, un huitième, un quart, un demi ou un temps entier, et la platine répète ce bout du morceau depuis là où elle était, pendant que le morceau continue dessous ; lâche et elle reprend là où elle serait arrivée. Avec Latch, un appui verrouille le roll : il continue quand tu lâches, un autre pad change sa longueur, et appuyer de nouveau sur le pad allumé l'arrête. Un pad que tu maintiens affiche un anneau ; un pad verrouillé s'allume.
 
 **La tête de lecture partout** Fais un clic droit sur n'importe quel bouton rotatif du patch : la position, la vitesse et les secondes de la platine se trouvent sous Contrôler avec.
 
 ## Paramètres
 
-**File** Le fichier audio ou la vidéo que joue la platine.
+**File** Le fichier audio ou la vidéo que joue la platine. Un GIF animé se lit comme une vidéo sans son, son image suivant le plateau, sauf sous Windows pour l'instant.
 
 **AudioTrack** Quelle piste audio d'une vidéo jouer, quand elle en a plusieurs.
 
@@ -67,6 +69,8 @@ Une platine DJ pour fichiers audio et vidéos : pitch fader, grille rythmique, r
 **LoopOut** Fin de la boucle, en échantillons.
 
 **LoopBeats** Longueur de la boucle en temps, d'un quart de temps à 32 temps.
+
+**RollLatch** Affiché Latch : un pad de roll reste actif quand tu le lâches, jusqu'à ce que tu appuies de nouveau. L'éteindre arrête un roll verrouillé.
 
 **Peak** Met en boucle la partie la plus forte du morceau ; chaque appui passe à la suivante des trois plus fortes.
 

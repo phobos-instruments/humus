@@ -174,15 +174,17 @@ void SetupWizard::setPage(wizard::Page p) {
     page_ = p;
     if (p == wizard::kAudio && !audio_) {
         audio_ = std::make_unique<AudioSettingsPanel>(&host_);
-        addChildComponent(*audio_);
+        audioScroll_.hold(*audio_);
+        addChildComponent(audioScroll_);
     }
     if (p == wizard::kMidi && !midi_) {
         midi_ = std::make_unique<MidiSettingsView>(&host_);
-        addChildComponent(*midi_);
+        midiScroll_.hold(*midi_);
+        addChildComponent(midiScroll_);
     }
 
-    if (audio_) audio_->setVisible(p == wizard::kAudio);
-    if (midi_) midi_->setVisible(p == wizard::kMidi);
+    audioScroll_.setVisible(audio_ != nullptr && p == wizard::kAudio);
+    midiScroll_.setVisible(midi_ != nullptr && p == wizard::kMidi);
     const bool appearance = p == wizard::kAppearance;
     themes_->setVisible(appearance);
     hintLabel_.setVisible(appearance);
@@ -215,8 +217,8 @@ void SetupWizard::finish() {
 
 void SetupWizard::resized() {
     auto content = contentArea().reduced(24, 18);
-    if (audio_) audio_->setBounds(contentArea());
-    if (midi_) midi_->setBounds(contentArea());
+    audioScroll_.setBounds(contentArea());
+    midiScroll_.setBounds(contentArea());
 
     auto ap = content;
     auto hintRow = ap.removeFromBottom(20);

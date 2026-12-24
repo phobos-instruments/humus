@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Gabriele Arcangelo Scalici (Phobos Instruments)
 // SPDX-License-Identifier: AGPL-3.0-only
 #pragma once
+#include <functional>
 #include <string>
 
 #include <juce_gui_basics/juce_gui_basics.h>
@@ -22,8 +23,12 @@ public:
         onClick = [this] { fire(); };
     }
 
+    std::function<void()> onTapped;
+
 private:
-    void fire() { tap_.tap(juce::Time::getMillisecondCounterHiRes() * 0.001); }
+    void fire() {
+        if (tap_.tap(juce::Time::getMillisecondCounterHiRes() * 0.001) && onTapped) onTapped();
+    }
 
     input::TapTempo tap_;
 };

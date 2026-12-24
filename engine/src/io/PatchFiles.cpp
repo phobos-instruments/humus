@@ -5,6 +5,7 @@
 
 #include <juce_core/juce_core.h>
 
+#include "core/project/ShareRules.h"
 #include "core/xml/Xml.h"
 #include "io/PatchFormat.h"
 #include "io/PatchMigrate.h"
@@ -19,8 +20,13 @@ bool carriesAScheme(const juce::String& text) {
     return false;
 }
 
+bool namesMediaInside(const Parameter& p) {
+    if (p.type == "soundfile") return true;
+    return p.type == "text" && p.text.find('/') != std::string::npos && project::travels(p.text);
+}
+
 void anchorSoundFile(Parameter& p, const juce::File& docDir) {
-    if (p.type != "soundfile" || p.text.empty()) return;
+    if (p.text.empty() || !namesMediaInside(p)) return;
     const auto stored = juce::String::fromUTF8(p.text.c_str());
     if (juce::File::isAbsolutePath(stored) || carriesAScheme(stored)) return;
     const auto beside = docDir.getChildFile(fromDocumentPath(stored));
@@ -71,13 +77,15 @@ void relativizeMediaPaths(xml::Element& el, const juce::File& docDir) {
                 el.setAttribute("file", toDocumentPath(f.getRelativePathFrom(docDir)).toStdString());
         }
     }
-    if (el.hasTag("soundfile")) {
+    const bool mediaText = el.hasTag("text") && project::travels(el.allSubText());
+    if (el.hasTag("soundfile") || mediaText) {
         const auto stored = juce::String::fromUTF8(el.allSubText().c_str()).trim();
         if (juce::File::isAbsolutePath(stored)) {
             const juce::File f(stored);
-            if (f.isAChildOf(docDir)) {
+            const auto relative = toDocumentPath(f.getRelativePathFrom(docDir));
+            if (f.isAChildOf(docDir) && (!mediaText || relative.containsChar('/'))) {
                 el.deleteChildren();
-                el.addText(toDocumentPath(f.getRelativePathFrom(docDir)).toStdString());
+                el.addText(relative.toStdString());
             }
         }
         return;

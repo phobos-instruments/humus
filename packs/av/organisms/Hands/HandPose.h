@@ -41,6 +41,17 @@ inline float extension(const HandLandmarks& h, int tip, int knuckle,
     return std::clamp((r - lo) / (hi - lo), 0.0f, 1.0f);
 }
 
+constexpr std::array<int, 5> kPalmPoints{{0, 5, 9, 13, 17}};
+
+inline std::array<float, 2> palmCentre(const HandLandmarks& h) {
+    std::array<float, 2> sum{};
+    for (const int i : kPalmPoints) {
+        sum[0] += h.pt[(size_t) i][0];
+        sum[1] += h.pt[(size_t) i][1];
+    }
+    return {sum[0] / (float) kPalmPoints.size(), sum[1] / (float) kPalmPoints.size()};
+}
+
 inline HandValues values(const HandLandmarks& h) {
     HandValues v;
     if (!h.present) return v;
@@ -49,8 +60,9 @@ inline HandValues values(const HandLandmarks& h) {
     v.finger[2] = extension(h, 12, 9, 1.05f, 1.95f);
     v.finger[3] = extension(h, 16, 13, 1.05f, 1.90f);
     v.finger[4] = extension(h, 20, 17, 1.05f, 1.80f);
-    v.x = std::clamp(h.pt[0][0], 0.0f, 1.0f);
-    v.y = std::clamp(1.0f - h.pt[0][1], 0.0f, 1.0f);
+    const auto centre = palmCentre(h);
+    v.x = std::clamp(centre[0], 0.0f, 1.0f);
+    v.y = std::clamp(1.0f - centre[1], 0.0f, 1.0f);
     v.present = 1.0f;
     const float palm = dist(h.pt[9], h.pt[0]);
     if (palm > 1e-4f) {

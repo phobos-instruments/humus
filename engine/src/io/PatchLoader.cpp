@@ -57,13 +57,13 @@ void seedAbsentParams(Organism& c, const OrganismModel& cm) {
             p.value = d.def;
             p.rangeMin = d.def;
             p.rangeMax = d.defMax;
-        } else if (!d.text.empty()) {
+        } else if (d.isNoteValue()) {
             p.type = "rhythmic-unit";
             p.value = d.def;
             p.text = d.text;
         } else {
             p.type = d.isBool ? "bool" : d.isEnum ? "enum" : d.isInt ? "int" : "double";
-            p.value = d.def;
+            p.value = d.hasAbsent ? d.absent : d.def;
         }
         c.params.add(p);
     }
@@ -114,9 +114,10 @@ bool buildGraph(const PatchDocumentModel& doc, AudioGraph& graph, std::string& e
             seedAbsentParams(*c, cm);
             fillLibraryDefaults(*c, cm);
         }
-        const int idx = graph.addNode(std::move(c));
+        const int idx = graph.addNode(std::move(c), cm.classRaw);
         nodeIndex[cm.name] = idx;
         if (modelBypassed(cm)) graph.setNodeBypass(idx, true);
+        if (modelTrackMuted(cm)) graph.setNodeSilenced(idx, true);
     }
 
     for (const auto& conn : doc.connections) {

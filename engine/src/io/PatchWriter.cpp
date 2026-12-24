@@ -8,6 +8,8 @@
 #include <memory>
 #include <vector>
 
+#include "core/annotations/AnnotationXml.h"
+#include "io/MidiModifierXml.h"
 #include "io/PatchParseInternal.h"
 #include "io/PatchWriteInternal.h"
 
@@ -39,16 +41,18 @@ void writeMasterLimiter(xml::Element& root, const PatchDocumentModel& doc) {
     root.addChild("master-limiter")->setAttribute("value", 1);
 }
 
+void writePatcherView(xml::Element& root, const PatchDocumentModel& doc) {
+    if (auto* old = root.child("patcher-view")) root.removeChild(old);
+    const auto& v = doc.patcherView;
+    if (v.zoom == 1.0 && v.left == 0 && v.top == 0) return;
+    auto* e = root.addChild("patcher-view");
+    e->setAttribute("zoom", v.zoom);
+    e->setAttribute("left", v.left);
+    e->setAttribute("top", v.top);
+}
+
 void writeMidiModifiers(xml::Element& root, const PatchDocumentModel& doc) {
-    if (auto* old = root.child("midi-modifiers")) root.removeChild(old);
-    if (doc.midiModifiers.empty()) return;
-    auto* mods = root.addChild("midi-modifiers");
-    for (const auto& m : doc.midiModifiers) {
-        auto* me = mods->addChild("modifier");
-        me->setAttribute("number", m.source);
-        me->setAttribute("latching", m.latching ? 1 : 0);
-        me->setAttribute("own-action", m.ownAction ? 1 : 0);
-    }
+    modifierxml::write(root, doc.midiModifiers);
 }
 
 void writeGroove(xml::Element& root, const PatchDocumentModel& doc) {
@@ -121,8 +125,10 @@ std::unique_ptr<xml::Element> performanceBoxes(const PatchDocumentModel& doc) {
 void writeDocumentSections(xml::Element& root, const PatchDocumentModel& doc) {
     writeMetapad(root, doc.metapad);
     writeNotes(root, doc);
+    annotation::write(root, doc.annotations);
     writeMasterLevel(root, doc);
     writeMasterLimiter(root, doc);
+    writePatcherView(root, doc);
     writeGroove(root, doc);
     writeEditedAudio(root, doc);
     writeMidiModifiers(root, doc);

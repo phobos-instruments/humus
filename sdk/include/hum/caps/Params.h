@@ -29,6 +29,12 @@ public:
     virtual bool reloadsOn(const std::string& param) const = 0;
 };
 
+class PinsOnParam {
+public:
+    virtual ~PinsOnParam() = default;
+    virtual bool pinsFollow(const std::string& param) const = 0;
+};
+
 class TextVoiceSource {
 public:
     virtual ~TextVoiceSource() = default;

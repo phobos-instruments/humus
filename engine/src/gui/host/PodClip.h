@@ -8,6 +8,7 @@
 
 #include <juce_graphics/juce_graphics.h>
 
+#include "core/annotations/Annotation.h"
 #include "io/PatchDocument.h"
 
 namespace hum {
@@ -16,6 +17,7 @@ struct PodClip {
     std::string leaf;
     std::vector<OrganismModel> nodes;
     std::vector<ConnectionModel> cords, midiCords, videoCords;
+    std::vector<AnnotationModel> annotations;
     std::vector<std::pair<std::string, juce::Point<int>>> layout;
     juce::Point<int> boxPos;
 };

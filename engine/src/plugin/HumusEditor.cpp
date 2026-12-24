@@ -9,6 +9,7 @@
 #include "gui/app/BrandPanel.h"
 #include "gui/app/UsageLog.h"
 #include "gui/common/CallOut.h"
+#include "gui/common/Dialogs.h"
 #include "gui/common/Languages.h"
 #include "gui/common/Localisation.h"
 #include "gui/common/UiTicker.h"
@@ -16,6 +17,8 @@
 #include "gui/settings/Appearance.h"
 #include "gui/settings/AppearanceSettingsView.h"
 #include "gui/video/VideoRenderService.h"
+#include "gui/integrations/OldAiSettings.h"
+#include "core/project/ProjectFolder.h"
 #include "io/PatchFormat.h"
 #include "plugin/DesktopSession.h"
 
@@ -57,6 +60,7 @@ HumusEditor::HumusEditor(HumusProcessor& p)
     if (openEditors().empty()) {
         lookBefore() = &juce::LookAndFeel::getDefaultLookAndFeel();
         i18n::applySaved();
+        integrations::answerWithoutCarryingOver();
         applySavedAppearance();
         juce::LookAndFeel::setDefaultLookAndFeel(&laf_.getObject());
     }
@@ -85,8 +89,12 @@ HumusEditor::HumusEditor(HumusProcessor& p)
     };
     load_.setButtonText(tr("humus-editor.load-patch", "Load patch..."));
     load_.onClick = [this] { chooseFile(); };
+    export_.setButtonText(tr("humus-editor.export-project", "Export project..."));
+    export_.setTooltip(tr("humus-editor.export-project-tip",
+                          "Saves this patch as a project the Humus app opens, with a copy of every sound it uses"));
+    export_.onClick = [this] { exportProject(); };
     for (auto* c : std::initializer_list<juce::Component*>{&start_, &play_, &stop_, &undo_, &redo_, &showPatcher_,
-                                                          &showProperties_, &about_, &gear_, &load_})
+                                                          &showProperties_, &about_, &gear_, &load_, &export_})
         addAndMakeVisible(*c);
 
     rebuildPanes();
@@ -179,6 +187,44 @@ void HumusEditor::chooseFile() {
                           });
 }
 
+void HumusEditor::exportProject() {
+    const auto patches = userPatchesDir();
+    auto start = patches.isDirectory() ? patches : juce::File::getSpecialLocation(juce::File::userDocumentsDirectory);
+    if (const auto& doc = host_.documentPath(); !doc.empty())
+        start = start.getChildFile(fileAt(doc).getFileName());
+    chooser_ = std::make_unique<juce::FileChooser>(tr("humus-editor.export-project-title", "Export project"), start,
+                                                   juce::String("*.") + kPatchExt);
+    chooser_->launchAsync(juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles
+                              | juce::FileBrowserComponent::warnAboutOverwriting,
+                          [this, safe = juce::Component::SafePointer<HumusEditor>(this)](const juce::FileChooser& fc) {
+                              auto f = fc.getResult();
+                              if (f == juce::File{}) return;
+                              if (!f.hasFileExtension(kPatchExt)) f = f.withFileExtension(kPatchExt);
+                              const auto landing = fileAt(project::projectLandingFor(pathOf(f)));
+                              if (landing == f || !landing.existsAsFile()) {
+                                  exportInto(f);
+                                  return;
+                              }
+                              dialogs::okCancel(
+                                  juce::MessageBoxIconType::QuestionIcon,
+                                  tr("main-files.replace-title", "Replace the patch?"),
+                                  tr("main-files.replace-in-project", "There is already a patch with this name in {project}.",
+                                     {{"project", landing.getParentDirectory().getFileName()}}),
+                                  tr("main-files.replace", "Replace"), tr("main-files.cancel", "Cancel"), this,
+                                  juce::ModalCallbackFunction::create([safe, f](int yes) {
+                                      if (yes == 1 && safe != nullptr) safe->exportInto(f);
+                                  }));
+                          });
+}
+
+void HumusEditor::exportInto(const juce::File& chosen) {
+    std::string landed, error;
+    if (host_.exportProject(pathOf(chosen), landed, error)) return;
+    dialogs::message(juce::MessageBoxIconType::WarningIcon,
+                     tr("humus-editor.export-failed", "The project was not exported"),
+                     juce::String(error), this);
+}
+
 void HumusEditor::timerCallback() {
     UiTicker::instance().setBusy(host_.audioRunning());
     play_.setOn(host_.isPlaying());
@@ -227,6 +273,8 @@ void HumusEditor::resized() {
     about_.setBounds(bar.removeFromRight(kButtonW));
     bar.removeFromRight(6);
     load_.setBounds(bar.removeFromRight(120));
+    bar.removeFromRight(4);
+    export_.setBounds(bar.removeFromRight(130));
     r = r.withTrimmedLeft(kGutter).withTrimmedRight(kGutter).withTrimmedBottom(kGutter);
     macrosFrame_.setBounds(r.removeFromBottom(kMacroH + DockPane::kHeader));
     r.removeFromBottom(kGutter);

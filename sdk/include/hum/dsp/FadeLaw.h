@@ -17,6 +17,13 @@ inline float fadeGain(float x, float curve) {
     return std::pow(x, fadeExponent(curve));
 }
 
+inline float crossfadeCut(float fade, bool cutA, bool cutB) {
+    if (cutA && cutB) return 0.5f;
+    if (cutA) return 0.0f;
+    if (cutB) return 1.0f;
+    return fade;
+}
+
 inline constexpr float kFadeLinear = 0.0f;
 inline constexpr float kFadeEqualPower = 2.0f / 3.0f;
 inline constexpr float kFadeLog = 1.0f;

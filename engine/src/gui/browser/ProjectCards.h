@@ -122,8 +122,8 @@ private:
         juce::String line;
         if (e.facts.boxes > 0) line << e.facts.boxes << " " << tr("browser.boxes", "boxes");
         if (e.facts.bpm > 0.0) line << (line.isEmpty() ? "" : "  ") << juce::String(e.facts.bpm, 0) << " BPM";
-        const auto when = e.lastUsed > 0 ? tr("browser.opened", "Opened") + " " + paint::dateText(e.lastUsed)
-                                         : tr("browser.modified", "Modified") + " " + paint::dateText(e.modified);
+        const auto when = e.lastUsed > 0 ? tr("browser.opened", "Opened") + " " + paint::dateTimeText(e.lastUsed)
+                                         : tr("browser.modified", "Modified") + " " + paint::dateTimeText(e.modified);
         const auto where = juce::String::fromUTF8(whereText(e.path, Place{}, model_.roots()).c_str());
         if (where.isNotEmpty()) line << (line.isEmpty() ? "" : "  -  ") << where;
         const int x = (int) r.getX() + kPad, w = cardW() - 2 * kPad;

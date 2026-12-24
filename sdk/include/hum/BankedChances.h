@@ -16,7 +16,7 @@ namespace hum {
 
 class BankedChances {
 public:
-    static constexpr int kSlots = 16;
+    static constexpr int kSlots = kMaxPatternSteps;
 
     explicit BankedChances(std::string prefix) : prefix_(std::move(prefix)), refs_(numberedParams<kSlots>(prefix_)) {}
 

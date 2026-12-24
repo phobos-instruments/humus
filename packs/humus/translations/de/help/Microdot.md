@@ -1,12 +1,14 @@
 # Microdot
 
-Ein rollender Offbeat-Bass-Synth, angetrieben von einem Trigger-Raster mit sechzehn Schritten, das synchron zum Transport läuft.
+Ein rollender Offbeat-Bass-Synth, angetrieben von einem Trigger-Raster mit 1 bis 32 Schritten, das synchron zum Transport läuft.
 
 Jeder Anschlag ist ein bandbegrenzter Oszillator mit optionalem Sub-Oktav-Rechteck, durch eine schnelle Filterhüllkurve und eine Drive-Stufe. Ein frisches Organism startet mit dem klassischen Roll, drei Sechzehntel nach jedem Downbeat, sodass es einrastet, sobald der Transport spielt, und im Stillstand schweigt es. Das Raster ist immer das Gate; Seq entscheidet, wem die Tonhöhe gehört. Mit Seq an spielt jeder Anschlag das Note-Feld. Mit Seq aus folgen die Anschläge dem, was der MIDI-Eingang gerade hält, sodass bei einem verkabelten Riff, Steps oder einer verkabelten PianoRoll die Linie vom Raster neu zerhackt wird. Kombinier es mit einem Kick in 4/4 und verbinde beide mit einem Compressor.
 
 ## Das Raster
 
 Klick auf einen Schritt, um ihn umzuschalten; die Spalte, auf der der Transport gerade steht, leuchtet. Die ^-Zeile hebt den Anschlag dieses Schritts um eine Oktave, und die Halte-Zeile ganz unten zieht die vorige Note durch diesen Schritt, sodass eine Reihe davon eine einzige Note hält. Ein Rechtsklick bietet die Stempel: Roll -111, Offbeat --1-, Voll 1111, Zufall und Löschen. Das Pattern wird im Patch gespeichert.
+
+**Steps und Rate** Die Zeile neben dem Swing-Regler bestimmt die Form des Rasters. Steps ist, wie viele Schritte das Raster spielt, bevor es wieder von vorn beginnt, von 1 bis 32, sodass 12 oder 7 Schritte gegen den Takt eine Rolle ergeben, die bei jedem Durchlauf an einer neuen Stelle wiederkommt, und neue Schritte kommen leer dazu. Rate ist, wie lang jeder Schritt dauert: eine Achtel, eine Sechzehntel oder eine Zweiunddreißigstel, oder die Achtel- und Sechzehnteltriole, mit T markiert, drei Schritte in der Zeit von zweien. Swing lässt Triolenschritte in Ruhe, außer SwingTriplets ist an. Jede Änderung ist ein einzelner Rückgängig-Schritt.
 
 ## Parameter
 
@@ -35,6 +37,8 @@ Klick auf einen Schritt, um ihn umzuschalten; die Spalte, auf der der Transport 
 **SwingFollow** Follow: übernimmt den Groove des Patches vom Transport statt vom Swing-Schieberegler.
 
 **Swing** Verzögert jedes zweite Sechzehntel, bis hin zu einem Triolen-Feel. Wirkt nur, solange Follow aus ist.
+
+**SwingTriplets** Aus, wie voreingestellt, spielt Triolenschritte gerade, egal was Swing oder der Groove des Patches sagen. An, verzögert Swing jeden zweiten Triolenschritt so wie jedes zweite Sechzehntel.
 
 ## Rezept
 

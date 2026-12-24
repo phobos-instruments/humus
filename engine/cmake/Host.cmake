@@ -10,6 +10,13 @@ if(HUM_GUI)
     hum_assets
   )
   target_compile_definitions(hum_host PRIVATE JUCE_WEB_BROWSER=0)
+  # Integration secrets live in the system's own store: the Keychain on
+  # macOS, Credential Manager on Windows (SecretStoreMac/Win.cpp).
+  if(APPLE)
+    target_link_libraries(hum_host PRIVATE "-framework Security")
+  elseif(WIN32)
+    target_link_libraries(hum_host PRIVATE advapi32)
+  endif()
   hum_warnings(hum_host)
 
   # hum_tests drives a real host through tests/host/TestHost.h.
@@ -26,10 +33,14 @@ if(HUM_GUI)
       tests/host/MidiTakeTests.cpp
       tests/host/TrackInputTests.cpp
       tests/host/TrackMuteTests.cpp
+      tests/host/AutomationSwitchTests.cpp
       tests/host/PanicTests.cpp
       tests/host/UndoTests.cpp
       tests/host/PodTests.cpp
+      tests/host/AnnotationHostTests.cpp
+      tests/host/CordShapeHostTests.cpp
       tests/host/InsertTests.cpp
+      tests/host/BinauralCordTests.cpp
       tests/host/SaveTests.cpp
       tests/host/DeckPortTests.cpp
       tests/host/DeckTriggerTests.cpp
@@ -41,12 +52,14 @@ if(HUM_GUI)
       tests/host/VideoPadAudioTests.cpp
       tests/host/HostTeardownTests.cpp
       tests/host/SocketTests.cpp
+      tests/host/NewPatchMapTests.cpp
       tests/host/ClockTests.cpp
       tests/host/LevelMeterTests.cpp
       tests/host/DevicePathTests.cpp
       tests/host/WideDeviceTests.cpp
       tests/host/ParamEditTests.cpp
       tests/plugins/ClapLiveTests.cpp
+      tests/plugins/PluginRollTests.cpp
       tests/plugins/Auv3LiveTests.cpp
       tests/host/MapTests.cpp
       tests/host/EvolveActionTests.cpp
@@ -59,7 +72,9 @@ if(HUM_GUI)
       tests/host/PresetLayerTests.cpp
       tests/host/DeclaredRollTests.cpp
       tests/host/AssistantLevelTests.cpp
+      tests/host/AiCallerTests.cpp
       tests/host/SampleLabLandingTests.cpp
+      tests/host/SampleLabPanelTests.cpp
       tests/host/BankTests.cpp
       tests/host/StepChanceHostTests.cpp
       tests/host/ParamBankHostTests.cpp
@@ -70,6 +85,7 @@ if(HUM_GUI)
       tests/host/WaveMorphTests.cpp
       tests/host/HostMidiPlayerTests.cpp
       tests/host/FileSwapTests.cpp
+      tests/host/ReloadSkipTests.cpp
       tests/host/PrintTests.cpp
       tests/host/ConsolidateTests.cpp
       tests/host/TrackLaneTests.cpp
@@ -77,11 +93,18 @@ if(HUM_GUI)
       tests/host/MissingOrganismTests.cpp
       tests/host/HelixSaveTests.cpp
       tests/host/ProjectSaveTests.cpp
+      tests/host/ClipRenderTests.cpp
+      tests/host/ProjectExportTests.cpp
+      tests/host/ProjectShareTests.cpp
       tests/host/RollScopeHostTests.cpp
       tests/host/MetapadScopeHostTests.cpp
-      tests/host/MetapadMaskPanelTests.cpp)
+      tests/host/MetapadMaskPanelTests.cpp
+      tests/host/PatchLayerTests.cpp)
     target_link_libraries(hum_tests PRIVATE hum_host)
     # runDispatchLoopUntil() pumps the loop for tests that wait on async work.
     target_compile_definitions(hum_tests PRIVATE JUCE_WEB_BROWSER=0)
   endif()
+  # `hum integration run` drives an integration against a real EngineHost.
+  target_link_libraries(hum PRIVATE hum_host)
+  target_compile_definitions(hum PRIVATE HUM_INTEGRATION_RUN=1)
 endif()

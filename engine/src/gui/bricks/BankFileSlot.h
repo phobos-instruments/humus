@@ -1,15 +1,17 @@
 // SPDX-FileCopyrightText: 2026 Gabriele Arcangelo Scalici (Phobos Instruments)
 // SPDX-License-Identifier: AGPL-3.0-only
 #pragma once
+#include <functional>
 #include <string>
 #include <utility>
 #include <vector>
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
-#include "core/app/AppPaths.h"
 #include "core/library/BankLibrary.h"
 #include "gui/bricks/BankBrowser.h"
+#include "gui/editor/AutomateMenu.h"
+#include "gui/editor/juce/JuceBankShelf.h"
 #include "gui/editor/files/BankSlotModels.h"
 #include "gui/editor/juce/JuceFilePicker.h"
 #include "gui/host/BrickHost.h"
@@ -23,6 +25,12 @@ namespace hum {
 class BankArrow : public juce::Button {
 public:
     explicit BankArrow(bool forward) : juce::Button({}), fwd_(forward) {}
+    std::function<void(juce::Point<int>)> onRightClick;
+
+    void mouseDown(const juce::MouseEvent& e) override {
+        if (e.mods.isPopupMenu() && onRightClick) { onRightClick(e.getScreenPosition()); return; }
+        juce::Button::mouseDown(e);
+    }
     void paintButton(juce::Graphics& g, bool over, bool down) override {
         const auto r = getLocalBounds().toFloat();
         const float w = 6.0f, h = 8.0f;
@@ -36,50 +44,6 @@ public:
 
 private:
     bool fwd_;
-};
-
-class JuceBankShelf : public files::BankShelf {
-public:
-    explicit JuceBankShelf(banks::Slot slot) : slot_(std::move(slot)) {}
-
-    std::vector<files::BankRef> factory() const override {
-        std::vector<files::BankRef> out;
-        for (const auto& e : banks::factoryEntries(slot_)) out.push_back({e.ref, e.name});
-        return out;
-    }
-    std::vector<files::BankRef> entries(const std::string& className) const override {
-        return BankBrowser::entries(className, slot_);
-    }
-    std::string referenceFor(const std::string& path, const std::string& className) const override {
-        return banks::referenceFor(juce::File(juce::String::fromUTF8(path.c_str())), slot_, className);
-    }
-    void remember(const std::string& ref, const std::string& className) override {
-        BankBrowser::remember(ref, className);
-    }
-    std::string patterns() const override {
-        return slot_.filter.empty() ? banks::kindFor(slot_).wildcard : slot_.filter;
-    }
-    std::vector<std::string> schemes() const override { return {kAssetScheme, banks::kLegacyPrefix}; }
-    std::string kind() const override { return banks::kindFor(slot_).id; }
-    Words emptyName() const override {
-        return kind() == BankBrowser::kScalesKind ? files::kNoScale : files::kNoBank;
-    }
-    std::string keyFor(const std::string& ref, const std::string& className) const override {
-        if (ref.empty()) return ref;
-        for (const auto& e : banks::factoryEntries(slot_))
-            if (e.ref == ref) return ref;
-        return banks::resolve(ref, className);
-    }
-    bool available(const std::string& ref, const std::string& className) const override {
-        if (ref.empty()) return true;
-        for (const auto& e : banks::factoryEntries(slot_))
-            if (e.ref == ref) return true;
-        const auto path = banks::resolve(ref, className);
-        return fileAt(path).exists();
-    }
-
-private:
-    banks::Slot slot_;
 };
 
 class BankSlotName : public juce::Component, public juce::SettableTooltipClient {
@@ -123,7 +87,7 @@ class BankFileSlot : public juce::Component {
 public:
     BankFileSlot(BrickHost& host, std::string organism, std::string param,
                  banks::Slot slot = {}, std::pair<std::string, double> select = {})
-        : name_(organism), slot_(std::move(slot)), shelf_(slot_),
+        : host_(host), name_(organism), slot_(std::move(slot)), shelf_(slot_),
           bank_(host, shelf_, organism, std::move(param), std::move(select)) {
         nameLabel_.onClick = [this] { browse(); };
         addAndMakeVisible(nameLabel_);
@@ -132,6 +96,8 @@ public:
         nextBtn_.setTooltip(tr("bank-browser.next-bank", "Next bank"));
         prevBtn_.onClick = [this] { step(-1); };
         nextBtn_.onClick = [this] { step(+1); };
+        prevBtn_.onRightClick = [this](juce::Point<int> at) { mapStep(-1, at); };
+        nextBtn_.onRightClick = [this](juce::Point<int> at) { mapStep(+1, at); };
         addAndMakeVisible(prevBtn_);
         addAndMakeVisible(nextBtn_);
 
@@ -166,6 +132,10 @@ private:
         if (bank_.step(dir) && safe != nullptr) safe->refresh();
     }
 
+    void mapStep(int dir, juce::Point<int> at) {
+        showAutomateMenu(host_, name_, stepAction(bank_.param(), dir), at, nullptr, false);
+    }
+
     void browse() {
         ++browses_;
         juce::Component::SafePointer<BankFileSlot> safe(this);
@@ -198,6 +168,7 @@ private:
         });
     }
 
+    BrickHost& host_;
     std::string name_;
     banks::Slot slot_;
     JuceBankShelf shelf_;

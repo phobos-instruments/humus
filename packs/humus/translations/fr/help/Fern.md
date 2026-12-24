@@ -8,7 +8,7 @@ Body, Damp et Drive se trouvent dans la boucle de réinjection, donc chaque pass
 
 **Mode** Stereo garde chaque côté pour lui. Ping-pong croise la réinjection pour que chaque répétition tombe du côté opposé à la précédente.
 
-**Time** Temps de delay en millisecondes. Ignoré quand Sync est activé.
+**Time** Temps de delay en millisecondes. Ignoré quand Sync est activé. Appuie sur Tap en rythme avec la musique et Time prend l'écart entre tes frappes, en désactivant Sync.
 
 **Sync** Cale le temps sur le transport au lieu des millisecondes.
 

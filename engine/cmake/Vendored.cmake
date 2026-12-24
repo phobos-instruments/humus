@@ -101,6 +101,31 @@ add_library(monocypher STATIC
   third_party/monocypher/monocypher-ed25519.c)
 target_include_directories(monocypher SYSTEM PUBLIC third_party/monocypher)
 
+# The memory-safe image decoder behind the pictures on the patcher canvas.
+# Only PNG, GIF and JPEG and what they need are compiled; the module list is
+# PUBLIC so the one caller sees the same declarations the build compiled.
+add_library(wuffs STATIC third_party/wuffs/wuffs-build.cpp)
+target_include_directories(wuffs SYSTEM PUBLIC third_party/wuffs)
+target_compile_definitions(wuffs PUBLIC
+  WUFFS_CONFIG__MODULES
+  WUFFS_CONFIG__MODULE__AUX__BASE
+  WUFFS_CONFIG__MODULE__AUX__IMAGE
+  WUFFS_CONFIG__MODULE__BASE
+  WUFFS_CONFIG__MODULE__ADLER32
+  WUFFS_CONFIG__MODULE__CRC32
+  WUFFS_CONFIG__MODULE__DEFLATE
+  WUFFS_CONFIG__MODULE__ZLIB
+  WUFFS_CONFIG__MODULE__LZW
+  WUFFS_CONFIG__MODULE__GIF
+  WUFFS_CONFIG__MODULE__JPEG
+  WUFFS_CONFIG__MODULE__PNG)
+target_compile_features(wuffs PUBLIC cxx_std_17)
+if(MSVC)
+  target_compile_options(wuffs PRIVATE /w)
+else()
+  target_compile_options(wuffs PRIVATE -w)
+endif()
+
 # Vendored here, fetched by the source distribution (docs/dev/build.md).
 set(HUM_LINK_VENDORED "${CMAKE_CURRENT_SOURCE_DIR}/third_party/ableton_link")
 if(EXISTS "${HUM_LINK_VENDORED}/include/ableton/Link.hpp")

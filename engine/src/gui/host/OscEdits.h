@@ -24,6 +24,7 @@ public:
     virtual void setShape(const std::string& address, const std::string& organism, const std::string& param,
                           const ControlShape& shape) = 0;
     virtual void inject(const std::string& address, double value01) = 0;
+    virtual void deliver(const std::string& address, double value01) = 0;
     virtual std::string lastAddress() const = 0;
     virtual void clearLastAddress() = 0;
     virtual void applySerialSettings() = 0;

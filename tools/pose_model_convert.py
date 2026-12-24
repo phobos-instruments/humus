@@ -1,29 +1,7 @@
 #!/usr/bin/env python3
 """Convert MediaPipe's pose .tflite models into the compact form Skeleton reads.
 
-    python3 tools/pose_model_convert.py <pose_detector.tflite> \\
-        <pose_landmarks_detector.tflite> <out.humnet>
-
-The two models come from Google's pose_landmarker_lite.task bundle (Apache-2.0,
-see the model card); this repository does not redistribute them. Run once,
-commit the result, or ship the .humnet as an asset - see
-packs/av/assets/Models/body/README.md.
-
-This rides on tools/hand_model_convert.py (same container, same interpreter)
-and adds the three things the pose graphs need on top of the hand ones:
-
-  * The detector stores some 1x1-conv weights sparse (CSR over the input-
-    channel axis, behind DENSIFY nodes). The interpreter should not carry a
-    sparse decoder for a handful of small tensors, so they are densified here,
-    at conversion time, and the DENSIFY nodes folded away.
-  * The detector upsamples with DEPTH_TO_SPACE, which the interpreter learned
-    as kind 13; models using it are emitted as HNET version 2 so an
-    interpreter that predates the op refuses the file instead of mis-running
-    it. The hands file stays version 1, byte for byte.
-  * The landmark model also decodes a segmentation mask, heatmaps and world
-    coordinates that Skeleton never reads. Everything not needed for the first two
-    outputs (screen landmarks and presence) is pruned, ops and weights both -
-    about a third of the graph.
+    python3 tools/pose_model_convert.py <pose_detector.tflite> <pose_landmarks_detector.tflite> <out.humnet>
 """
 import collections
 import gzip
@@ -38,12 +16,7 @@ POSE_VERSION = 2
 
 
 def read_sparsity(path):
-    """Map tensor index -> (segments, indices) for every sparse tensor.
-
-    Only the shape the pose detector actually uses is accepted: traversal
-    order 0,1,2,3, no block sparsity, all dimensions dense except the last,
-    which is CSR. Anything else fails loudly.
-    """
+    """Map tensor index to (segments, indices); fails on any sparsity but CSR in the last dimension."""
     raw = open(path, "rb").read()
     buf = hc.Buf(raw)
     model = hc.Table(buf, buf.u32(0))

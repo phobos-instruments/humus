@@ -10,6 +10,7 @@
 #include "gui/bricks/BasslineImportBrick.h"
 #include "gui/editor/BrickBindings.h"
 #include "gui/editor/BrickModel.h"
+#include "gui/bricks/StepLengthBrick.h"
 #include "gui/bricks/StepNudgeBrick.h"
 #include "gui/bricks/TakeLaneBrick.h"
 #include "gui/bricks/TapButton.h"
@@ -33,7 +34,11 @@
 #include "gui/bricks/SliceMapBrick.h"
 #include "gui/bricks/VideoPreview.h"
 #include "gui/bricks/ClipGridBrick.h"
+#include "gui/bricks/ItemListBrick.h"
+#include "gui/bricks/ItemNextBrick.h"
+#include "gui/bricks/LaunchGridBrick.h"
 #include "gui/bricks/ScreenButton.h"
+#include "gui/bricks/SceneControlsBrick.h"
 #include "gui/bricks/VideoTransportBrick.h"
 #include "gui/editor/Mappable.h"
 
@@ -83,6 +88,7 @@ std::unique_ptr<RichView> makeJucePlayerBrick(juce::Component& parent, EditorHos
             auto tb = std::make_unique<Mappable<TapButton>>(
                 host, cn, pn, s.extraOr("off", ""),
                 juce::String::fromUTF8(s.label.c_str()));
+            tb->onTapped = [&owner] { owner.reloadFace(); };
             tb->onRightClick = [&host, cn, pn, changed = changedHook(owner)](juce::Point<int> pos) {
                 showAutomateMenu(host, cn, pn, pos, changed);
             };
@@ -135,7 +141,8 @@ std::unique_ptr<RichView> makeJucePlayerBrick(juce::Component& parent, EditorHos
                 host, cn, PianoRollEditor::Params{bound(bind::kBars), bound(bind::kSwing),
                                                    bound(bind::kSwingFollow), bound(bind::kSwingUnit),
                                                    bound(bind::kRecord), bound(bind::kLoop),
-                                                   bound(bind::kQuantize), bound(bind::kBank)});
+                                                   bound(bind::kQuantize), bound(bind::kBank),
+                                                   bound(bind::kMeter)});
             pr->onAutomationChanged = changedHook(owner);
             return editorView(parent, std::move(pr));
         }
@@ -155,10 +162,20 @@ std::unique_ptr<RichView> makeJucePlayerBrick(juce::Component& parent, EditorHos
             auto cr = std::make_unique<ClipGridBrick>(host, cn, bound);
             return editorView(parent, std::move(cr));
         }
+        case CT::LaunchGrid: {
+            auto lg = std::make_unique<LaunchGridBrick>(host, cn, bound);
+            return editorView(parent, std::move(lg));
+        }
         case CT::ScreenButton: {
             auto sb = std::make_unique<ScreenButton>(host, cn);
             return editorView(parent, std::move(sb));
         }
+        case CT::ItemList:
+            return editorView(parent, std::make_unique<ItemListBrick>(host, cn, bound, s));
+        case CT::ItemNext:
+            return editorView(parent, std::make_unique<ItemNextBrick>(host, cn, bound, s));
+        case CT::SceneControls:
+            return editorView(parent, std::make_unique<SceneControlsBrick>(host, cn, pn, s.w));
         case CT::KnobGrid: {
             auto fields = brick::csvFields(s.extraOr("fields"));
             const int rows = brick::atLeastOne(s.extraOr("rows"));
@@ -186,6 +203,11 @@ std::unique_ptr<RichView> makeJucePlayerBrick(juce::Component& parent, EditorHos
             auto nudge = std::make_unique<StepNudgeBrick>(host, cn, pn);
             nudge->onNudged = [&owner] { owner.reloadFace(); };
             return editorView(parent, std::move(nudge));
+        }
+        case CT::StepLength: {
+            auto length = std::make_unique<StepLengthBrick>(host, cn);
+            length->onChanged = [&owner] { owner.reloadFace(); };
+            return editorView(parent, std::move(length));
         }
         case CT::BasslineImport: {
             auto load = std::make_unique<BasslineImportBrick>(host, cn, juce::String::fromUTF8(s.label.c_str()));

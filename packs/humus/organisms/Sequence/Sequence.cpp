@@ -49,8 +49,8 @@ void Sequence::process(const float* const*, int, float* const*, int,
         sr / (transport.tempo() / kSecondsPerMinute) / (double) Pattern::kTicksPerBeat;
     const double tickStart = transport.beats() * Pattern::kTicksPerBeat;
     const double tickEnd = tickStart + (double) numSamples / samplesPerTick;
-    const int stepTicks = Pattern::kTicksPerBeat / 4;
-    const auto groove = swing::resolve(params, transport, stepTicks);
+    const int stepTicks = std::max(1, stepTicksFor(pattern_.matrixResolution));
+    const auto groove = swing::resolveForSteps(params, transport, stepTicks);
 
     static const double kGmDefault[kRows] = {36, 35, 39, 42, 46, 38, 37, 45};
     const auto rows = pattern_.triggerChannels();

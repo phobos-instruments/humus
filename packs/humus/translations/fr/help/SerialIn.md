@@ -20,7 +20,7 @@ Branche une carte à microcontrôleur qui écrit ses mesures sur sa liaison sér
 
 **Reconnect** Ferme le port et le rouvre, pour tous les organisms qui le partagent.
 
-**Parse** Le modèle auquel une ligne ou un paquet doit correspondre : %1 à %8 capturent des nombres écrits en texte, %b1 à %b8 des octets seuls et %w1 à %w8 des mots de deux octets, ces deux derniers lus de 0 à 1. Vide, il prend tous les nombres de la ligne dans l'ordre ; une ligne qui ne correspond pas est ignorée et affichée comme sautée.
+**Parse** Le modèle auquel une ligne ou un paquet doit correspondre : %1 à %8 capturent des nombres écrits en texte, %b1 à %b8 des octets seuls et %w1 à %w8 des mots de deux octets, ces deux derniers lus de 0 à 1. Vide, il prend tous les nombres de la ligne dans l'ordre ; une ligne qui ne correspond pas est ignorée et affichée comme sautée. Une espace dans le modèle saute les espaces et les tabulations ; un octet écrit \\xNN, \\t ou \\0 doit être exactement cet octet, donc \\x20%b1%b2 ne lit que les paquets qui commencent par l'octet \\x20.
 
 **Port** Un chemin de port saisi à la main, qui l'emporte sur le choix de Device tant qu'il est défini.
 

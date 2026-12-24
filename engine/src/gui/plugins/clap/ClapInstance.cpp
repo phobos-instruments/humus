@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "gui/plugins/clap/ClapInstance.h"
 
+#include <cstdint>
 #include <optional>
+#include <unordered_map>
 #include <utility>
 
 #include "core/plugins/clap/ClapStreams.h"
@@ -216,7 +218,27 @@ bool Instance::canApplyBusCountChange(bool isInput, bool adding, BusProperties& 
     return true;
 }
 
-void Instance::paramsChanged(uint32_t) { refreshParameterValues(); }
+void Instance::paramsChanged(uint32_t flags) {
+    refreshParameterValues();
+    if ((flags & (CLAP_PARAM_RESCAN_INFO | CLAP_PARAM_RESCAN_ALL)) != 0 && refreshParameterNames())
+        updateHostDisplay(juce::AudioProcessorListener::ChangeDetails().withParameterInfoChanged(true));
+}
+
+bool Instance::refreshParameterNames() {
+    const auto* params = session_->ext().params;
+    if (params == nullptr) return false;
+    std::unordered_map<clap_id, ClapParameter*> byId;
+    for (auto* p : params_) byId[p->id()] = p;
+    bool moved = false;
+    const auto count = params->count(session_->plugin());
+    for (uint32_t i = 0; i < count; ++i) {
+        clap_param_info_t info{};
+        if (!params->get_info(session_->plugin(), i, &info)) continue;
+        if (const auto it = byId.find(info.id); it != byId.end())
+            moved = it->second->rename(juce::String::fromUTF8(info.name)) || moved;
+    }
+    return moved;
+}
 
 void Instance::latencyChanged() {
     if (active_ && session_->ext().latency != nullptr) setLatencySamples((int) session_->ext().latency->get(session_->plugin()));

@@ -32,7 +32,7 @@ namespace hum {
 
 class SequenceGridBrick : public juce::Component, private juce::Timer {
 public:
-    static constexpr int kRows = grids::SequenceGridModel::kRows, kSteps = grids::SequenceGridModel::kSteps;
+    static constexpr int kRows = grids::SequenceGridModel::kRows;
 
     SequenceGridBrick(BrickHost& host, std::string organism, const Bindings& bound, int rows = kRows)
         : host_(host), cn_(organism), viewParam_(bound(bind::kView)), chancePrefix_(bound(bind::kChancePrefix)),
@@ -99,11 +99,11 @@ public:
                        juce::Justification::centredRight);
             const auto ticks = grid_.triggers(r);
             const auto chances = grid_.chances(r);
-            for (int s = 0; s < kSteps; ++s) {
+            const int steps = grid_.steps(), stepTicks = grid_.stepTicks();
+            for (int s = 0; s < steps; ++s) {
                 const auto cell = cellRect(r, s).toFloat();
-                const bool on = std::find(ticks.begin(), ticks.end(), s * grids::SequenceGridModel::kStepTicks)
-                                != ticks.end();
-                const bool darkGroup = ((s / 4) & 1) != 0;
+                const bool on = std::find(ticks.begin(), ticks.end(), s * stepTicks) != ticks.end();
+                const bool darkGroup = ((s / grid_.stepsPerBeat()) & 1) != 0;
                 juce::Colour c = on ? Palette::accent
                                     : darkGroup ? Palette::panelLight.darker(0.25f)
                                                 : Palette::panelLight;
@@ -246,12 +246,14 @@ private:
     }
     int gridX() const { return kLedW + kKnobW + kPlateW + 6 + kHeadGap; }
     juce::Rectangle<int> cellRect(int r, int s) const {
-        const int cw = (getWidth() - gridX() - 3 * 6) / kSteps;
-        const int x = gridX() + s * cw + (s / 4) * 6;
+        const int steps = grid_.steps(), group = grid_.stepsPerBeat();
+        const int gap = steps > 16 ? 3 : 6;
+        const int cw = (getWidth() - gridX() - (steps - 1) / group * gap) / steps;
+        const int x = gridX() + s * cw + (s / group) * gap;
         return {x, r * (kRowH + kRowGap) + 2, cw - 3, kRowH - 4};
     }
     int stepAt(int r, juce::Point<int> p) const {
-        for (int s = 0; s < kSteps; ++s)
+        for (int s = 0, steps = grid_.steps(); s < steps; ++s)
             if (cellRect(r, s).contains(p)) return s;
         return -1;
     }

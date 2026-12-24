@@ -1,26 +1,9 @@
 #!/usr/bin/env python3
-"""Convert a .humnet model (tools/pose_model_convert.py output) into two Core ML
-packages, one per part (detector, landmarks), so Skeleton can run on the Apple
-Neural Engine while HumNet stays the portable fallback.
+"""Convert a .humnet model into two Core ML packages, det and lm.
 
-    python3 tools/humnet_to_coreml.py packs/av/assets/Models/body/body.humnet \
-        <outdir> [refdir]
+    python3 tools/humnet_to_coreml.py <in.humnet> <outdir> [refdir] [--fp32]
 
-Writes <outdir>/det.mlpackage and <outdir>/lm.mlpackage. With a refdir from
-`hum_snapshot --humnet-dump` it also predicts on the dumped inputs and prints
-the max abs divergence against the C++ interpreter - the parity gate: refuse
-to ship a conversion whose outputs drift.
-
-Both nets ship at fp16, the Neural Engine's precision; --fp32 forces full
-precision (GPU/CPU) for comparison runs. The parity gate always runs at
-fp32 because it proves the graph, not the precision.
-
-Layout strategy: HumNet is NHWC end to end; MIL convolutions want NCHW. The
-graph runs in two zones. The conv zone keeps vars in NCHW (input transposed
-once on entry). The first Reshape of a var transposes it back to NHWC and
-from there the head zone (reshape/concat over SSD rows) works on logical
-shapes with no further transposes. Outputs are emitted in NHWC/logical order
-so the C++ side reads the same flat float layout it reads from HumNet.
+    refdir: a `hum_snapshot --humnet-dump` folder to measure the divergence against
 """
 import gzip
 import json

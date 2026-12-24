@@ -4,8 +4,11 @@ add_library(hum_core STATIC
   src/core/graph/AudioGraphModulation.cpp
   src/core/graph/AudioGraphTuning.cpp
   src/core/graph/AudioGraphBypass.cpp
+  src/core/graph/AudioGraphSilence.cpp
+  src/core/graph/SoundPath.cpp
   src/core/graph/AudioGraphCordFades.cpp
   src/core/graph/AudioGraphMidi.cpp
+  src/core/graph/SongTracks.cpp
   src/core/net/LicenseCheck.cpp
   src/core/packs/BuiltinOrganisms.cpp
   src/core/packs/BuiltinPacks.cpp
@@ -43,6 +46,8 @@ add_library(hum_core STATIC
   src/io/NewOrganism.cpp
   src/io/PatchWriter.cpp
   src/io/PatchWriterElements.cpp
+  src/io/MappingFile.cpp
+  src/core/graph/BoxSearch.cpp
   src/io/PatchLoader.cpp
   src/io/SignalFile.cpp
   src/io/WavWriter.cpp

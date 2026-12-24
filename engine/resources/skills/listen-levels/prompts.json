@@ -1,0 +1,53 @@
+{
+  "about": "Prompts this skill should handle: each one routes to it (assistant-skill-turn) and hum_assistant_eval --skill-prompts runs them on the suite's fixtures.",
+  "prompts": [
+    {
+      "id": "clip",
+      "split": "dev",
+      "fixture": "loud",
+      "ask": "is it clipping?",
+      "checks": [
+        {
+          "called_any": [
+            "levels"
+          ]
+        },
+        {
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "id": "loudest",
+      "split": "dev",
+      "fixture": "beat",
+      "ask": "which sound is the loudest",
+      "checks": [
+        {
+          "called_any": [
+            "levels"
+          ]
+        },
+        {
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "id": "peaks",
+      "split": "held",
+      "fixture": "quiet",
+      "ask": "measure the peaks of each sound",
+      "checks": [
+        {
+          "called_any": [
+            "levels"
+          ]
+        },
+        {
+          "unchanged": true
+        }
+      ]
+    }
+  ]
+}

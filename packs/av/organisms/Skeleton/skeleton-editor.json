@@ -1,6 +1,6 @@
 {
   "width": 600,
-  "height": 396,
+  "height": 546,
   "controls": [
     {
       "type": "camera",
@@ -10,108 +10,223 @@
       "h": 240
     },
     {
+      "type": "label",
+      "label": "Camera",
+      "style": "section",
+      "x": 338,
+      "y": 6,
+      "w": 256,
+      "h": 82
+    },
+    {
       "type": "combo",
       "param": "Camera",
-      "label": "Input",
+      "label": "",
       "source": "video-inputs",
-      "x": 344,
-      "y": 8,
-      "w": 244,
-      "h": 22
+      "x": 346,
+      "y": 26,
+      "w": 240,
+      "h": 22,
+      "tooltip": "The camera to track. Cord a video in instead and Skeleton reads that picture."
     },
     {
-      "type": "toggle",
+      "type": "lit-button",
       "param": "Enabled",
-      "label": "Camera",
-      "x": 344,
-      "y": 38,
-      "w": 72,
-      "h": 24
+      "label": "Open",
+      "x": 346,
+      "y": 56,
+      "w": 117,
+      "h": 24,
+      "icon": "none",
+      "tooltip": "Open the camera and start tracking."
     },
     {
-      "type": "toggle",
+      "type": "lit-button",
       "param": "Mirror",
       "label": "Mirror",
-      "x": 420,
-      "y": 38,
-      "w": 58,
+      "x": 469,
+      "y": 56,
+      "w": 117,
       "h": 24,
+      "icon": "none",
       "tooltip": "Flip the picture, so moving right moves the reading right."
     },
     {
-      "type": "double-spinner",
+      "type": "label",
+      "label": "Tracking",
+      "style": "section",
+      "x": 338,
+      "y": 94,
+      "w": 256,
+      "h": 154
+    },
+    {
+      "type": "knob",
       "param": "Smooth",
       "label": "Smooth",
-      "x": 344,
-      "y": 70,
-      "w": 244,
-      "h": 22,
+      "x": 352,
+      "y": 130,
+      "w": 60,
+      "h": 84,
+      "tooltip": "How calm the values stay while you hold still. Higher is calmer; a moving body still answers quickly.",
+      "log": true,
       "decimals": 0
     },
     {
-      "type": "double-spinner",
+      "type": "knob",
+      "param": "Quick",
+      "label": "Quick",
+      "x": 436,
+      "y": 130,
+      "w": 60,
+      "h": 84,
+      "tooltip": "How fast the values catch up when you move. Higher follows a fast move more tightly; lower is calmer on a noisy camera."
+    },
+    {
+      "type": "knob",
       "param": "Confidence",
       "label": "Confidence",
-      "x": 344,
-      "y": 100,
-      "w": 244,
-      "h": 22,
-      "decimals": 2
-    },
-    {
-      "type": "double-spinner",
-      "param": "Tolerance",
-      "label": "Tolerance",
-      "x": 344,
+      "x": 520,
       "y": 130,
-      "w": 244,
-      "h": 22,
-      "decimals": 2
+      "w": 60,
+      "h": 84,
+      "tooltip": "How sure the tracker must be before it accepts a person. Raise it if furniture or a poster keeps being taken for one."
     },
     {
-      "type": "toggle",
+      "type": "label",
+      "label": "Sending",
+      "style": "section",
+      "x": 6,
+      "y": 256,
+      "w": 588,
+      "h": 116
+    },
+    {
+      "type": "lit-button",
       "param": "SendCC",
       "label": "CCs",
-      "x": 344,
-      "y": 164,
-      "w": 56,
-      "h": 24
+      "x": 14,
+      "y": 276,
+      "w": 58,
+      "h": 24,
+      "icon": "none",
+      "tooltip": "Send the values as MIDI CCs on the outlet."
     },
     {
-      "type": "toggle",
+      "type": "lit-button",
       "param": "SendNotes",
       "label": "Notes",
-      "x": 402,
-      "y": 164,
-      "w": 66,
-      "h": 24
+      "x": 76,
+      "y": 276,
+      "w": 58,
+      "h": 24,
+      "icon": "none",
+      "tooltip": "Send a note while a learned pose is held."
     },
     {
-      "type": "toggle",
+      "type": "lit-button",
       "param": "SendOSC",
       "label": "OSC",
-      "x": 470,
-      "y": 164,
-      "w": 56,
-      "h": 24
+      "x": 138,
+      "y": 276,
+      "w": 58,
+      "h": 24,
+      "icon": "none",
+      "tooltip": "Also publish every value over OSC under this box's name."
     },
     {
       "type": "int-spinner",
       "param": "MidiCC",
-      "label": "CC",
-      "x": 344,
-      "y": 196,
-      "w": 244,
-      "h": 22
+      "label": "First CC",
+      "x": 206,
+      "y": 277,
+      "w": 140,
+      "h": 22,
+      "dim-when": "!SendCC",
+      "tooltip": "The CC number of the first value; the others count up from it, as shown below."
+    },
+    {
+      "type": "combo",
+      "param": "CCValues",
+      "label": "",
+      "x": 354,
+      "y": 277,
+      "w": 112,
+      "h": 22,
+      "dim-when": "!SendCC",
+      "tooltip": "Which values go out as CCs. Each keeps its own CC number, so a mapping stays put when you change this. Knobs driven through Control and OSC still see every value.",
+      "options": [
+        "All values",
+        "Head and hands",
+        "Hands",
+        "Body"
+      ]
     },
     {
       "type": "int-spinner",
       "param": "MidiChannel",
       "label": "Ch",
-      "x": 344,
-      "y": 226,
-      "w": 244,
-      "h": 22
+      "x": 474,
+      "y": 277,
+      "w": 112,
+      "h": 22,
+      "tooltip": "The MIDI channel for the CCs and notes."
+    },
+    {
+      "type": "label",
+      "label": "Points",
+      "x": 14,
+      "y": 306,
+      "w": 44,
+      "h": 28
+    },
+    {
+      "type": "live-values",
+      "from": 0,
+      "count": 6,
+      "cc-param": "MidiCC",
+      "x": 60,
+      "y": 306,
+      "w": 526,
+      "h": 28
+    },
+    {
+      "type": "label",
+      "label": "Body",
+      "x": 14,
+      "y": 338,
+      "w": 44,
+      "h": 28
+    },
+    {
+      "type": "live-values",
+      "from": 6,
+      "count": 6,
+      "cc-param": "MidiCC",
+      "x": 60,
+      "y": 338,
+      "w": 526,
+      "h": 28
+    },
+    {
+      "type": "label",
+      "label": "Gestures",
+      "style": "section",
+      "x": 6,
+      "y": 378,
+      "w": 588,
+      "h": 162
+    },
+    {
+      "type": "double-spinner",
+      "param": "Tolerance",
+      "label": "Tolerance",
+      "x": 14,
+      "y": 398,
+      "w": 220,
+      "h": 22,
+      "decimals": 0,
+      "tooltip": "How loosely a pose may be held and still count. Higher matches more easily, and sometimes the wrong pose."
     },
     {
       "type": "hand-gestures",
@@ -120,9 +235,9 @@
       "note-prefix": "GNote_",
       "threshold-prefix": "GThresh_",
       "x": 12,
-      "y": 248,
+      "y": 428,
       "w": 576,
-      "h": 140
+      "h": 108
     }
   ]
 }

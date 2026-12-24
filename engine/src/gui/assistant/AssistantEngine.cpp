@@ -2,11 +2,24 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "gui/assistant/AssistantEngine.h"
 
+#include <algorithm>
+#include <cstddef>
+#include <map>
+
+#include "core/assistant/HistoryTrimmer.h"
+#include "core/assistant/PromptAssembler.h"
+#include "core/assistant/Skill.h"
+#include "core/assistant/StateCard.h"
+#include "gui/api/ToolInput.h"
+#include "gui/assistant/TurnWords.h"
+#include "gui/integrations/ChatProvider.h"
+
 namespace hum {
 
 AssistantEngine::AssistantEngine(AssistantHost& host)
-    : host_(host) {
+    : host_(host), tools_(host) {
     messages_ = juce::Array<juce::var>();
+    tools_.answerAiClients();
 }
 
 AssistantEngine::~AssistantEngine() {
@@ -17,17 +30,36 @@ AssistantEngine::~AssistantEngine() {
 void AssistantEngine::runToolForTest(const juce::String& name, std::function<void(juce::String)> done) {
     ToolCall c;
     c.name = name;
-    runToolAsync(c, std::move(done));
+    tools_.run(c, std::move(done));
 }
 
 void AssistantEngine::send(const juce::String& userText) {
     if (busy_ || userText.trim().isEmpty()) return;
     line("you", userText);
-    messages_.append(userMessage(userText));
+    const auto asked = harness::skillAsked(userText.trim().toStdString());
+    if (asked.asked && !skillReady(asked)) return;
+    turnStarts_.push_back((std::size_t) messages_.size());
+    const auto facts = tools_.patchFacts();
+    request_ = asked.asked ? juce::String(harness::askFor(asked)) : userText.trim();
+    routeTools(facts);
+    if (asked.asked) chooseSkill(asked.name);
+    auto card = harness::stateCard(facts);
+    if (const auto* skill = skills_.find(skill_)) {
+        card = harness::withSkill(card, *skill);
+        line("skill", followingLine(*skill));
+    }
+    messages_.append(userMessage(juce::String(harness::withCard(card, request_.toStdString()))));
+    steps_.clear();
     rounds_ = 0;
-    edited_ = false;
+    tools_.clearEdited();
     nudged_ = false;
     askedAgain_ = false;
+    joinAsked_ = false;
+    lookedFirst_ = false;
+    composing_ = false;
+    playAsks_ = 0;
+    lastSilent_.clear();
+    before_ = tools_.boxes();
     turn_ = std::make_shared<AiClient::Ticket>();
     setBusy(true);
     host_.beginTransaction();
@@ -46,34 +78,56 @@ void AssistantEngine::setBusy(bool b) {
 void AssistantEngine::stop() {
     if (!busy_) return;
     if (turn_ != nullptr) turn_->cancel();
+    tools_.abandonJob();
     line("tool", tr("assistant-engine.stopped", "Stopped. Anything already changed stays changed."));
     finishTurn();
 }
 
+void AssistantEngine::sayOutcome() {
+    const auto changes = harness::changesOf(steps_);
+    const auto made = harness::madeOf(steps_);
+    outcomes_.push_back(harness::outcomeForModel(changes, made));
+    line("outcome", outcomeLine(changes, made));
+}
+
 void AssistantEngine::finishTurn() {
+    sayOutcome();
+    lastGroups_.assign(groups_.begin(), groups_.end());
     host_.endTransaction();
     setBusy(false);
-    if (edited_ && onPatchEdited) onPatchEdited();
+    if (tools_.edited() && onPatchEdited) onPatchEdited();
 }
 
 void AssistantEngine::continueLoop() {
     if (stopped()) return;
-    AiClient::ChatRequest req;
-    req.system = assistantSystemPrompt();
-    req.messages = messages_;
-    req.tools = assistantToolsSpec();
-    AiClient::chat(std::move(req),
+    const auto model = integrations::chosenChat();
+    if (model == nullptr) {
+        line("error", tr("assistant-engine.nothing-answers", "Nothing that can change a patch is chosen. Pick what answers under Answered by."));
+        finishTurn();
+        return;
+    }
+    if (model->modelName().isEmpty()) {
+        line("error", tr("assistant-engine.choose-model", "Choose a model under Answered by first."));
+        finishTurn();
+        return;
+    }
+    model->chat(requestFor(*model),
                        [this, alive = alive_](juce::var response, juce::String error) {
         if (!*alive || stopped()) return;
         if (error.isNotEmpty()) { line("error", error); finishTurn(); return; }
         const auto calls = extractToolCalls(response);
         if (calls.empty() && extractText(response).trim().isEmpty()) { answerSilence(); return; }
+        for (const auto& c : calls)
+            if (c.name == harness::kCannotDo) {
+                if (!lookFirst(response, calls, c)) sayCannot(response, calls, c);
+                return;
+            }
         messages_.append(assistantMessage(response));
         line("assistant", extractText(response));
 
         if (calls.empty() || !wantsTools(response)) {
             const auto text = extractText(response);
-            const bool phantomProse = !edited_ && claimsEdits(text);
+            const bool phantomProse = !tools_.edited() && claimsEdits(text);
             if (!nudged_ && (phantomProse || looksLikePhantomEdits(text))) {
                 nudged_ = true;
                 line("error", phantomProse
@@ -88,19 +142,114 @@ void AssistantEngine::continueLoop() {
                 continueLoop();
                 return;
             }
-            if (phantomProse)
-                line("error", tr("assistant-engine.heads-up-nothing-was-actually", "Heads up: nothing was actually changed this turn."));
-            finishTurn();
+            if (askedToJoin()) return;
+            sayUnheard();
+            listenThenFinish(true);
             return;
         }
         if (++rounds_ > kMaxRounds) {
             line("error", tr("assistant-engine.too-many-tool-rounds", "Stopped: too many tool rounds for one request."));
-            finishTurn();
+            sayUnheard();
+            listenThenFinish(false);
             return;
         }
         runToolChain(std::make_shared<std::vector<ToolCall>>(calls), 0,
                      std::make_shared<std::vector<std::pair<juce::String, juce::String>>>());
     }, turn_);
+}
+
+AiClient::ChatRequest AssistantEngine::requestFor(const integrations::ChatProvider& model) const {
+    AiClient::ChatRequest req;
+    const auto profile = model.profile();
+    const auto told = harness::assemble(assistantSystemPrompt().toStdString(), registry_, groups_, profile.routedTools, &skills_);
+    req.system = juce::String(told.system);
+    req.tools = toolinput::asVar(told.tools);
+    const auto fixed = harness::tokensOf(req.system.toStdString()) + harness::tokensOf(toolinput::fromVar(req.tools));
+    harness::TrimRoom room;
+    room.historyTokens = profile.historyTokens(fixed);
+    req.messages = toolinput::asVar(harness::trimmedHistory(toolinput::fromVar(messages_), turnStarts_, outcomes_, room));
+    return req;
+}
+
+bool AssistantEngine::askedToJoin() {
+    if (joinAsked_) return false;
+    const auto unheard = tools_.unheardSince(before_);
+    if (unheard.isEmpty()) return false;
+    joinAsked_ = true;
+    line("tool", tr("assistant-engine.asking-to-join", "Not joined to {output} yet: {boxes}. Asking the model to finish.",
+                    {{"output", tools_.outputName()}, {"boxes", unheard.joinIntoString(", ")}}));
+    messages_.append(userMessage(unheardNudge(unheard, tools_.outputName())));
+    continueLoop();
+    return true;
+}
+
+void AssistantEngine::sayUnheard() {
+    const auto unheard = tools_.unheardSince(before_);
+    if (unheard.isEmpty()) return;
+    line("error", tr("assistant-engine.not-heard", "You will not hear {boxes}: no cord leads from there to {output}.",
+                     {{"output", tools_.outputName()}, {"boxes", unheard.joinIntoString(", ")}}));
+}
+
+void AssistantEngine::listenThenFinish(bool mayAsk) {
+    const auto close = [this] { finishTurn(); };
+    if (!tools_.edited()) {
+        close();
+        return;
+    }
+    std::set<std::string> added;
+    for (const auto& name : tools_.boxes())
+        if (before_.count(name) == 0) added.insert(name);
+    made_.insert(added.begin(), added.end());
+    tools_.silentAmong(composing_ ? made_ : added,
+                       [this, alive = alive_, turn = turn_, close, mayAsk](std::vector<ToolRunner::SilentBox> silent) {
+        if (!*alive || turn->cancelled()) return;
+        if (mayAsk && askedToPlay(silent)) return;
+        saySilent(silent);
+        close();
+    });
+}
+
+bool AssistantEngine::askedToPlay(const std::vector<ToolRunner::SilentBox>& silent) {
+    if (silent.empty() || playAsks_ >= kMostPlayAsks || (!composing_ && silent.size() < kSeveral)) return false;
+    juce::StringArray names, reasons;
+    for (const auto& s : silent) {
+        names.add(juce::String(s.name));
+        reasons.add("- " + juce::String(s.name) + ": " + s.why);
+    }
+    const auto found = reasons.joinIntoString("\n");
+    if (found == lastSilent_) return false;
+    lastSilent_ = found;
+    ++playAsks_;
+    line("tool", tr("assistant-engine.asking-to-play", "Nothing to hear yet from {boxes}. Asking the model to give them something to play.",
+                    {{"boxes", names.joinIntoString(", ")}}));
+    messages_.append(userMessage(silentNudge(found, request_)));
+    continueLoop();
+    return true;
+}
+
+void AssistantEngine::saySilent(const std::vector<ToolRunner::SilentBox>& silent) {
+    std::map<ToolRunner::Silence, juce::StringArray> byCause;
+    for (const auto& s : silent) byCause[s.cause].add(juce::String(s.name));
+    for (const auto& [cause, names] : byCause) line("error", silenceLine(cause, names.joinIntoString(", ")));
+}
+
+juce::String AssistantEngine::silenceLine(ToolRunner::Silence cause, const juce::String& boxes) {
+    using S = ToolRunner::Silence;
+    switch (cause) {
+        case S::NoSoundFile:
+            return tr("assistant-engine.silent-no-file", "No sound yet from {boxes}: no sound file is loaded.", {{"boxes", boxes}});
+        case S::LanesWithoutSound:
+            return tr("assistant-engine.silent-bare-lanes", "No sound yet from {boxes}: the lanes with hits have no sound file.",
+                      {{"boxes", boxes}});
+        case S::EmptySteps: return tr("assistant-engine.silent-no-steps", "No sound yet from {boxes}: no steps are set.", {{"boxes", boxes}});
+        case S::NoNotes: return tr("assistant-engine.silent-no-notes", "No sound yet from {boxes}: no notes arrive.", {{"boxes", boxes}});
+        case S::NotesGoNowhere:
+            return tr("assistant-engine.silent-notes-nowhere", "No sound yet from {boxes}: its notes reach no box that makes a sound.",
+                      {{"boxes", boxes}});
+        case S::Other: break;
+    }
+    return tr("assistant-engine.no-sound-yet", "No sound yet from {boxes}: steps, notes or a sound file may be missing.",
+              {{"boxes", boxes}});
 }
 
 void AssistantEngine::answerSilence() {
@@ -112,7 +261,7 @@ void AssistantEngine::answerSilence() {
     }
     line("error", tr("assistant-engine.empty-reply",
                      "The model sent back nothing, twice. Ask again in other words, or pick a "
-                     "stronger model in Settings > AI."));
+                     "stronger model under Answered by."));
     finishTurn();
 }
 
@@ -123,85 +272,23 @@ void AssistantEngine::runToolChain(std::shared_ptr<std::vector<ToolCall>> calls,
         continueLoop();
         return;
     }
-    const ToolCall& c = (*calls)[i];
-    line("tool", progressLine(c));
-    runToolAsync(c, [this, alive = alive_, calls, i, results, id = c.id](juce::String result) {
+    const auto* entry = registry_.find((*calls)[i].name.toStdString());
+    const bool command = entry != nullptr && !entry->integration.empty();
+    const ToolCall c = command ? commandCall((*calls)[i], *entry) : asInApp((*calls)[i]);
+    if (const auto* skill = loadedSkill(c)) line("skill", followingLine(*skill));
+    else line("tool", command ? juce::String(entry->label) : progressLine(c));
+    if (loadTools(c, *results)) {
+        runToolChain(calls, i + 1, results);
+        return;
+    }
+    composing_ = composing_ || composes(c);
+    tools_.run(c, [this, alive = alive_, calls, i, results, id = c.id, name = c.name, input = c.input](juce::String result) {
         if (!*alive || stopped()) return;
-        if (result.startsWith("error")) line("error", result);
+        steps_.push_back({name.toStdString(), toolinput::fromVar(input), result.toStdString()});
+        if (result.startsWith("error")) line("step-error", result);
         results->emplace_back(id, result);
         runToolChain(calls, i + 1, results);
     });
-}
-
-void AssistantEngine::runToolAsync(const ToolCall& c, std::function<void(juce::String)> done) {
-    if (c.name == "levels") {
-        if (!host_.isPlaying()) { done(kNotPlaying); return; }
-        measurePeaksAsync([this, done](const std::map<std::string, float>& peaks) {
-            done(levelsJson(peaks));
-        });
-        return;
-    }
-    if (c.name == "spectrum") {
-        if (!host_.isPlaying()) { done(kNotPlaying); return; }
-        const double sr = host_.sampleRate();
-        if (!host_.armNodeCapture((int) (sr * 0.7))) { done("error: no live audio engine"); return; }
-        ticker_.start(900, 1, {}, [this, done, sr] {
-            host_.disarmNodeCapture();
-            done(spectrumJsonFromCapture(sr));
-        });
-        return;
-    }
-    if (c.name == "automix") {
-        if (!host_.isPlaying()) { done(kNotPlaying); return; }
-        measurePeaksAsync([this, done](const std::map<std::string, float>& first) {
-            auto staged = std::make_shared<AutomixStage>(automixStage(first));
-            if (staged->error.isNotEmpty()) { done(staged->error); return; }
-            measurePeaksAsync([this, done, staged](const std::map<std::string, float>& second) {
-                done(automixFinish(*staged, second));
-            });
-        });
-        return;
-    }
-    done(runTool(c));
-}
-
-juce::String AssistantEngine::unknownNode(const juce::var& n) {
-    return "error: no node named '" + n.toString() + "' (see list_patch)";
-}
-
-std::string AssistantEngine::resolveClass(const std::string& cls) {
-    std::string ci;
-    for (const auto& n : Registry::instance().classNames()) {
-        if (n == cls) return n;
-        if (ci.empty() && juce::String(n).equalsIgnoreCase(juce::String(cls))) ci = n;
-    }
-    return ci;
-}
-
-juce::String AssistantEngine::unknownClass(const std::string& cls) {
-    juce::StringArray close;
-    const auto needle = juce::String(cls).toLowerCase();
-    for (const auto& n : Registry::instance().classNames()) {
-        const auto hay = juce::String(n).toLowerCase();
-        if (hay.contains(needle) || needle.contains(hay)) close.add(n);
-        if (close.size() >= 5) break;
-    }
-    return "error: unknown class '" + juce::String(cls) + "'"
-           + (close.isEmpty() ? juce::String(" (see list_classes)")
-                              : " - closest classes: " + close.joinIntoString(", "));
-}
-
-bool AssistantEngine::fileTextAllowed(const std::string& text) {
-    if (text.empty()) return true;
-    const auto colon = text.find(':');
-    const bool isRef = colon != std::string::npos && colon > 0 && colon + 1 < text.size()
-                       && text[colon + 1] != '/' && text[colon + 1] != '\\';
-    if (isRef) return true;
-    const juce::String path(juce::CharPointer_UTF8(text.c_str()));
-    if (!juce::File::isAbsolutePath(path)) return true;
-    const juce::File f(path);
-    const auto home = juce::File::getSpecialLocation(juce::File::userHomeDirectory);
-    return f.isAChildOf(home) || f.isAChildOf(appDataDir());
 }
 
 }

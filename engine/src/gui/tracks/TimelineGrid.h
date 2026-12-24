@@ -88,6 +88,21 @@ inline juce::String barLabel(int barNumber, double beat, double tempo, float bar
     return label;
 }
 
+inline constexpr float kBarTickH = 5.0f;
+inline constexpr float kBarLabelInset = 3.0f;
+inline constexpr float kBarLabelGap = 6.0f;
+
+inline float barLineTop(bool labelled, float rulerTop, float rulerBottom) {
+    return labelled ? rulerTop : rulerBottom - kBarTickH;
+}
+
+template <class Width>
+juce::String fittingBarLabel(int barNumber, double beat, double tempo, float spacing, Width&& widthOf) {
+    const auto full = barLabel(barNumber, beat, tempo, spacing);
+    if (widthOf(full) + kBarLabelInset + kBarLabelGap <= spacing) return full;
+    return juce::String(barNumber);
+}
+
 inline int barLabelStride(float barPixels, float minSpacing = 46.0f) {
     if (barPixels <= 0.0f) return 1;
     int stride = 1;

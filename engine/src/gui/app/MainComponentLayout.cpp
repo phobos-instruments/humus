@@ -9,6 +9,8 @@
 
 #include "gui/app/Duff.h"
 #include "gui/style/LookAndFeel.h"
+#include "gui/app/KeyMapper.h"
+#include "gui/editor/KeyOverview.h"
 #include "gui/app/QwertyPiano.h"
 #include "gui/app/ToolbarLadder.h"
 
@@ -22,10 +24,20 @@ namespace { constexpr int kMenuH = 24, kRowH = 30; }
 namespace { constexpr int kRailW = 38; }
 
 bool MainComponent::keyPressed(const juce::KeyPress& k) {
+    if (buildDemo_ != nullptr && buildDemo_->running() && k == juce::KeyPress::escapeKey) {
+        buildDemo_->stop();
+        return true;
+    }
     if (QwertyPiano::instance().handleKeyPress(k)) return true;
+    if (KeyMapper::instance().keyPressed(k)) return true;
+    if (viewKeyPressed(k)) return true;
     using juce::KeyPress;
     const auto cmd = juce::ModifierKeys::commandModifier;
     const auto cmdShift = cmd | juce::ModifierKeys::shiftModifier;
+    if (k == KeyPress('f', cmd, 0)) { findBox(); return true; }
+    if (k == KeyPress('k', cmd, 0)) { KeyOverview::instance().toggle(); return true; }
+    if (k == KeyPress('g', cmdShift, 0)) { findNext(true); return true; }
+    if (k == KeyPress('g', cmd, 0)) { findNext(false); return true; }
     if (k == KeyPress('z', cmdShift, 0)) { canvas_->redo(); return true; }
     if (k == KeyPress('z', cmd, 0)) { canvas_->undo(); return true; }
     if (k == KeyPress('a', cmd, 0)) { canvas_->selectAll(); return true; }
@@ -44,6 +56,8 @@ bool MainComponent::keyPressed(const juce::KeyPress& k) {
     if (k == KeyPress('w', cmd, 0)) { closeProject(); return true; }
     if (k == KeyPress(',', cmd, 0)) { openSettings(); return true; }
     if (k == KeyPress(juce::KeyPress::spaceKey)) { togglePlay(); return true; }
+    if (k == KeyPress(juce::KeyPress::homeKey)) { goStartBtn_.triggerClick(); return true; }
+    if (k == KeyPress(juce::KeyPress::endKey)) { goEndBtn_.triggerClick(); return true; }
     if (k == KeyPress(juce::KeyPress::F3Key)) { openParameterControl(); return true; }
     if (k == KeyPress(juce::KeyPress::F9Key)) { openDocSwitcher(); return true; }
     if (k.getKeyCode() == KeyPress::deleteKey || k.getKeyCode() == KeyPress::backspaceKey) {
@@ -53,6 +67,7 @@ bool MainComponent::keyPressed(const juce::KeyPress& k) {
 }
 
 bool MainComponent::keyStateChanged(bool) {
+    KeyMapper::instance().keyStateChanged();
     return QwertyPiano::instance().handleKeyState();
 }
 
@@ -110,13 +125,8 @@ void MainComponent::rebuildChromeTextures() {
 }
 
 void MainComponent::layDock(juce::Rectangle<int> area) {
-    const docklayout::Shown shown{paneCenter_.isVisible(), paneRight_.isVisible(), paneBottom_.isVisible(),
-                                  paneLeft_.isVisible()};
-    const auto areas = docklayout::lay(area, shown, {rightW_, 180, 200}, {bottomH_, 80, 120}, SplitterBar::kThick,
-                                       {leftW_, 160, 400});
-    splitL_.setVisible(paneLeft_.isVisible() && (paneCenter_.isVisible() || paneRight_.isVisible()));
-    if (paneLeft_.isVisible()) paneLeft_.setBounds(areas.left);
-    if (splitL_.isVisible()) splitL_.setBounds(areas.splitL);
+    const docklayout::Shown shown{paneCenter_.isVisible(), paneRight_.isVisible(), paneBottom_.isVisible()};
+    const auto areas = docklayout::lay(area, shown, {rightW_, 180, 200}, {bottomH_, 80, 120}, SplitterBar::kThick);
     splitV_.setVisible(paneCenter_.isVisible() && paneRight_.isVisible());
     splitH_.setVisible(paneBottom_.isVisible() && (paneCenter_.isVisible() || paneRight_.isVisible()));
     if (paneCenter_.isVisible()) paneCenter_.setBounds(areas.center);
@@ -241,14 +251,22 @@ void MainComponent::resized() {
     if (!startupOutCentered_ && canvas_ && canvas_->getWidth() > 0) {
         startupOutCentered_ = true;
         const auto master = host_.masterOutputName();
-        if (!master.empty() && currentFile_.isEmpty()
-            && host_.model().organisms.size() == 1) {
-            host_.setPosition(master, canvas_->visibleCentreForNode());
-            canvas_->refresh();
+        if (!master.empty() && currentFile_.isEmpty() && host_.model().organisms.size() == 1) {
+            juce::MessageManager::callAsync([safe = juce::Component::SafePointer<MainComponent>(this), master,
+                                             placed = host_.position(master)] {
+                if (safe != nullptr) safe->centreStartupOut(master, placed);
+            });
         }
     }
 
     placeUpdateNotice();
+}
+
+void MainComponent::centreStartupOut(const std::string& master, juce::Point<int> placed) {
+    if (!canvas_ || !currentFile_.isEmpty() || host_.model().byName(master) == nullptr || host_.position(master) != placed)
+        return;
+    host_.setPosition(master, canvas_->visibleCentreForNode());
+    canvas_->refresh();
 }
 
 }

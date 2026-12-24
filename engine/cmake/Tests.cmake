@@ -24,6 +24,16 @@ target_include_directories(hum_face_probe PRIVATE
 target_compile_features(hum_face_probe PRIVATE cxx_std_17)
 add_dependencies(hum_tests hum_face_probe)
 
+# A stand-in integration program the runtime tests start, talk to, crash and
+# kill as a real child process, with no Python or shell needed.
+add_executable(hum_fake_integration tests/integrations/FakeIntegration.cpp)
+target_link_libraries(hum_fake_integration PRIVATE hum_models)
+target_include_directories(hum_fake_integration PRIVATE src)
+target_compile_features(hum_fake_integration PRIVATE cxx_std_17)
+add_dependencies(hum_tests hum_fake_integration)
+target_compile_definitions(hum_tests PRIVATE
+  HUM_FAKE_INTEGRATION="$<TARGET_FILE:hum_fake_integration>")
+
 file(GLOB HUM_PACK_TESTS CONFIGURE_DEPENDS
      ${CMAKE_CURRENT_SOURCE_DIR}/../packs/*/tests/*.cpp)
 target_sources(hum_tests PRIVATE ${HUM_PACK_TESTS})
@@ -42,23 +52,37 @@ target_sources(hum_tests PRIVATE
   tests/io/VideoSoundTests.cpp
   tests/io/RobustInputTests.cpp
   tests/io/XmlParityTests.cpp
+  tests/io/AnnotationIoTests.cpp
+  tests/annotations/AnnotationsTests.cpp
+  tests/cords/CordShapeTests.cpp
+  tests/cues/CuesTests.cpp
+  tests/host/CueMappingTests.cpp
+  tests/host/KeyMappingTests.cpp
+  tests/host/CueRunnerTests.cpp
+  tests/host/ReplaceKeepsRowTests.cpp
+  tests/annotations/PictureDecodeTests.cpp
   tests/packs/PackSafetyTests.cpp
+  tests/packs/ManifestGridTests.cpp
   tests/packs/AbiFreezeTests.cpp
   tests/dsp/SmoothedGainTests.cpp
   tests/dsp/SpliceShifterTests.cpp
   tests/timeline/SampleRepairTests.cpp
   tests/dsp/WaveTableFileTests.cpp
   tests/dsp/LofiCrushTests.cpp
+  tests/dsp/QuadratureTests.cpp
   tests/dsp/SdkBasicsTests.cpp
   tests/io/RecentFilesTests.cpp
   tests/io/PatchHistoryTests.cpp
   tests/packs/CategoryTests.cpp
   tests/packs/LayoutProviderTests.cpp
   tests/graph/GraphTests.cpp
+  tests/graph/SongTracksTests.cpp
+  tests/graph/SoundPathTests.cpp
   tests/graph/BlockGapPlaybackTests.cpp
   tests/graph/GraphRouteTests.cpp
   tests/graph/BypassTests.cpp
   tests/io/LoaderTests.cpp
+  tests/io/PatcherViewTests.cpp
   tests/io/LoaderClipTests.cpp
   tests/io/BlockGapFileTests.cpp
   tests/io/LoaderLegacyTests.cpp
@@ -69,12 +93,32 @@ target_sources(hum_tests PRIVATE
   tests/app/UserPathsTests.cpp
   tests/app/AutosaveInPlaceTests.cpp
   tests/app/DockLayoutTests.cpp
+  tests/app/ViewLevelsTests.cpp
   tests/app/BundlePathsTests.cpp
   tests/timeline/AudioTrackTests.cpp
+  tests/timeline/AudioDropTests.cpp
   tests/organisms/ConsoleTests.cpp
   tests/dsp/OversamplingTests.cpp
   tests/organisms/CrossoverTests.cpp
   tests/organisms/DynamicsTests.cpp
+  tests/organisms/BinauralTests.cpp
+  tests/organisms/SetlistPartsTests.cpp
+  tests/organisms/SetlistTests.cpp
+  tests/organisms/SetlistClipTempoTests.cpp
+  tests/organisms/SetlistSizeTests.cpp
+  tests/host/SetlistHostTests.cpp
+  tests/gui/LaunchGridDragTests.cpp
+  tests/gui/LaunchGridModelTests.cpp
+  tests/gui/LoopEditModelTests.cpp
+  tests/gui/ItemListModelTests.cpp
+  tests/gui/CueCommandsTests.cpp
+  tests/gui/PacksViewTests.cpp
+  tests/gui/MidiSettingsViewTests.cpp
+  tests/gui/MidiLearnNowTests.cpp
+  tests/gui/SettingsPagesTests.cpp
+  tests/gui/TrackMeterTests.cpp
+  tests/gui/CopyOnDrawCacheTests.cpp
+  tests/gui/VideoBackdropTests.cpp
   tests/organisms/HelixTests.cpp
   tests/organisms/HelixTakesTests.cpp
   tests/organisms/HelixFollowTests.cpp
@@ -98,6 +142,7 @@ target_sources(hum_tests PRIVATE
   tests/organisms/DeckAnalysisTests.cpp
   tests/organisms/DeckMemoryTests.cpp
   tests/organisms/DeckSpeedTests.cpp
+  tests/organisms/DeckKeylockTests.cpp
   tests/organisms/SamplerTests.cpp
   tests/organisms/SamplerBankTests.cpp
   tests/organisms/GraftTests.cpp
@@ -139,7 +184,10 @@ target_sources(hum_tests PRIVATE
   tests/timeline/TapTempoTests.cpp
   tests/organisms/RhythmTests.cpp
   tests/organisms/RhythmFxTests.cpp
+  tests/organisms/RepeaterTests.cpp
+  tests/gui/RollLampTests.cpp
   tests/organisms/MicrodotTests.cpp
+  tests/organisms/StepLengthPlayTests.cpp
   tests/organisms/SynthTests.cpp
   tests/organisms/SequencerTests.cpp
   tests/organisms/StepChanceTests.cpp
@@ -168,6 +216,8 @@ target_sources(hum_tests PRIVATE
   tests/organisms/StereoToolTests.cpp
   tests/midi/NoteScheduleTests.cpp
   tests/midi/PianoKeyTests.cpp
+  tests/app/BuildScriptTests.cpp
+  tests/app/BuildDemoTests.cpp
   tests/organisms/PhonoTests.cpp
   tests/organisms/WaveTests.cpp
   tests/organisms/WaveVoiceTests.cpp
@@ -182,7 +232,47 @@ target_sources(hum_tests PRIVATE
   tests/params/MetapadScopeTests.cpp
   tests/params/ValueTextTests.cpp
   tests/json/JsonParityTests.cpp
+  tests/integrations/AiServiceTests.cpp
+  tests/integrations/GetDeskTests.cpp
+  tests/integrations/GetMenuTests.cpp
+  tests/integrations/HearTests.cpp
+  tests/integrations/IntegrationsViewTests.cpp
+  tests/integrations/IntegrationOffersTests.cpp
+  tests/integrations/IntegrationPermissionTests.cpp
+  tests/integrations/IntegrationReadMeTests.cpp
+  tests/integrations/MakeSoundTests.cpp
+  tests/integrations/ToolProviderTests.cpp
+  tests/integrations/IntegrationInstallTests.cpp
+  tests/integrations/IntegrationFilesTests.cpp
+  tests/integrations/IntegrationTrustTests.cpp
+  tests/integrations/IntegrationEditsTests.cpp
+  tests/integrations/IntegrationCommandsTests.cpp
+  tests/integrations/IntegrationManifestTests.cpp
+  tests/integrations/ManifestV2Tests.cpp
+  tests/integrations/SessionTests.cpp
+  tests/integrations/RuntimeTests.cpp
+  tests/integrations/RuntimeHostTests.cpp
+  tests/integrations/CommandMenuTests.cpp
+  tests/integrations/CommandDeskTests.cpp
+  tests/integrations/CommandInputTests.cpp
+  tests/integrations/SettingFieldTests.cpp
+  tests/integrations/SettingValuesTests.cpp
+  tests/integrations/SettingsFormTests.cpp
+  tests/integrations/ModelShelfTests.cpp
+  tests/integrations/SettingsSectionsTests.cpp
+  tests/integrations/ChatProviderTests.cpp
+  tests/integrations/ModelChoiceTests.cpp
+  tests/integrations/ModelThinkingTests.cpp
+  tests/integrations/IntegrationsLoadedTests.cpp
+  tests/integrations/ModelServerTests.cpp
+  tests/integrations/AnsweredByTests.cpp
+  tests/integrations/ManifestTextTests.cpp
+  tests/integrations/FolderCheckTests.cpp
+  tests/integrations/IntegrationScaleTests.cpp
+  tests/integrations/IntegrationRecipeTests.cpp
+  tests/integrations/ServiceRegistryTests.cpp
   tests/gui/LayoutSpecTests.cpp
+  tests/gui/SizeChoicesTests.cpp
   tests/gui/FileBoxTests.cpp
   tests/gui/GrainTrailTests.cpp
   tests/gui/HelpLinkTests.cpp
@@ -192,6 +282,7 @@ target_sources(hum_tests PRIVATE
   tests/gui/KnobModelTests.cpp
   tests/gui/ToggleModelTests.cpp
   tests/gui/ContrastTests.cpp
+  tests/gui/TextFieldLookTests.cpp
   tests/gui/ThemeRollTests.cpp
   tests/gui/OklchTests.cpp
   tests/gui/ChoiceModelTests.cpp
@@ -212,6 +303,7 @@ target_sources(hum_tests PRIVATE
   tests/io/PresetLibraryTests.cpp
   tests/host/PresetPatternTests.cpp
   tests/gui/FaceplateTests.cpp
+  tests/gui/SpanFollowTests.cpp
   tests/gui/ToggleGroupTests.cpp
   tests/gui/FaceplateSweepTests.cpp
   tests/gui/ReadoutReadingTests.cpp
@@ -223,23 +315,98 @@ target_sources(hum_tests PRIVATE
   tests/gui/DragPictureTests.cpp
   tests/gui/EmbedFitTests.cpp
   tests/gui/OrganismTreeTests.cpp
+  tests/match/MatchMeasureTests.cpp
+  tests/match/MatchPlanTests.cpp
   tests/gui/SizedImageCacheTests.cpp
   tests/gui/MidiKeyLightsTests.cpp
   tests/gui/NoticeCardCopyTests.cpp
   tests/gui/FileSlotModelTests.cpp
+  tests/gui/BankFavouritesTests.cpp
   tests/gui/MapModelTests.cpp
   tests/gui/GridModelTests.cpp
+  tests/gui/StepShapeTests.cpp
   tests/gui/RollModelTests.cpp
   tests/gui/NoteLearnTests.cpp
   tests/gui/ScrollModelTests.cpp
   tests/gui/DeckVideoModelTests.cpp
   src/gui/settings/OscSerial.cpp
   tests/video/CameraInTests.cpp
+  tests/video/SteadyHandsTests.cpp
   tests/video/CubeLutTests.cpp
+  tests/video/PictureFitTests.cpp
+  tests/video/OutputResolutionTests.cpp
+  tests/video/GlslCoreTests.cpp
+  tests/video/GlslSourceTests.cpp
+  tests/video/SceneScriptTests.cpp
+  tests/video/LumenScriptTests.cpp
+  tests/video/SsfPackageTests.cpp
+  tests/video/SceneControlsTests.cpp
+  tests/video/SceneLayoutTests.cpp
+  tests/video/SceneRollTests.cpp
+  tests/video/SceneClockTests.cpp
+  tests/video/ProgramShelfTests.cpp
+  tests/video/SlipFramesTests.cpp
   tests/assistant/AssistantTests.cpp
+  tests/assistant/ForgivingToolTests.cpp
+  tests/assistant/HarnessTests.cpp
+  tests/assistant/RouterTests.cpp
+  tests/assistant/SkillTests.cpp
+  tests/assistant/IntegrationToolTests.cpp
   tests/assistant/AutomixPlanTests.cpp
+  tests/assistant/RecordingProxyTests.cpp
+  tests/assistant/EvalQueueTests.cpp
+  tests/eval/EvalQueue.cpp
+  tests/eval/EvalTrace.cpp
+  tests/assistant/SongUnitsTests.cpp
+  tests/api/ClientCommandTests.cpp
+  tests/integrations/IntegrationSdkTests.cpp
+  tests/api/MeasureToolTests.cpp
+  tests/api/NoteInputTests.cpp
+  tests/api/DescribeToolTests.cpp
+  tests/api/PodToolTests.cpp
+  tests/api/AnnotateToolTests.cpp
+  tests/api/SaveToolTests.cpp
+  tests/api/FileToolTests.cpp
+  tests/api/BatchToolTests.cpp
+  tests/api/SizeToolTests.cpp
+  tests/api/CompareToolTests.cpp
+  tests/api/PresetToolTests.cpp
+  tests/api/TempoLaneToolTests.cpp
+  tests/api/VideoCordToolTests.cpp
+  tests/api/LookToolTests.cpp
+  tests/api/TranscribeToolTests.cpp
+  tests/api/ToolAnswerTests.cpp
+  tests/api/SetParamToolTests.cpp
+  tests/api/AutomationSwitchToolTests.cpp
+  tests/api/UndoToolTests.cpp
+  tests/api/ApiDeskTests.cpp
+  tests/api/ControlRouteToolTests.cpp
+  tests/transcribe/TranscribeTests.cpp
+  tests/api/SceneToolTests.cpp
+  tests/api/StepsToolTests.cpp
+  tests/api/LaneCordToolTests.cpp
+  tests/api/SongRollTests.cpp
+  tests/api/ToolRunnerTests.cpp
+  tests/api/PlayedToolTests.cpp
+  tests/api/ActionTests.cpp
+  tests/api/ApiAnswerTests.cpp
+  tests/api/HumusApiTests.cpp
+  tests/assistant/AssistantTurnTests.cpp
+  tests/assistant/HarnessTurnTests.cpp
+  tests/assistant/RoutingTurnTests.cpp
+  tests/assistant/SkillTurnTests.cpp
+  tests/assistant/IntegrationTurnTests.cpp
+  tests/assistant/ClassHintsTests.cpp
+  tests/assistant/ControlShortlistTests.cpp
+  tests/api/PluginToolTests.cpp
+  tests/mcp/CallQueueTests.cpp
+  tests/mcp/HttpExchangeTests.cpp
+  tests/mcp/McpProtocolTests.cpp
+  tests/mcp/McpServerTests.cpp
+  tests/mcp/McpIntegrationTests.cpp
   tests/dsp/SpectrumBandsTests.cpp
   tests/dsp/LoudSpotsTests.cpp
+  tests/dsp/BeatEstimateTests.cpp
   tests/assistant/RecipeSynthTests.cpp
   tests/assistant/OllamaWireTests.cpp
   tests/packs/PackSdkTests.cpp
@@ -248,6 +415,8 @@ target_sources(hum_tests PRIVATE
   tests/plugins/ClapNotesTests.cpp
   tests/plugins/ClapHostingTests.cpp
   tests/plugins/PluginHostTests.cpp
+  tests/plugins/ScanStampTests.cpp
+  tests/plugins/ObjcClassNameTests.cpp
   tests/plugins/PluginInstanceTests.cpp
   tests/plugins/PluginPatchTests.cpp
   tests/plugins/PluginLifetimeTests.cpp
@@ -260,6 +429,7 @@ target_sources(hum_tests PRIVATE
   tests/midi/MidiBusTests.cpp
   tests/params/ParamGroupingTests.cpp
   tests/app/PickerModelTests.cpp
+  tests/app/OrganismFavouritesTests.cpp
   tests/app/PageLanguageTests.cpp
   tests/app/CatalogueTests.cpp
   tests/app/JuceStringsTests.cpp
@@ -283,6 +453,10 @@ target_sources(hum_tests PRIVATE
   tests/midi/MidiChordTests.cpp
   tests/midi/ControlModeTests.cpp
   tests/host/ControlModeHostTests.cpp
+  tests/host/LearnHoldTests.cpp
+  tests/host/MappingTransferTests.cpp
+  tests/host/BankStepTests.cpp
+  tests/host/StepCountMapTests.cpp
   tests/host/MathVarsTests.cpp
   tests/host/HostEnvironmentTests.cpp
   tests/host/HandOverCordTests.cpp
@@ -316,6 +490,7 @@ target_sources(hum_tests PRIVATE
   tests/midi/MidiGraphTests.cpp
   tests/midi/MidiLaneTests.cpp
   tests/midi/MidiRollTests.cpp
+  tests/midi/MidiRollMeterTests.cpp
   tests/midi/MidiCodecTests.cpp
   tests/midi/NoteColourTests.cpp
   tests/midi/MidiMonitorTests.cpp
@@ -341,6 +516,7 @@ target_sources(hum_tests PRIVATE
   tests/timeline/MixRecorderTests.cpp
   tests/graph/PluginIdentityTests.cpp
   tests/gui/BrandEmblemTests.cpp
+  tests/gui/NoteTextTests.cpp
   tests/net/SerialTests.cpp
   tests/net/SerialPortTests.cpp
   tests/net/BoardTests.cpp
@@ -363,6 +539,7 @@ target_sources(hum_tests PRIVATE
   tests/net/TelemetrySpoolTests.cpp
   tests/gui/HelpTests.cpp
   tests/gui/HelpPageTests.cpp
+  tests/gui/PickerWarmupTests.cpp
   tests/gui/FamilyDocTests.cpp
   tests/organisms/ConsoleTests.cpp
   tests/dsp/OversamplingTests.cpp

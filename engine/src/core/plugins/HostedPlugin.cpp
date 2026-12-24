@@ -13,6 +13,12 @@
 
 namespace hum {
 
+namespace {
+
+constexpr int kNameChars = 64;
+
+}
+
 HostedPlugin::HostedPlugin(std::unique_ptr<juce::AudioPluginInstance> instance,
                            std::string classRaw)
     : instance_(std::move(instance)), classRaw_(std::move(classRaw)) {
@@ -27,8 +33,17 @@ HostedPlugin::HostedPlugin(std::unique_ptr<juce::AudioPluginInstance> instance,
         p.value = d.def;
         params.add(p);
     }
+    for (auto* p : instance_->getParameters()) bornNames_.push_back(p->getName(kNameChars).trim().toStdString());
     adoptInstanceValues();
     listenForTouches(true);
+    instance_->addListener(&infoListener_);
+}
+
+std::string HostedPlugin::paramLabel(int index) const {
+    const auto& ps = instance_->getParameters();
+    if (index < 0 || index >= ps.size() || index >= (int) bornNames_.size()) return {};
+    auto now = ps[index]->getName(kNameChars).trim().toStdString();
+    return now.empty() || now == bornNames_[(size_t) index] ? std::string() : now;
 }
 
 void HostedPlugin::adoptInstanceValues() {
@@ -49,6 +64,7 @@ void HostedPlugin::loadFrom(const OrganismState& state) {
 
 HostedPlugin::~HostedPlugin() {
     if (!instance_) return;
+    instance_->removeListener(&infoListener_);
     listenForTouches(false);
     instance_->releaseResources();
     if (shouldLeakInstance && shouldLeakInstance(classRaw_)) {
@@ -182,6 +198,7 @@ void HostedPlugin::setStateBase64(const std::string& base64) {
     if (juce::Base64::convertFromBase64(mo, juce::String(base64)) && mo.getDataSize() > 0) {
         instance_->setStateInformation(mo.getData(), (int) mo.getDataSize());
         adoptInstanceValues();
+        namesMoved();
     }
 }
 

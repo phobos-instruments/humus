@@ -4,6 +4,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <tuple>
@@ -20,8 +21,10 @@
 #include "gui/properties/SizeGrip.h"
 #include "gui/app/ViewSwitch.h"
 #include "gui/common/Localisation.h"
+#include "gui/properties/PaneMap.h"
 #include "gui/properties/ParameterWindow.h"
 #include "gui/app/FloatingWindows.h"
+#include "gui/common/ScrollDirection.h"
 
 namespace hum {
 
@@ -35,24 +38,49 @@ public:
     explicit PropertiesPane(PropertiesHost& host) : host_(host) {
         addAndMakeVisible(viewport_);
         viewport_.setViewedComponent(&surface_, false);
-        viewport_.setScrollBarsShown(false, true);
-        viewport_.setScrollBarThickness(10);
-        viewport_.onScrolled = [this] { map_.repaint(); flushVisibleLayouts(); };
+        viewport_.setScrollBarsShown(false, false);
+        viewport_.onScrolled = [this] {
+            map_.repaint();
+            mapAcross_.repaint();
+            flushVisibleLayouts();
+            followScroll();
+        };
+        viewport_.onContentResized = [this] { placeView(); };
         addAndMakeVisible(map_);
+        addChildComponent(mapAcross_);
         surface_.addChildComponent(ghost_);
+        surface_.addChildComponent(band_);
         buildModeStrip();
     }
 
     void setLayoutMode(LayoutMode m);
     LayoutMode layoutMode() const { return mode_; }
+    static constexpr int kMostColumns = 4;
+    void setRackColumns(int columns);
+    int rackColumns() const { return rackColumns_; }
+    static int columnsFor(int chosen, int width);
+    juce::ComboBox& columnsBoxForTest() { return columnsBox_; }
+    void setSnap(bool on);
+    bool snaps() const { return snap_; }
+    juce::String layoutTipForTest(bool free) const {
+        return modeSwitch_.tipAt({free ? modeSwitch_.getWidth() - 1 : 0, modeSwitch_.getHeight() / 2});
+    }
+    juce::Button& snapButtonForTest() { return snapBtn_; }
+    juce::Viewport& viewportForTest() { return viewport_; }
+    juce::Component& surfaceForTest() { return surface_; }
+    const std::set<std::string>& groupForTest() const { return group_; }
 
     void openFor(const std::string& name);
     void closeFor(const std::string& name);
+    std::optional<juce::Rectangle<int>> controlScreenBounds(const std::string& organism,
+                                                            const std::string& param) const;
+    std::optional<juce::Rectangle<int>> reclassScreenBounds(const std::string& organism) const;
     void expandFor(const std::string& name) {
         auto it = windows_.find(name);
         if (it != windows_.end()) it->second->setCollapsed(false);
     }
     void syncFromModel();
+    void followRename(const std::string& from, const std::string& to);
     void setDragLayout(bool on);
     void moveInOrder(const std::string& name, int delta);
     void autoArrangeFree();
@@ -73,9 +101,8 @@ public:
         map_.mouseUp(e);
     }
     int viewYForTest() const { return viewport_.getViewPositionY(); }
-    bool horizontalScrollShowingForTest() {
-        return viewport_.getHorizontalScrollBar().isVisible();
-    }
+    bool horizontalScrollShowingForTest() const { return mapAcross_.isVisible(); }
+    BoxMap& mapAcrossForTest() { return mapAcross_; }
     juce::Point<int> surfaceWidthForTest() const {
         return {surface_.getWidth(), viewport_.getMaximumVisibleWidth()};
     }
@@ -97,6 +124,7 @@ public:
             it->second->setBoundsConstrained(it->second->getBounds().withSize(w, h));
     }
     void detach(const std::string& name);
+    void openDetached(const std::string& name);
     void redock(const std::string& name);
     bool isFloating(const std::string& name) const { return floating_.count(name) > 0; }
     std::function<bool(const juce::KeyPress&)> onFloatKey;
@@ -146,92 +174,10 @@ private:
         explicit Surface(PropertiesPane& o) : owner_(o) {}
         void paint(juce::Graphics&) override;
         void mouseDown(const juce::MouseEvent&) override;
-    private:
-        PropertiesPane& owner_;
-    };
-
-    struct MapViewport : juce::Viewport, private juce::Timer {
-        std::function<void()> onScrolled;
-        void visibleAreaChanged(const juce::Rectangle<int>&) override {
-            if (onScrolled) onScrolled();
-        }
-        void mouseWheelMove(const juce::MouseEvent&, const juce::MouseWheelDetails& w) override {
-            smoothWheel(w.deltaY, w.isReversed);
-        }
-        void seekTo(int x, int y) {
-            cancelGlide();
-            setViewPosition(x, y);
-        }
-        void glideTo(std::function<int()> target) {
-            glideTarget_ = std::move(target);
-            animating_ = true;
-            if (!isTimerRunning()) startTimerHz(60);
-        }
-        void cancelGlide() {
-            glideTarget_ = nullptr;
-            animating_ = false;
-            stopTimer();
-        }
-        void smoothWheel(float deltaY, bool reversed) {
-            auto* vc = getViewedComponent();
-            if (vc == nullptr) return;
-            const int maxY = juce::jmax(0, vc->getHeight() - getViewHeight());
-            if (maxY <= 0) return;
-            const double d = reversed ? -deltaY : deltaY;
-            const int from = animating_ ? targetY_ : getViewPositionY();
-            glideTarget_ = nullptr;
-            targetY_ = juce::jlimit(0, maxY,
-                                    from - juce::roundToInt(d * getViewHeight() * 0.9));
-            animating_ = true;
-            if (!isTimerRunning()) startTimerHz(60);
-        }
-    private:
-        void timerCallback() override {
-            if (glideTarget_ != nullptr) {
-                auto* vc = getViewedComponent();
-                const int maxY = vc != nullptr
-                                     ? juce::jmax(0, vc->getHeight() - getViewHeight()) : 0;
-                targetY_ = juce::jlimit(0, maxY, glideTarget_());
-            }
-            const int cur = getViewPositionY();
-            if (std::abs(targetY_ - cur) <= 1) {
-                setViewPosition(getViewPositionX(), targetY_);
-                glideTarget_ = nullptr;
-                animating_ = false;
-                stopTimer();
-                return;
-            }
-            int step = juce::roundToInt((targetY_ - cur) * 0.3);
-            if (step == 0) step = targetY_ > cur ? 1 : -1;
-            setViewPosition(getViewPositionX(), cur + step);
-        }
-        int targetY_ = 0;
-        bool animating_ = false;
-        std::function<int()> glideTarget_;
-    };
-
-    class RackMap : public juce::Component, public juce::SettableTooltipClient {
-    public:
-        explicit RackMap(PropertiesPane& o) : owner_(o) {
-            setTooltip(juce::String(tr("properties-pane.overview-map-drag-to-scroll", "Overview map - drag to scroll")));
-            setMouseCursor(juce::MouseCursor::DraggingHandCursor);
-        }
-        void paint(juce::Graphics&) override;
-        void mouseDown(const juce::MouseEvent&) override;
         void mouseDrag(const juce::MouseEvent&) override;
         void mouseUp(const juce::MouseEvent&) override;
-        void mouseWheelMove(const juce::MouseEvent&, const juce::MouseWheelDetails&) override;
-        void pressAt(juce::Point<int>);
-        void dragAt(juce::Point<int>);
-        juce::Rectangle<float> lens() const;
     private:
-        float scaleY() const;
-        juce::Rectangle<float> toMap(juce::Rectangle<int> surfaceRect) const;
-        void scrollBy(int mapDelta);
         PropertiesPane& owner_;
-        int grabMapY_ = 0, grabViewY_ = 0;
-        static constexpr int kInset = 3;
-        static constexpr float kGrabSlack = 2.0f;
     };
 
     class GhostOverlay : public juce::Component {
@@ -240,12 +186,21 @@ private:
         void paint(juce::Graphics& g) override;
     };
 
+    class BandOverlay : public juce::Component {
+    public:
+        BandOverlay() { setInterceptsMouseClicks(false, false); }
+        void paint(juce::Graphics& g) override;
+    };
+
     void updateSurfaceSize();
+    void placeView();
+    void visitBoxes(const BoxMap::Visit& visit) const;
     void layoutBlocks();
     void flushVisibleLayouts();
     std::vector<std::string> unopenedInStoredOrder() const;
     bool dragLayout_ = false;
     std::map<std::string, std::unique_ptr<FloatingBoxWindow>> floating_;
+    std::set<std::string> detachedAlone_;
     void ensureOrder();
     void reflowFromDrop();
     void buildModeStrip();
@@ -257,19 +212,49 @@ private:
     void droppedAt(const std::string& name);
     void showGhost(juce::Rectangle<int> r);
     void hideGhost();
-    static juce::Point<int> snapFree(juce::Point<int> p);
+    void select(const std::string& name, bool reveal);
+    void followDrag(const std::string& name, juce::Point<int> screenPos);
+    juce::Point<int> snapFree(juce::Point<int> p) const;
+    void placeFree(const std::string& name, juce::Point<int> p);
+    int columnsBoxWidth();
+    static constexpr int kComboArrowRoom = 30;
     juce::Point<int> nearestFreePos(juce::Point<int> want, juce::Point<int> size,
                                     const std::string& exclude) const;
     void resolveFreeOverlaps(const std::string& fixedName);
+    juce::Point<int> freeOffset(std::vector<juce::Rectangle<int>> rects,
+                                const std::set<std::string>& movers) const;
+    void showGroup();
+    void toggleInGroup(const std::string& name);
+    void beginBand(juce::Point<int> screen, bool adding);
+    void dragBand(juce::Point<int> screen);
+    void endBand(bool dragged);
+    void beginGroupDrag(const std::string& name);
+    juce::Point<int> dragGroupTo(const std::string& name, juce::Point<int> want);
+    void dropGroup(const std::string& name);
+    juce::Rectangle<int> movingBounds(const std::string& name) const;
+    void followScroll();
+    static constexpr int kDragEdge = 36, kDragSpeed = 24, kDragRoom = 96, kBandRepeatMs = 30;
 
     PropertiesHost& host_;
     LayoutMode mode_ = LayoutMode::Rack;
     ViewSwitch modeSwitch_{ false};
     juce::TextButton arrangeBtn_{tr("properties-pane.arrange", "Arrange")};
-    MapViewport viewport_;
+    juce::TextButton snapBtn_{tr("properties-pane.snap", "Snap")};
+    juce::ComboBox columnsBox_;
+    bool snap_ = true;
+    int rackColumns_ = 0;
+    PaneViewport viewport_;
     Surface surface_{*this};
-    RackMap map_{*this};
+    BoxMap map_{viewport_, BoxMap::Axis::Down, [this](const BoxMap::Visit& v) { visitBoxes(v); }};
+    BoxMap mapAcross_{viewport_, BoxMap::Axis::Across, [this](const BoxMap::Visit& v) { visitBoxes(v); }};
+    juce::Rectangle<int> viewArea_;
     GhostOverlay ghost_;
+    BandOverlay band_;
+    std::set<std::string> group_, bandBase_;
+    std::map<std::string, juce::Point<int>> groupFrom_;
+    std::string draggedBox_;
+    juce::Point<int> bandFrom_;
+    bool banding_ = false;
     std::map<std::string, std::unique_ptr<ParameterWindow>> windows_;
     std::vector<std::string> order_;
     std::set<std::string> placedFree_;

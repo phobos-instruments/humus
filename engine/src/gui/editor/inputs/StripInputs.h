@@ -13,6 +13,7 @@
 #include "gui/editor/LiveControls.h"
 #include "gui/host/BrickHost.h"
 #include "hum/Chord.h"
+#include "hum/PatternMatrix.h"
 #include "hum/StepChance.h"
 #include "hum/caps/Midi.h"
 
@@ -29,8 +30,13 @@ public:
 
     int steps() const;
 
-    int mask() const { return (int) host_.liveParamValue(organism_, muteParam_); }
-    bool silenced(int step) const { return ((mask() >> step) & 1) != 0; }
+    using Mask = std::uint32_t;
+
+    Mask mask() const {
+        const double v = host_.liveParamValue(organism_, muteParam_);
+        return v <= 0.0 ? 0u : (Mask) std::min<std::int64_t>((std::int64_t) std::llround(v), 0xFFFFFFFFll);
+    }
+    bool silenced(int step) const { return ((mask() >> step) & 1u) != 0; }
 
     int cellAt(float x, int width) const;
     void press(int step);
@@ -43,7 +49,7 @@ public:
 
     void playEvery() { setMask(0); }
     void invert() { setMask(~mask()); }
-    void silenceOffBeats() { setMask(0xAAAA); }
+    void silenceOffBeats() { setMask(0xAAAAAAAAu); }
 
     std::int64_t absoluteStep() const;
     bool rests(std::int64_t absolute) const;
@@ -51,17 +57,17 @@ public:
 
 private:
     StepStrip* source() const { return live::source<StepStrip>(host_, organism_); }
-    int allSteps() const { return (1 << steps()) - 1; }
-    void setMask(int m) { host_.editParam(organism_, muteParam_, (double) (m & allSteps())); }
+    Mask allSteps() const { return steps() >= 32 ? 0xFFFFFFFFu : (Mask(1) << steps()) - 1u; }
+    void setMask(Mask m) { host_.editParam(organism_, muteParam_, (double) (m & allSteps())); }
 
-    int restsOfLap(std::int64_t absolute) const;
+    Mask restsOfLap(std::int64_t absolute) const;
 
     BrickHost& host_;
     std::string organism_, muteParam_, chancePrefix_;
     unsigned lastChances_ = 0;
     std::int64_t lastStep_ = -2;
-    int lastRests_ = -1;
-    int lastMute_ = -1;
+    std::int64_t lastRests_ = -1;
+    std::int64_t lastMute_ = -1;
     bool silencing_ = false;
 };
 

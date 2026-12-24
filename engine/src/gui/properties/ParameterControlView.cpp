@@ -313,6 +313,7 @@ void ParameterControlView::timerCallback() {
     if (!isShowing()) return;
     updateLive();
     followPluginTouch();
+    followPluginLabels();
     if (signature() != mapSignature_) {
         rebuildOrganisms();
         params_.repaint();

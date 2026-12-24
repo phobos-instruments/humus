@@ -4,11 +4,13 @@
 #include "gui/video/VideoProbe.h"
 #include "gui/tracks/SongView.h"
 #include "core/analysis/BeatDetector.h"
+#include "core/timeline/AudioDrop.h"
 #include "core/packs/Roles.h"
 #include <cmath>
 #include <cstdint>
 #include <juce_audio_formats/juce_audio_formats.h>
 #include "core/midi/MidiClipImport.h"
+#include "gui/common/Dialogs.h"
 #include "gui/common/Localisation.h"
 #include "hum/dsp/DspMath.h"
 
@@ -30,20 +32,20 @@ int SongView::placeAudioFile(const std::string& node, int atTick, const juce::Fi
     if (!reader || reader->lengthInSamples <= 0 || reader->sampleRate <= 0.0) return -1;
     const double seconds = (double) reader->lengthInSamples / reader->sampleRate;
     const double bpm = host().tempo() > 0.0 ? host().tempo() : 120.0;
-    const int ticks = std::max(1, (int) std::llround(
-        seconds * (bpm / kSecondsPerMinute) * Pattern::kTicksPerBeat));
-    const int clip = host().clips().addAudio(node, atTick, ticks, f.getFullPathName().toStdString());
-
-    if (clip >= 0 && seconds >= 2.0) {
+    double heardBpm = 0.0;
+    if (seconds >= 2.0) {
         juce::AudioBuffer<float> buf((int) reader->numChannels,
                                      (int) juce::jmin(reader->lengthInSamples,
-                                                      (juce::int64) (reader->sampleRate * 30.0)));
+                                                      (juce::int64) (reader->sampleRate * kBeatListenSeconds)));
         reader->read(&buf, 0, buf.getNumSamples(), 0, true, true);
         const auto est = detectBeat(buf, reader->sampleRate);
-        if (est.confidence > 0.0) {
-            host().clips().setSourceBpm(node, clip, est.bpm);
-            host().clips().setWarp(node, clip, (int) PatternChannel::Warp::Tone);
-        }
+        if (est.confidence > 0.0) heardBpm = est.bpm;
+    }
+    const auto placed = audiodrop::place(seconds, bpm, heardBpm);
+    const int clip = host().clips().addAudio(node, atTick, placed.lengthTicks, f.getFullPathName().toStdString());
+    if (clip >= 0 && placed.warpMode != (int) PatternChannel::Warp::Off) {
+        host().clips().setSourceBpm(node, clip, placed.sourceBpm);
+        host().clips().setWarp(node, clip, placed.warpMode);
     }
     return clip;
 }
@@ -141,13 +143,13 @@ void SongView::filesDropped(const juce::StringArray& files, int x, int y) {
     const auto kind = isMidiFile(first)  ? tr("tracks-pane-menu.as-midi", "as MIDI")
                       : isVideoFile(first) ? tr("tracks-pane-menu.as-video", "as video")
                                            : tr("tracks-pane-menu.as-audio", "as audio");
-    juce::AlertWindow::showMessageBoxAsync(
+    dialogs::message(
         juce::MessageBoxIconType::WarningIcon, tr("tracks-pane-menu.import", "Import"),
         files.size() == 1
             ? first.getFileName() + " " + tr("tracks-pane-menu.could-not-be-read", "could not be read")
                   + " " + kind + "."
             : tr("tracks-pane-menu.none-readable",
-                 "None of those files could be read as audio or video."));
+                 "None of those files could be read as audio or video."), this);
 }
 
 void SongView::importAudioInto(const std::string& node, int atTick) {

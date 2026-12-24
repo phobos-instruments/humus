@@ -2,6 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "core/assistant/AssistantProtocol.h"
 
+#include "core/api/HumusApi.h"
+#include "core/assistant/HarnessTools.h"
+#include "core/assistant/PromptAssembler.h"
+#include "core/assistant/ToolRegistry.h"
+#include "core/json/Json.h"
+
 namespace hum {
 
 namespace {
@@ -12,165 +18,38 @@ void set(juce::var& v, const char* key, const juce::var& value) {
     v.getDynamicObject()->setProperty(key, value);
 }
 
-juce::var prop(const char* type, const char* description) {
-    auto p = obj();
-    set(p, "type", type);
-    set(p, "description", description);
-    return p;
-}
-
-juce::var tool(const char* name, const char* description,
-               std::initializer_list<std::pair<const char*, juce::var>> props,
-               std::initializer_list<const char*> required = {}) {
-    auto properties = obj();
-    for (auto& [k, v] : props) set(properties, k, v);
-    auto schema = obj();
-    set(schema, "type", "object");
-    set(schema, "properties", properties);
-    juce::Array<juce::var> req;
-    for (auto* r : required) req.add(juce::String(r));
-    set(schema, "required", req);
-    auto t = obj();
-    set(t, "name", name);
-    set(t, "description", description);
-    set(t, "input_schema", schema);
-    return t;
-}
+juce::var asVar(const json::Value& v) { return juce::JSON::parse(juce::String(json::write(v))); }
 
 }
 
 juce::var assistantToolsSpec() {
-    juce::Array<juce::var> tools;
-    tools.add(tool("list_patch",
-                   "The current patch: every organism (name, class, position) and all "
-                   "audio/MIDI connections. Call this before editing anything.",
-                   {}));
-    tools.add(tool("list_classes",
-                   "Every organism class that can be added, grouped by category.",
-                   {}));
-    tools.add(tool("describe",
-                   "An organism's parameters: schema (name, range, default) and - when "
-                   "`name` is a node in the patch - the current values.",
-                   {{"name", prop("string", "A node name (e.g. 'SDelay_1') or a class name")}},
-                   {"name"}));
-    tools.add(tool("levels",
-                   "Listen for ~0.6s while the transport plays and report every node's "
-                   "output peak (linear, 1.0 = full scale) with dBFS. THE way to judge a "
-                   "mix - never guess levels. The node feeding SoundOut at or above 1.0 "
-                   "is clipping; a healthy master peaks around 0.5-0.7.",
-                   {}));
-    tools.add(tool("spectrum",
-                   "Listen for ~0.7s while the transport plays and report each node's "
-                   "energy in 8 named bands (sub/bass/low_mid/mid/high_mid/presence/"
-                   "brilliance/air, dB, -80 = silent). Use it to find masking: two nodes "
-                   "loud in the same band are fighting - carve one with a filter, duck "
-                   "it, or narrow its width.",
-                   {}));
-    tools.add(tool("automix",
-                   "Deterministic gain staging: measures every source's peak and sets "
-                   "its level param so the anchor (a Kick if present, else the loudest "
-                   "source) peaks at 0.5, other sources at 0.35, then stages the master "
-                   "to 0.6. Run this FIRST for mix/balance requests, then refine with "
-                   "spectrum and verify with levels.",
-                   {}));
-    tools.add(tool("add",
-                   "Add an organism to the patch. Returns the ASSIGNED node name - "
-                   "read it from the result before connecting (the first of a kind "
-                   "is plain 'SSideChain', not 'SSideChain_1'; never guess).",
-                   {{"class", prop("string", "Class name from list_classes")},
-                    {"pod", prop("string", "Create inside this pod (the prefix of "
-                                 "the nodes it should live beside: for 'Pod_1/Kick' "
-                                 "pass 'Pod_1'). Omit for the top canvas.")},
-                    {"x", prop("number", "Canvas x (default: an empty spot)")},
-                    {"y", prop("number", "Canvas y")}},
-                   {"class"}));
-    tools.add(tool("remove", "Delete a node and its connections.",
-                   {{"name", prop("string", "Node name")}}, {"name"}));
-    tools.add(tool("rename", "Rename a node (references update).",
-                   {{"name", prop("string", "Current node name")},
-                    {"new_name", prop("string", "New name")}},
-                   {"name", "new_name"}));
-    tools.add(tool("replace",
-                   "Swap a node's class in place: keeps name, position and compatible "
-                   "connections/params. Returns the (unchanged) node name.",
-                   {{"name", prop("string", "Node name")},
-                    {"class", prop("string", "New class")}},
-                   {"name", "class"}));
-    tools.add(tool("connect",
-                   "Patch a cord from src outlet to dst inlet (channels are mono; a stereo "
-                   "link is two cords: outlet 0->inlet 0 and 1->1). midi=true patches the "
-                   "dotted MIDI ports instead.",
-                   {{"src", prop("string", "Source node")},
-                    {"outlet", prop("integer", "Source outlet, 0-based")},
-                    {"dst", prop("string", "Destination node")},
-                    {"inlet", prop("integer", "Destination inlet, 0-based")},
-                    {"midi", prop("boolean", "MIDI cord instead of audio (default false)")}},
-                   {"src", "dst"}));
-    tools.add(tool("disconnect", "Remove one cord (same arguments as connect).",
-                   {{"src", prop("string", "Source node")},
-                    {"outlet", prop("integer", "Source outlet, 0-based")},
-                    {"dst", prop("string", "Destination node")},
-                    {"inlet", prop("integer", "Destination inlet, 0-based")},
-                    {"midi", prop("boolean", "MIDI cord instead of audio")}},
-                   {"src", "dst"}));
-    tools.add(tool("set_param",
-                   "Set a numeric parameter (see describe for ranges). Booleans are 0/1, "
-                   "enums their index.",
-                   {{"name", prop("string", "Node name")},
-                    {"param", prop("string", "Parameter name")},
-                    {"value", prop("number", "New value (clamped to the range)")}},
-                   {"name", "param", "value"}));
-    tools.add(tool("set_param_text",
-                   "Set a text parameter (e.g. a File path the user gave you).",
-                   {{"name", prop("string", "Node name")},
-                    {"param", prop("string", "Parameter name")},
-                    {"text", prop("string", "New text")}},
-                   {"name", "param", "text"}));
-    tools.add(tool("set_tempo", "Set the transport tempo.",
-                   {{"bpm", prop("number", "Beats per minute")}}, {"bpm"}));
-    tools.add(tool("transport", "Start or stop the clock.",
-                   {{"action", prop("string", "'play' | 'stop' | 'play_from_start'")}},
-                   {"action"}));
-    return tools;
+    return asVar(harness::assemble({}, harness::inAppRegistry(), {}, false).tools);
 }
 
 juce::String assistantSystemPrompt() {
     return
-        "You are the assistant inside Humus, a modular audio patcher: "
-        "organisms (nodes) carry mono audio channels between outlets and inlets; MIDI "
-        "flows on separate dotted cords. You edit the user's LIVE patch with the tools.\n"
+        "You are the assistant inside Humus, a modular music patcher: boxes joined by cords, heard while they play. "
+        "You change the person's live patch only by calling tools.\n"
         "Rules:\n"
-        "- The ONLY way to change anything is calling the tools. There is no code or "
-        "Python API: never write code blocks, and never describe an edit as done unless "
-        "a tool call actually did it. A reply with prose but no tool calls changes "
-        "NOTHING.\n"
-        "- Call list_patch first when the request involves the existing patch; call "
-        "describe before setting parameters you have not seen. Only add classes that "
-        "list_classes actually offers.\n"
-        "- Pods: a node named 'Pod_1/Kick' lives INSIDE pod 'Pod_1'. When a new node "
-        "should sit beside pod members (a sidechain between 'Pod_1/Kick' and "
-        "'Pod_1/Substrate'), pass pod='Pod_1' to add - otherwise it lands on the top "
-        "canvas and cords across the boundary become strays.\n"
-        "- add returns the node's REAL name and the first of a kind has no number "
-        "('SSideChain', not 'SSideChain_1'). NEVER connect a freshly added node in "
-        "the same reply as its add: add it alone, read the returned name, then wire "
-        "it in the next round.\n"
-        "- Audio chains normally end at the SoundOut node's inlets (0 = left, 1 = right); "
-        "wire both channels of stereo paths.\n"
-        "- Mixing and levels: never set gains by guesswork - measure. For mix/balance "
-        "requests: start playback if stopped, run automix (deterministic gain staging), "
-        "then spectrum to spot masking - two nodes loud in the same band - and carve it "
-        "(high-pass what isn't bass, duck pads under the kick with SSideChain, narrow "
-        "busy sources with StereoTool width). Finish with levels: fix clipping by "
-        "CUTTING the loud sources rather than boosting quiet ones (parallel paths into "
-        "one inlet sum), aim the node feeding SoundOut at a 0.5-0.7 peak, and re-check "
-        "until it shows no clipping.\n"
-        "- Prefer editing over rebuilding; never remove nodes the user did not ask about.\n"
-        "- Everything you do in one reply is a single undo step - be decisive, the user "
-        "can always undo.\n"
-        "- Final reply: one to three plain sentences covering every change you made this "
-        "turn, not just the last tool call. No markdown, no restating tool logs, no "
-        "closing offers of further help.";
+        "- Each request starts with Patch now: the boxes, what plays them and what is heard. Trust it instead of calling list_patch.\n"
+        "- A reply without tool calls changes nothing. Never write code, and never say an edit is done unless a tool did it.\n"
+        "- Names: a box's name comes from Patch now or from add's answer, a class from list_classes, letter for letter. Call "
+        "list_classes before adding a kind of box you have not seen, and choose by the line beside each class: names are often "
+        "not plain words. Call describe before setting parameters you have not seen.\n"
+        "- add answers the box's real name: connect it in a later reply, never in the same one as its add.\n"
+        "- An error answer says what exists instead: read it, never repeat the same call.\n"
+        "- A name with a slash is a box inside a pod; leave add's pod out unless the new box belongs in that pod.\n"
+        "- Heard: a sound is heard only through cords that lead to the output (inlet 0 left, 1 right). For several sounds add "
+        "a mixer, then add_to_mix each.\n"
+        "- Played: a box is silent until something plays it, and add's answer says what does. A step grid: steps, then "
+        "set_steps. Any other instrument: write_notes at bar 1 with loop true. A sequencer makes no sound: connect it with "
+        "midi true to an instrument. A box that plays sound files needs a file: find_files, then set_param_text.\n"
+        "- Asked for a patch or a track: set_tempo, three to five sounds that suit the style, something playing each, every one "
+        "heard, then transport play_from_start.\n"
+        "- Levels: measure, never guess. levels while playing; automix balances; fix clipping by turning the loudest sources down.\n"
+        "- When it cannot be done here, or is too open to act on safely, call cannot_do instead of doing something else.\n"
+        "- Change only what was asked; never remove boxes the person did not name. One reply is one Undo step.\n"
+        "- Final reply: one to three plain sentences on what you did. No markdown, no offers of more help.";
 }
 
 juce::String progressLine(const ToolCall& c) {
@@ -178,6 +57,8 @@ juce::String progressLine(const ToolCall& c) {
     const auto s = [&](const char* k) { return in[k].toString(); };
     const auto arrow = juce::String::fromUTF8(" \xe2\x86\x92 ");
     if (c.name == "list_patch") return "Reading the patch";
+    if (c.name == harness::kCannotDo) return "Saying it cannot be done here";
+    if (c.name == harness::kLoad) return s("skill").isNotEmpty() ? "Reading the steps for " + s("skill") : juce::String("Picking up more tools");
     if (c.name == "list_classes") return "Browsing the organism classes";
     if (c.name == "describe") return "Inspecting " + s("name");
     if (c.name == "levels") return "Listening to the levels";
@@ -190,8 +71,9 @@ juce::String progressLine(const ToolCall& c) {
     if (c.name == "remove") return "Removing " + s("name");
     if (c.name == "rename") return "Renaming " + s("name") + arrow + s("new_name");
     if (c.name == "replace") return "Turning " + s("name") + " into a " + s("class");
+    if (c.name == "resize") return "Resizing " + s("name");
     if (c.name == "connect")
-        return ((bool) in["midi"] ? "Patching MIDI " : "Patching ") + s("src") + arrow + s("dst");
+        return ((bool) in["midi"] ? "Patching MIDI " : (bool) in["video"] ? "Patching video " : "Patching ") + s("src") + arrow + s("dst");
     if (c.name == "disconnect")
         return ((bool) in["midi"] ? "Unpatching MIDI " : "Unpatching ") + s("src") + arrow
                + s("dst");
@@ -199,6 +81,15 @@ juce::String progressLine(const ToolCall& c) {
         return "Setting " + s("name") + " " + s("param") + " to " + s("value");
     if (c.name == "set_param_text") return "Setting " + s("name") + " " + s("param");
     if (c.name == "set_tempo") return "Setting tempo to " + s("bpm") + " BPM";
+    if (c.name == "add_to_mix") return "Putting " + s("name") + " in the mix";
+    if (c.name == "presets") return "Looking at the presets of " + s("name");
+    if (c.name == "load_preset") return "Loading " + s("preset") + " on " + s("name");
+    if (c.name == "steps") return "Reading the steps of " + s("name");
+    if (c.name == "set_steps") return "Writing steps for " + s("name");
+    if (c.name == "find_files") return s("words").isEmpty() ? juce::String("Looking in the Library") : "Looking in the Library for " + s("words");
+    if (c.name == "write_notes") return "Writing notes for " + s("name");
+    if (c.name == "switch_automation")
+        return ((bool) in["on"] ? "Switching on the automation of " : "Switching off the automation of ") + s("name");
     if (c.name == "transport")
         return s("action") == "stop" ? juce::String("Stopping the transport")
                                      : juce::String("Starting playback");
@@ -252,6 +143,34 @@ juce::String silenceNudge() {
            "if it is unclear, ask one short question.";
 }
 
+juce::String unheardNudge(const juce::StringArray& boxes, const juce::String& output) {
+    return "The work is not finished: no cord leads from these boxes to " + output + ", so nobody hears them: "
+           + boxes.joinIntoString(", ") + ". Connect what should be heard now with tool calls (add_to_mix does it in one), "
+           "and remove what is not needed. If a class did not exist, choose another from list_classes. If the "
+           "person wanted them left apart, say so. Then say in one to three sentences what the patch does.";
+}
+
+juce::String silentNudge(const juce::String& boxesAndReasons, const juce::String& request) {
+    return "The work is not finished: Humus listened to the first four bars, and these boxes give nothing to hear:\n"
+           + boxesAndReasons + "\nThe person asked: \"" + request + "\". If that only asks for a box to be there, change nothing "
+           "more and say what will play it. Otherwise give every one of them something to play now, with tool calls, in a style "
+           "that suits what was asked, and start playback with transport play_from_start. Then say in one to three sentences "
+           "what the patch plays.";
+}
+
+bool composes(const ToolCall& call) {
+    if (call.name == "transport") return call.input["action"].toString() != "stop";
+    return call.name == "set_tempo" || call.name == "write_notes" || call.name == "set_steps";
+}
+
+ToolCall asInApp(ToolCall call) {
+    if (call.name != "list_classes") return call;
+    auto input = obj();
+    set(input, "about", true);
+    call.input = input;
+    return call;
+}
+
 juce::String extractText(const juce::var& response) {
     juce::String text;
     if (const auto* blocks = response["content"].getArray())
@@ -284,6 +203,16 @@ juce::var assistantMessage(const juce::var& response) {
     auto m = obj();
     set(m, "role", "assistant");
     set(m, "content", response["content"]);
+    return m;
+}
+
+juce::var assistantTextMessage(const juce::String& text) {
+    auto block = obj();
+    set(block, "type", "text");
+    set(block, "text", text);
+    auto m = obj();
+    set(m, "role", "assistant");
+    set(m, "content", juce::Array<juce::var>{block});
     return m;
 }
 

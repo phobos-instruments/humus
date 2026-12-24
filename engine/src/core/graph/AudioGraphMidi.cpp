@@ -25,10 +25,6 @@ static bool cordPasses(const AudioGraph::MidiCord& mc, const MidiEvent& e) {
     return (status & 0x0F) == mc.channel - 1;
 }
 
-static bool startsANote(const MidiEvent& e) {
-    return e.size >= 3 && (e.data[0] & 0xF0) == 0x90 && e.data[2] > 0;
-}
-
 static bool trackSounding(const std::vector<noteschedule::Voice>& voices, int pitch, double tick) {
     for (const auto& v : voices) {
         if (tick < v.gateFrom || tick >= v.gateTo) continue;
@@ -64,7 +60,7 @@ int AudioGraph::gatherMidiFor(int node, int port) {
 
 int AudioGraph::appendTrackMidi(Node& nd, int count, int numSamples) {
     if (nd.track.empty()) return count;
-    const bool playing = transport_.playing() && !nd.trackMuted;
+    const bool playing = transport_.playing() && !(rtLoadWord(nd.silenced) && makesNoSound(nd));
     const bool jumped = nd.trackSeenSeek != transport_.seekStamp();
     nd.trackSeenSeek = transport_.seekStamp();
     if ((!playing && nd.trackWasPlaying) || nd.trackSwapped || jumped) {
@@ -150,7 +146,6 @@ int AudioGraph::appendLiveMidi(Node& nd, int count) {
     if (!g.owns_lock() || nd.live->count == 0) return count;
     for (int i = 0; i < nd.live->count && count < MidiNode::kMaxMidiEventsPerBlock; ++i) {
         const MidiEvent& e = nd.live->buf[(std::size_t) i];
-        if (nd.trackMuted && startsANote(e)) continue;
         midiScratch_[(std::size_t) count++] = e;
     }
     nd.live->count = 0;
@@ -192,14 +187,6 @@ int AudioGraph::appendPanic(Node& nd, int count) {
     return count;
 }
 
-int AudioGraph::dropNoteOns(int count) {
-    int kept = 0;
-    for (int i = 0; i < count; ++i)
-        if (!startsANote(midiScratch_[(std::size_t) i]))
-            midiScratch_[(std::size_t) kept++] = midiScratch_[(std::size_t) i];
-    return kept;
-}
-
 void AudioGraph::dropWhileBypassed(Node& nd) {
     if (nd.live) {
         std::unique_lock<std::mutex> g(nd.live->m, std::try_to_lock);
@@ -208,11 +195,6 @@ void AudioGraph::dropWhileBypassed(Node& nd) {
     if (nd.midi == nullptr) return;
     for (int p = 0; p < nd.midiOuts; ++p)
         nd.midi->collectMidi(p, midiScratch2_.data(), (int) midiScratch2_.size());
-}
-
-void AudioGraph::setNodeTrackMuted(int node, bool muted) {
-    if (node < 0 || node >= (int) nodes_.size()) return;
-    nodes_[(std::size_t) node].trackMuted = muted;
 }
 
 void AudioGraph::setMidiInletTap(int node, bool on) {
@@ -232,8 +214,8 @@ void AudioGraph::routeMidiInto(Node& nd, int node, int numSamples) {
                                 e.data[2]});
             }
         }
-        if (nd.trackMuted) count = dropNoteOns(count);
         if (p == 0) count = appendLiveMidi(nd, appendTrackMidi(nd, count, numSamples));
+        if (makesNoSound(nd) && nd.midiOuts == 0) count = withholdNotes(nd, midiScratch_.data(), count);
         count = appendPanic(nd, count);
         if (nd.plugin != nullptr && count > 0) {
             const Tuning* act = nd.tuning != nullptr ? nd.tuning

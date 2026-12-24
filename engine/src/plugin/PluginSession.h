@@ -19,6 +19,8 @@ struct PluginSession {
     std::array<std::vector<DawMacroTarget>, kMacros> macros;
     bool playWhenStopped = true;
     std::string text;
+    std::string instanceId;
+    std::string dawDocument;
 };
 
 juce::MemoryBlock encodeSession(const PluginSession& session);

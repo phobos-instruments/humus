@@ -12,6 +12,7 @@
 
 #include "core/app/AppPaths.h"
 #include "core/library/MediaProbe.h"
+#include "gui/common/Dialogs.h"
 #include "gui/host/EngineHostAutomation.h"
 #include "gui/host/EngineHostClips.h"
 #include "gui/host/EngineHostMidiControl.h"
@@ -268,7 +269,7 @@ inline void show(TracksHost& host, const std::string& node, const ClipEditor::Cl
     o.escapeKeyTriggersCloseButton = true;
     o.useNativeTitleBar = true;
     o.resizable = true;
-    o.launchAsync();
+    dialogs::launch(o, nullptr);
 }
 
 }

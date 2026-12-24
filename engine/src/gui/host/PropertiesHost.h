@@ -43,6 +43,8 @@ public:
     virtual juce::Point<int> editorPosition(const std::string& name) const = 0;
     virtual bool editorVisible(const std::string& name) const = 0;
     virtual void setEditorState(const std::string& name, juce::Point<int> pos, bool visible) = 0;
+    virtual juce::Point<int> editorFreeSpot(const std::string& name) const = 0;
+    virtual void setEditorFreeSpot(const std::string& name, juce::Point<int> pos) = 0;
     virtual void setEditorSize(const std::string& name, juce::Point<int> size, int half) = 0;
     virtual bool editorFloating(const std::string& name) const = 0;
     virtual juce::Rectangle<int> editorFloatBounds(const std::string& name) const = 0;

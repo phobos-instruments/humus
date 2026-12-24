@@ -1,0 +1,74 @@
+{
+  "about": "Prompts this skill should handle: each one routes to it (assistant-skill-turn) and hum_assistant_eval --skill-prompts runs them on the suite's fixtures.",
+  "prompts": [
+    {
+      "id": "harsh",
+      "split": "dev",
+      "fixture": "beat",
+      "ask": "the hats sound harsh, carve them",
+      "checks": [
+        {
+          "called_any": [
+            "spectrum"
+          ]
+        },
+        {
+          "heard": true
+        },
+        {
+          "kept": [
+            "Kick",
+            "Cicada",
+            "Acid"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "boomy",
+      "split": "dev",
+      "fixture": "beat",
+      "ask": "the low end is boomy and crowded",
+      "checks": [
+        {
+          "called_any": [
+            "spectrum"
+          ]
+        },
+        {
+          "heard": true
+        },
+        {
+          "kept": [
+            "Kick",
+            "Cicada",
+            "Acid"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "masking",
+      "split": "held",
+      "fixture": "beat",
+      "ask": "the bass and the kick mask each other, fix it with eq",
+      "checks": [
+        {
+          "called_any": [
+            "spectrum"
+          ]
+        },
+        {
+          "heard": true
+        },
+        {
+          "kept": [
+            "Kick",
+            "Cicada",
+            "Acid"
+          ]
+        }
+      ]
+    }
+  ]
+}

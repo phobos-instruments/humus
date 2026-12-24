@@ -56,6 +56,7 @@ public:
     virtual void toggleLoop(const std::string& name, const DeckParams& p) = 0;
     virtual void beginLoopRoll(const std::string& name, const DeckParams& p, double beats) = 0;
     virtual void endLoopRoll(const std::string& name, const DeckParams& p) = 0;
+    virtual int rollingPad(const std::string&) const { return -1; }
 };
 
 }

@@ -18,8 +18,17 @@ namespace hum {
 
 inline constexpr int kBlurbMaxChars = 140;
 
-inline juce::String organismBlurb(const std::string& cls) {
+inline std::map<std::pair<std::string, std::string>, juce::String>& organismBlurbCache() {
     static std::map<std::pair<std::string, std::string>, juce::String> cache;
+    return cache;
+}
+
+inline bool organismBlurbKnown(const std::string& cls) {
+    return organismBlurbCache().count(std::make_pair(cls, pageLanguage())) > 0;
+}
+
+inline juce::String organismBlurb(const std::string& cls) {
+    auto& cache = organismBlurbCache();
     const auto key = std::make_pair(cls, pageLanguage());
     if (const auto it = cache.find(key); it != cache.end()) return it->second;
     juce::String out;
@@ -27,20 +36,25 @@ inline juce::String organismBlurb(const std::string& cls) {
     if (const auto* m = PackRegistry::instance().classManifest(display); m && !m->blurb.empty())
         out = trKey("organism." + display + ".blurb", juce::String::fromUTF8(m->blurb.c_str()));
     if (out.isEmpty()) {
-        const auto doc = loadOrganismDoc(display);
-        if (doc.text.isNotEmpty()) {
-            const auto blocks = help_detail::parseHelpDoc(doc, juce::String(display)).second;
-            for (const auto& b : blocks)
-                if (b.kind == help_detail::Block::Para && b.a.isNotEmpty()) {
-                    out = juce::String::fromUTF8(picker::firstSentence(help_detail::withoutLinks(b.a).toStdString()).c_str());
-                    break;
-                }
-        }
+        if (const auto lead = help_detail::firstParagraph(loadOrganismDoc(display).text); lead.isNotEmpty())
+            out = juce::String::fromUTF8(picker::firstSentence(help_detail::withoutLinks(lead).toStdString()).c_str());
     }
     if (out.length() > kBlurbMaxChars)
         out = out.substring(0, kBlurbMaxChars).upToLastOccurrenceOf(" ", false, false)
             + juce::String::fromUTF8("\xe2\x80\xa6");
     cache[key] = out;
+    return out;
+}
+
+inline std::string englishOrganismBlurb(const std::string& cls) {
+    static std::map<std::string, std::string> cache;
+    if (const auto it = cache.find(cls); it != cache.end()) return it->second;
+    std::string out;
+    const auto display = parseClassString(cls).display;
+    if (const auto* m = PackRegistry::instance().classManifest(display); m && !m->blurb.empty()) out = m->blurb;
+    else if (const auto lead = help_detail::firstParagraph(loadOrganismDoc(display, true).text); lead.isNotEmpty())
+        out = picker::firstSentence(help_detail::withoutLinks(lead).toStdString());
+    cache[cls] = out;
     return out;
 }
 

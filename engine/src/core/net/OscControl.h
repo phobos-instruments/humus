@@ -80,6 +80,11 @@ public:
     void renameOrganism(const std::string& oldName, const std::string& newName) {
         for (auto& e : entries_) if (e.organism == oldName) e.organism = newName;
     }
+    template <typename Renamed>
+    void retarget(const std::string& organism, const Renamed& renamed) {
+        for (auto& e : entries_) if (e.organism == organism) e.param = renamed(e.param);
+        erase([](const OscMapEntry& e) { return e.param.empty(); });
+    }
     void clearAll() { entries_.clear(); }
 
     bool empty() const { return entries_.empty(); }
@@ -104,10 +109,12 @@ public:
         return out;
     }
 
-    std::vector<OscParamUpdate> deliver(const std::string& address, double value01) {
+    std::vector<OscParamUpdate> deliver(const std::string& address, double value01,
+                                        const CurrentValueFn& currentOf = nullptr) {
         std::vector<OscParamUpdate> out;
         for (auto& e : entries_) {
             if (e.address != address) continue;
+            toggleFromCurrent(e, value01, currentOf);
             if (e.shape.isFader() && e.shape.smoothing > 1e-6) { e.pendingT = value01; continue; }
             const auto a = advanceControl(e.shape, e.state, value01, 0.0);
             if (!a.none()) out.push_back(controlUpdate(e.organism, e.param, e.shape, e.min, e.max, a));

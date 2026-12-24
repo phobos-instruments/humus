@@ -10,7 +10,10 @@
 
 #include "core/params/ParamSchema.h"
 #include "core/assistant/PresetGenie.h"
+#include "core/integrations/ServiceRegistry.h"
+#include "core/json/Json.h"
 #include "gui/assistant/AiClient.h"
+#include "gui/integrations/AnswerText.h"
 #include "gui/app/TimedCard.h"
 #include "gui/style/Colours.h"
 #include "gui/host/BrickHost.h"
@@ -99,7 +102,18 @@ public:
 
 private:
     static void sendToModel(AiClient::Request req, Reply reply, AiClient::TicketPtr ticket) {
-        AiClient::complete(std::move(req), std::move(reply), std::move(ticket));
+        integrations::Ask ask;
+        ask.service = integrations::Service::TextToText;
+        ask.text = req.user.toStdString();
+        ask.hints = json::Value::fromMembers({{integrations::kHintInstructions, json::Value::fromString(req.system.toStdString())}});
+        auto stop = integrations::ServiceRegistry::instance().ask(ask, {}, [reply = std::move(reply)](integrations::Answer a) {
+            juce::MessageManager::callAsync([reply, a = std::move(a)] {
+                if (!reply) return;
+                if (a.ok()) reply(juce::String(a.text), {});
+                else reply({}, integrations::answerProblem(integrations::Service::TextToText, a));
+            });
+        });
+        if (ticket != nullptr && stop) ticket->whenCancelled(std::move(stop));
     }
 
     void land(const juce::String& text, const juce::String& error,

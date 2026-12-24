@@ -153,6 +153,7 @@ std::string EngineHost::insertOnCord(const std::string& src, int outlet, const s
     beginTransaction();
     const auto nn = addOrganism(newClass, at, podScope);
     const auto io = classIO(newClass);
+    const NewCordsLike alike(*this, cordShape({CordKind::Audio, src, outlet, dst, inlet}).style);
     removeConnection(src, outlet, dst, inlet);
     if (io.first  > 0) connect(src, outlet, nn, 0);
     if (io.second > 0) connect(nn, 0, dst, inlet);

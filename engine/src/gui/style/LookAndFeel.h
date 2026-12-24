@@ -89,6 +89,8 @@ public:
                       int buttonX, int buttonY, int buttonW, int buttonH,
                       juce::ComboBox&) override;
     void positionComboBoxText(juce::ComboBox&, juce::Label&) override;
+    void fillTextEditorBackground(juce::Graphics&, int width, int height, juce::TextEditor&) override;
+    void drawTextEditorOutline(juce::Graphics&, int width, int height, juce::TextEditor&) override;
     void drawPopupMenuBackground(juce::Graphics&, int width, int height) override;
     void drawCallOutBoxBackground(juce::CallOutBox&, juce::Graphics&,
                                   const juce::Path&, juce::Image&) override;
@@ -102,9 +104,6 @@ public:
 
 void pebbleBody(juce::Graphics&, juce::Rectangle<float> bounds, juce::Colour base, bool active);
 void knobFace(juce::Graphics&, juce::Point<float> centre, float knobR, float angle, juce::Colour mark);
-
-void fillOrganicPill(juce::Graphics&, juce::Rectangle<float>, float cornerRadius,
-                     juce::Colour fill, juce::Colour outline, bool raised);
 
 void paintVerticalFader(juce::Graphics&, juce::Rectangle<float> bounds, float thumbY, bool muted);
 inline const juce::Identifier kCentreFill{"centreFill"};

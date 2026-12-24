@@ -11,6 +11,7 @@
 
 #include "hum/dsp/BeatGrid.h"
 #include "common/ControlVinyl.h"
+#include "hum/caps/Actions.h"
 #include "hum/caps/Audio.h"
 #include "hum/caps/Files.h"
 #include "hum/caps/Graph.h"
@@ -32,8 +33,8 @@ class Deck : public Organism, public DeckControl, public LoadsOffThread, public 
              public MediaDuration, public InletMeter, public LoudSpotSource,
              public TimecodeStatus, public TimecodeTone, public TimecodeNeedle,
              public StereoFieldSource, public ControlSource, public VideoNode,
-             public RollListener,
-             public PinKinds {
+             public RollListener, public SlipPlayhead,
+             public PinKinds, public Actions {
 public:
     Deck();
     ~Deck() override;
@@ -77,6 +78,11 @@ public:
     }
     double  effectiveBpm() const override { return effBpm_.load(); }
     double  playbackSpeed() const override { return playSpeed_.load(); }
+    bool    slipPositionSamples(int64_t& where) const override {
+        if (!slipping_.load()) return false;
+        where = slipPos_.load();
+        return true;
+    }
 
     bool  timecodeOn() const override { return tcOn_.load(); }
     bool  timecodePresent() const override { return tcPresent_.load(); }
@@ -175,6 +181,8 @@ public:
 
     bool reloadsOn(const std::string& param) const override { return param == "AudioTrack"; }
 
+    ActionAnswer runAction(const std::string& name, const ActionArgs& args, const ActionBox& box) override;
+
     void noteMediaSeconds(double seconds) override {
         const int64_t frames = seconds > 0.0 ? (int64_t) (seconds * fileSr_.load()) : 0;
         silentLen_.store(frames);
@@ -206,6 +214,19 @@ private:
     void adoptStream(const SharedSound& sound, const SoundFill& filled, bool sameSound,
                      double wasSr);
 
+    struct KeylockSpan {
+        int64_t len, ready, loopIn, loopOut;
+        bool loop, haveLoop;
+        double baseRate, gain, declickStep;
+    };
+    float sourceFrame(double pos, int c, int64_t ready) const;
+    void renderKeylocked(float* const* out, int numOut, int numSamples, const KeylockSpan& s, bool continuing);
+    void startKeylock(const KeylockSpan& s);
+    bool keylockReadable(double& pos, const KeylockSpan& s) const;
+    int keylockInputFor(int outN);
+    void feedStretcher(int inN, const KeylockSpan& s);
+    void hearKeylocked(int inN, const KeylockSpan& s);
+
     SharedAudio file_;
     std::string loadedUri_;
     std::string playingUri_;
@@ -228,7 +249,11 @@ private:
     double rate_ = 1.0;
     double velocity_ = 0.0;
     bool prevSync_ = false;
-    bool prevKeylock_ = false;
+    bool keylockRunning_ = false;
+    bool keylockLooping_ = false;
+    double keylockHeard_ = -1.0;
+    int64_t keylockLoopIn_ = 0, keylockLoopOut_ = 0;
+    double feedPos_ = 0.0;
     double sampleRate_ = kDefaultSampleRate;
 
     mutable juce::CriticalSection loadLock_;
@@ -241,6 +266,8 @@ private:
     std::atomic<int64_t> silentLen_ {0};
 
     std::atomic<int64_t> playPos_ {0};
+    std::atomic<bool>    slipping_ {false};
+    std::atomic<int64_t> slipPos_ {0};
     std::atomic<int64_t> recLen_ {0};
     static constexpr int kInletChans = 2;
     static constexpr float kInletDecay = 0.82f;
@@ -277,7 +304,7 @@ private:
     double               rollPhantom_ = 0.0;
 
     TimeStretcher stretch_;
-    std::vector<float> stInL_, stInR_, stOutL_, stOutR_;
+    std::vector<float> stInL_, stInR_, stOutL_, stOutR_, stHistL_, stHistR_;
     int maxBlock_ = 0;
 
     double tempo_ = 1.0;

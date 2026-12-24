@@ -6,9 +6,12 @@
 #include <algorithm>
 #include <cstdlib>
 #include <memory>
+#include <string>
 
+#include "core/packs/Categories.h"
 #include "gui/editor/ChoiceModel.h"
 #include "gui/editor/LayoutModel.h"
+#include "gui/editor/SizeChoices.h"
 #include "gui/editor/ControlModel.h"
 
 namespace hum {
@@ -21,19 +24,7 @@ constexpr Words kUnavailable{"layout-editor.unavailable", "{value} (unavailable)
 
 void Faceplate::buildReclassCombo(const LayoutSpec::Control& s, Control& c, const std::string& key) {
     const auto known = [this](const std::string& cls) { return owner_.knowsClass(cls); };
-    const std::string cls = className();
-    const size_t d0 = cls.find_first_of("0123456789");
-    const size_t d1 = cls.find_first_not_of("0123456789", d0);
-    const bool numbered = d0 != std::string::npos;
-    const std::string current = key != "inputs" ? cls.substr(0, 1)
-                              : numbered ? cls.substr(d0, d1 - d0)
-                              : !s.options.empty() && known(s.options.front() + cls) ? std::string()
-                              : !s.options.empty() ? s.options.front() : std::string();
-    const bool bare = key == "mode" && known("S" + cls) && [&] {
-        for (const auto& o : s.options)
-            if (o.substr(0, 1) == current) return false;
-        return true;
-    }();
+    const std::string current = sizes::currentOption(canonicalClass(className()), key, s.options, known);
     auto setup = choice::setupFor(s, name_);
     setup.art = art::forControl(s, spec_.dir);
     setup.hasSteppers = false;
@@ -42,33 +33,15 @@ void Faceplate::buildReclassCombo(const LayoutSpec::Control& s, Control& c, cons
     int selected = 0;
     for (size_t i = 0; i < s.options.size(); ++i) {
         items.push_back({(int) i + 1, s.options[i]});
-        const auto& opt = s.options[i];
-        if (bare ? opt.substr(0, 1) == "M" : (key == "inputs" ? opt == current : opt.substr(0, 1) == current))
-            selected = (int) i + 1;
+        if (!current.empty() && s.options[i] == current) selected = (int) i + 1;
     }
     view->setItems(items);
     if (selected > 0) view->showSelectedId(selected);
     auto* vp = view.get();
-    const std::string smallest = s.options.empty() ? std::string() : s.options.front();
-    vp->onPick = [this, vp, key, known, smallest](int) {
-        const std::string opt = vp->shownText();
-        const std::string cur = className();
-        if (opt.empty() || cur.empty()) return;
-        std::string next;
-        if (key == "inputs") {
-            const size_t a = cur.find_first_of("0123456789");
-            const size_t b = cur.find_first_not_of("0123456789", a);
-            const std::string rest = b == std::string::npos ? std::string() : cur.substr(b);
-            const std::string bare = a == std::string::npos ? cur : cur.substr(0, a) + rest;
-            next = a == std::string::npos ? cur + opt : cur.substr(0, a) + opt + rest;
-            if (!known(next) && known(opt + bare)) next = opt + bare;
-            if (!known(next) && opt == smallest && known(bare)) next = bare;
-            if (!known(next)) return;
-        } else {
-            next = opt.substr(0, 1) + cur.substr(1);
-            if (!known(next) && known(opt.substr(0, 1) + cur)) next = opt.substr(0, 1) + cur;
-        }
-        if (next == cur) return;
+    vp->onPick = [this, vp, key, known, options = s.options](int) {
+        const std::string cur = canonicalClass(className());
+        const std::string next = sizes::resized(cur, key, vp->shownText(), options, known);
+        if (next.empty() || next == cur) return;
         host_.replaceOrganism(name_, next);
         host_.noteTopologyChanged();
     };
@@ -131,7 +104,7 @@ void Faceplate::buildCombo(const LayoutSpec::Control& s, Control& c) {
     auto showTip = [vp, setup, off] { vp->showTip(choice::tipForIndex(setup, vp->shownSelectedId() - off)); };
     if (!s.extraOr("tips").empty()) showTip();
     vp->onPick = [this, setup, showTip](int id) {
-        host_.editParam(setup.organism, setup.param, choice::valueForComboId(setup, id));
+        pickChoice(setup.param, choice::valueForComboId(setup, id));
         showTip();
         applyDims();
     };

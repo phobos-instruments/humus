@@ -25,6 +25,7 @@
 #include "core/packs/Roles.h"
 #include "gui/properties/PresetLibrary.h"
 #include "hum/caps/Midi.h"
+#include "hum/caps/Params.h"
 #include "hum/caps/Video.h"
 #include "hum/Registry.h"
 
@@ -60,11 +61,20 @@ int EngineHost::reconcilePropertyTypes(PatchDocumentModel& doc) {
     return fixed;
 }
 
+namespace {
+
+std::string boxNameFor(const std::string& className) {
+    const auto* manifest = PackRegistry::instance().classManifest(className);
+    if (manifest != nullptr && !manifest->boxName.empty()) return manifest->boxName;
+    return parseClassString(className).display;
+}
+
+}
+
 std::string EngineHost::addOrganism(const std::string& className, juce::Point<int> at,
                                        const std::string& podScope) {
     pushUndo();
-    const std::string plain = (podScope.empty() ? std::string() : podScope + "/")
-                            + parseClassString(className).display;
+    const std::string plain = (podScope.empty() ? std::string() : podScope + "/") + boxNameFor(className);
     const std::string name = freeOrganismName(model_, plain);
     auto cm = newOrganismModel(className, name, [](const ParamDesc& d) {
         return rollDefaultValue(d, juce::Random::getSystemRandom());
@@ -127,6 +137,7 @@ void EngineHost::removeOrganism(const std::string& name) {
     pb.erase(std::remove_if(pb.begin(), pb.end(),
                             [&](const PerformanceBox& b) { return b.organism == name; }), pb.end());
     positions_.erase(name);
+    annotationDesk_.tidy();
     requestRebuild();
 }
 
@@ -150,6 +161,7 @@ void EngineHost::renameReferences(const std::string& oldName, const std::string&
     for (auto& s : model_.metapad.snapshots)
         for (auto& sc : s.organisms) if (sc.organismName == oldName) sc.organismName = newName;
     for (auto& m : model_.metapad.mask) if (m.organismName == oldName) m.organismName = newName;
+    annotation::renameSource(model_.annotations, oldName, newName);
     midiState_.map.renameOrganism(oldName, newName);
     osc_.renameOrganism(oldName, newName);
     mod_.renameOrganism(oldName, newName);
@@ -157,6 +169,8 @@ void EngineHost::renameReferences(const std::string& oldName, const std::string&
     if (it != positions_.end()) { positions_[newName] = it->second; positions_.erase(it); }
     if (graph_ != nullptr)
         if (auto* live = graph_->find(oldName)) live->setName(newName);
+    cues_.renameBox(oldName, newName);
+    if (solo_.erase(oldName) != 0) solo_.insert(newName);
 }
 
 static std::string nameScope(const std::string& name) {
@@ -187,6 +201,7 @@ bool EngineHost::renameOrganism(const std::string& oldName, const std::string& n
     pushUndo();
     renameReferences(oldName, newName);
     requestRebuild();
+    if (onRenamed) onRenamed(oldName, newName);
     return true;
 }
 
@@ -201,6 +216,34 @@ void EngineHost::keepMidiTailOutlets(const std::string& name, const std::string&
                     manifest->fixedTailOutlets);
 }
 
+void EngineHost::keepAudioTailOutlets(const std::string& name, const std::string& oldClass,
+                                      const std::string& newClass, const Organism* now) {
+    const auto* manifest = PackRegistry::instance().classManifest(newClass);
+    if (manifest == nullptr || manifest->fixedTailAudioOutlets <= 0 || now == nullptr) return;
+    const auto was = Registry::instance().create(canonicalClass(oldClass));
+    if (was == nullptr) return;
+    keepTailOutlets(model_.connections, name, was->numAudioOutputs(), now->numAudioOutputs(),
+                    manifest->fixedTailAudioOutlets);
+}
+
+namespace {
+
+void givePinSettings(Organism* probe, const OrganismModel& cm) {
+    const auto* pins = dynamic_cast<const PinsOnParam*>(probe);
+    if (pins == nullptr) return;
+    for (const auto& p : cm.properties)
+        if (pins->pinsFollow(p.name)) probe->params.add(p);
+}
+
+void clearLanesItNoLongerPlays(OrganismModel& cm, const MidiNode* now) {
+    const auto* manifest = PackRegistry::instance().classManifest(cm.classRaw);
+    if (now == nullptr || manifest == nullptr || !classHasRole(cm.classRaw, role::kNoteLanes)) return;
+    const int played = now->numMidiOutputs() - std::max(0, manifest->fixedTailOutlets);
+    clearLanesPast(cm.pattern, noteLaneCount(cm.classRaw), std::max(0, played));
+}
+
+}
+
 std::string EngineHost::replaceOrganism(const std::string& nameIn, const std::string& newClassIn) {
     const std::string newClass = canonicalClass(newClassIn);
     std::string name = nameIn;
@@ -208,15 +251,26 @@ std::string EngineHost::replaceOrganism(const std::string& nameIn, const std::st
     if (!old || old->displayClass == newClass) return name;
     pushUndo();
     const std::string oldDisplay = old->displayClass;
-
-    auto cm = reclassedOrganismModel(*old, newClass, [](const ParamDesc& d) {
-        return rollDefaultValue(d, juce::Random::getSystemRandom());
-    });
-    for (auto& c : model_.organisms) if (c.name == name) { c = std::move(cm); break; }
+    const auto* wasIn = PackRegistry::instance().folderOf(canonicalClass(oldDisplay));
+    const auto* nowIn = PackRegistry::instance().folderOf(newClass);
+    const bool sameOrganism = wasIn != nullptr && wasIn == nowIn;
 
     OrganismPtr probe;
     if (isPluginKind(parseClassString(newClass).kind)) probe = PluginHost::createOrganism(newClass);
     if (!probe) probe = Registry::instance().create(newClass);
+
+    auto cm = reclassedOrganismModel(*old, newClass, [](const ParamDesc& d) {
+        return rollDefaultValue(d, juce::Random::getSystemRandom());
+    });
+    if (sameOrganism) {
+        keepOwnedWhenResized(*old, cm);
+        clearLanesItNoLongerPlays(cm, dynamic_cast<const MidiNode*>(probe.get()));
+    } else {
+        keepTimelineWhenReplaced(*old, cm);
+    }
+    if (probe) givePinSettings(probe.get(), cm);
+    for (auto& c : model_.organisms) if (c.name == name) { c = std::move(cm); break; }
+    keepAudioTailOutlets(name, oldDisplay, newClass, probe.get());
     reclaimCordsForResize(model_.connections, name,
                           probe ? probe->numAudioInputs() : 0,
                           probe ? probe->numAudioOutputs() : 0);
@@ -229,10 +283,6 @@ std::string EngineHost::replaceOrganism(const std::string& nameIn, const std::st
         reclaimCordsForResize(model_.videoConnections, name, probeVideo->numVideoInputs(),
                               std::max(probeVideo->numVideoOutputs(), outletsInUse(model_.videoConnections, name)));
 
-    const auto* wasIn = PackRegistry::instance().folderOf(canonicalClass(oldDisplay));
-    const auto* nowIn = PackRegistry::instance().folderOf(newClass);
-    const bool sameOrganism = wasIn != nullptr && wasIn == nowIn;
-
     if (!sameOrganism && isAutoName(name, oldDisplay)) {
         const std::string plain = nameScope(name) + parseClassString(newClassIn).display;
         std::string newName = plain;
@@ -242,6 +292,7 @@ std::string EngineHost::replaceOrganism(const std::string& nameIn, const std::st
         name = newName;
     }
 
+    if (probe) reclassProbes_[name] = std::move(probe);
     requestRebuild();
     return name;
 }

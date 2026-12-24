@@ -1,6 +1,6 @@
 {
   "width": 600,
-  "height": 184,
+  "height": 212,
   "controls": [
     {
       "type": "step-grid",
@@ -20,6 +20,13 @@
       "x": 38,
       "y": 100,
       "w": 120,
+      "h": 22
+    },
+    {
+      "type": "step-length",
+      "x": 270,
+      "y": 182,
+      "w": 292,
       "h": 22
     },
     {

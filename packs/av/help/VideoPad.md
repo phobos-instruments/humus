@@ -13,7 +13,7 @@ The upper line under each picture is the whole tape with the In to Out stretch l
 
 ## Parameters
 
-**File1** The clip on pad 1, and so on for 2 to 8.
+**File1** The clip on pad 1, and so on for 2 to 8. An animated GIF plays as a clip too, except on Windows for now.
 
 **Launch1** Launches pad 1. Momentary; right-click a pad for Launch control to map it, and so on for 2 to 8.
 

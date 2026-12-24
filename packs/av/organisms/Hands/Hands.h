@@ -18,6 +18,7 @@
 #include "hum/caps/Video.h"
 #include "hum/Organism.h"
 #include "hum/dsp/Prepared.h"
+#include "hum/dsp/SteadyControl.h"
 
 namespace hum {
 
@@ -34,6 +35,21 @@ public:
     static constexpr int kHands = 2;
     static constexpr int kPerHand = 9;
     static constexpr int kLive = kHands * kPerHand;
+    static constexpr int kFingerCount = 5;
+    static constexpr int kXAt = 5;
+    static constexpr int kYAt = 6;
+    static constexpr int kPresentAt = 7;
+    static constexpr int kPinchAt = 8;
+    enum class CcValues { All, Position, PositionPinch, Fingers };
+    static bool sendsCc(CcValues choice, int slot) {
+        switch (choice) {
+            case CcValues::Position: return slot == kXAt || slot == kYAt;
+            case CcValues::PositionPinch: return slot == kXAt || slot == kYAt || slot == kPinchAt;
+            case CcValues::Fingers: return slot < kFingerCount;
+            case CcValues::All: break;
+        }
+        return true;
+    }
     static constexpr int kSignals = kLive + handpose::kGestureSlots;
 
     Hands();
@@ -184,6 +200,7 @@ private:
                                           0, 0, 0, 0};
     std::array<std::atomic<float>, kSignals> oscOut_{};
     std::array<int, kSignals> lastCcSent_;
+    std::array<dsp::OneEuro, kLive> steady_{};
     std::array<bool, handpose::kGestureSlots> noteOn_{};
     std::array<int, handpose::kGestureSlots> noteNum_{};
 };

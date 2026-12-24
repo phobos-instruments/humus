@@ -16,7 +16,7 @@ Er liest Partiturdateien im Format .mid und .midi, Karaoke-Dateien im Format .ka
 
 **FollowHost** Host tempo: Ist es an, treibt das Tempo des Transports die Partitur; ist es aus, behält die Partitur das Tempo, in dem sie geschrieben wurde, samt der Tempowechsel, die der Komponist hineingeschrieben hat.
 
-**Chips** Wie viele Soundchips gleichzeitig spielen, eins bis vier. Einer sind sechs Stimmen, und ein dichtes Arrangement verschluckt Noten; vier ergeben vierundzwanzig.
+**Chips** Wie viele Soundchips gleichzeitig spielen, eins bis vier. Einer sind sechs Stimmen, und ein dichtes Arrangement verschluckt Noten; vier ergeben vierundzwanzig. Ein Chip, der nichts mehr zu spielen hat, ruht, also kosten die zusätzlichen Chips nichts, solange ein Stück sie nicht braucht.
 
 **Level** Ausgangspegel.
 

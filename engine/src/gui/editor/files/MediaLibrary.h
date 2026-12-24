@@ -3,11 +3,10 @@
 #pragma once
 #include <string>
 
+#include "core/video/VideoFiles.h"
 #include "hum/PixelField.h"
 
 namespace hum::files {
-
-inline std::string systemVideoPatterns() { return "*.mov;*.mp4;*.m4v;*.avi"; }
 
 class MediaLibrary {
 public:
@@ -19,7 +18,7 @@ public:
     virtual bool isDirectory(const std::string& path) const = 0;
 
     virtual std::string audioPatterns() const = 0;
-    virtual std::string videoPatterns() const { return systemVideoPatterns(); }
+    virtual std::string videoPatterns() const { return videofiles::patterns(false); }
     virtual std::string kindPatterns(const std::string& kind) const = 0;
     virtual std::string kindStartDir(const std::string& kind) const = 0;
     virtual std::string recordingDir() const = 0;

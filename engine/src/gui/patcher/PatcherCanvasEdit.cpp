@@ -11,10 +11,12 @@
 namespace hum {
 
 bool PatcherCanvas::keyPressed(const juce::KeyPress& k) {
+    if (noteField_ != nullptr) return keyWhileEditingNote(k);
     using juce::KeyPress;
     const auto cmd = juce::ModifierKeys::commandModifier;
     const auto cmdShift = cmd | juce::ModifierKeys::shiftModifier;
     if (drag_ == Drag::Grab && k == KeyPress(KeyPress::escapeKey)) { cancelGrab(); return true; }
+    if (drag_ == Drag::Bend && k == KeyPress(KeyPress::escapeKey)) { cancelBend(); return true; }
     if (k == KeyPress('z', cmdShift, 0)) { redo(); return true; }
     if (k == KeyPress('z', cmd, 0)) { undo(); return true; }
     if (k == KeyPress('a', cmd, 0)) { selectAll(); return true; }
@@ -23,7 +25,7 @@ bool PatcherCanvas::keyPressed(const juce::KeyPress& k) {
     if (k == KeyPress('v', cmd, 0)) { pasteClipboard(); return true; }
     if (k == KeyPress('d', cmd, 0)) { duplicateSelection(); return true; }
     if (k == KeyPress(juce::KeyPress::F2Key)) { renameSelection(); return true; }
-    if (k == KeyPress('0', cmd, 0)) { resetView(); return true; }
+    if (k == KeyPress('0', cmd | juce::ModifierKeys::altModifier, 0)) { resetView(); return true; }
     if (k == KeyPress('=', cmd, 0) || k == KeyPress('+', cmdShift, 0)) {
         setZoom(zoom() * 1.2f, getLocalBounds().getCentre());
         return true;
@@ -47,6 +49,7 @@ void PatcherCanvas::copySelection() {
     clipboardMidiCords_.clear();
     clipboardVideoCords_.clear();
     podClipboard_.clear();
+    clipboardNotes_ = selectedNotes();
     pasteCount_ = 0;
     for (auto& s : selection_) {
         if (auto* m = host_.model().byName(s)) {
@@ -69,21 +72,24 @@ void PatcherCanvas::copySelection() {
 }
 
 void PatcherCanvas::cutSelection() {
-    if (selection_.empty()) { deleteSelection(); return; }
+    if (selection_.empty() && noteSelection_.empty()) { deleteSelection(); return; }
     copySelection();
     deleteSelection();
 }
 
 void PatcherCanvas::pasteClipboard() {
-    if (clipboard_.empty() && podClipboard_.empty()) return;
+    if (clipboard_.empty() && podClipboard_.empty() && clipboardNotes_.empty()) return;
     ++pasteCount_;
     const juce::Point<int> off{24 * pasteCount_, 24 * pasteCount_};
+    host_.beginTransaction();
     instantiateClones(clipboard_, clipboardPos_, clipboardCords_, clipboardMidiCords_,
                       clipboardVideoCords_, off);
     for (const auto& k : podClipboard_) {
         const auto pod = host_.pastePod(k, k.boxPos + off, scope_);
         if (!pod.empty()) { selection_.insert(pod); primary_ = pod; }
     }
+    pasteNotes(clipboardNotes_, off);
+    host_.endTransaction();
     if (selection_.size() != 1) primary_.clear();
     notifySelection();
     refresh();
@@ -113,11 +119,15 @@ void PatcherCanvas::duplicateSelection() {
     for (auto& c : host_.model().videoConnections)
         if (inSet(c.src) && inSet(c.dst)) videoCords.push_back(c);
 
+    const auto notes = selectedNotes();
+    host_.beginTransaction();
     instantiateClones(items, positions, cords, midiCords, videoCords, {24, 24});
     for (const auto& k : podItems) {
         const auto pod = host_.pastePod(k, k.boxPos + juce::Point<int>{24, 24}, scope_);
         if (!pod.empty()) { selection_.insert(pod); primary_ = pod; }
     }
+    pasteNotes(notes, {24, 24});
+    host_.endTransaction();
     if (selection_.size() != 1) primary_.clear();
     notifySelection();
     refresh();
@@ -147,21 +157,22 @@ void PatcherCanvas::instantiateClones(const std::vector<OrganismModel>& items,
         selection_.insert(newName);
         primary_ = newName;
     }
-    for (const auto& c : cords) {
-        auto s = cloneOf.find(c.src), d = cloneOf.find(c.dst);
-        if (s != cloneOf.end() && d != cloneOf.end())
-            host_.connect(s->second, c.srcOutlet, d->second, c.dstInlet);
-    }
-    for (const auto& c : midiCords) {
-        auto s = cloneOf.find(c.src), d = cloneOf.find(c.dst);
-        if (s != cloneOf.end() && d != cloneOf.end())
-            host_.connectMidi(s->second, c.srcOutlet, d->second, c.dstInlet);
-    }
-    for (const auto& c : videoCords) {
-        auto s = cloneOf.find(c.src), d = cloneOf.find(c.dst);
-        if (s != cloneOf.end() && d != cloneOf.end())
-            host_.connectVideo(s->second, c.srcOutlet, d->second, c.dstInlet);
-    }
+    auto joinClones = [&](const std::vector<ConnectionModel>& list, CordKind kind) {
+        for (const auto& c : list) {
+            const auto s = cloneOf.find(c.src), d = cloneOf.find(c.dst);
+            if (s == cloneOf.end() || d == cloneOf.end()) continue;
+            const CordId id{kind, s->second, c.srcOutlet, d->second, c.dstInlet};
+            if (kind == CordKind::Midi) host_.connectMidi(id.src, id.srcOutlet, id.dst, id.dstInlet);
+            else if (kind == CordKind::Video) host_.connectVideo(id.src, id.srcOutlet, id.dst, id.dstInlet);
+            else host_.connect(id.src, id.srcOutlet, id.dst, id.dstInlet);
+            auto shape = c.shape;
+            shape.shift(off.x, off.y);
+            host_.setCordShape(id, shape);
+        }
+    };
+    joinClones(cords, CordKind::Audio);
+    joinClones(midiCords, CordKind::Midi);
+    joinClones(videoCords, CordKind::Video);
     host_.endTransaction();
     if (selection_.size() != 1) primary_.clear();
     notifySelection();
@@ -169,10 +180,16 @@ void PatcherCanvas::instantiateClones(const std::vector<OrganismModel>& items,
 }
 
 void PatcherCanvas::deleteSelection() {
+    closeNoteEditor(true);
+    if (const auto dot = chosenDot_; dot && isDotChosen(dot->cord, dot->index)) {
+        selectedCords_.clear();
+        removeBend(dot->cord, dot->index);
+        return;
+    }
     const auto cords = liveSelectedCords();
     auto sel = selection_;
     selectedCords_.clear();
-    if (sel.empty()) {
+    if (sel.empty() && noteSelection_.empty()) {
         removeCords(cords);
         refresh();
         return;
@@ -180,6 +197,7 @@ void PatcherCanvas::deleteSelection() {
     selection_.clear();
     primary_.clear();
     host_.beginTransaction();
+    removeSelectedNotes();
     for (const auto& c : cords) removeCord(c);
     for (auto& s : sel) {
         if (host_.model().byName(s)) host_.removeOrganism(s);
@@ -194,15 +212,20 @@ void PatcherCanvas::selectAll() {
     selectedCords_.clear();
     selection_.clear();
     for (auto& d : displayNodes()) selection_.insert(d.name);
+    noteSelection_.clear();
+    for (const auto* a : annotationsInScope())
+        if (!a->clickThrough()) noteSelection_.insert(a->id);
     primary_ = selection_.size() == 1 ? *selection_.begin() : std::string();
     notifySelection();
     refresh();
 }
 
 void PatcherCanvas::undo() {
+    closeNoteEditor(true);
     if (!host_.canUndo()) return;
     selectedCords_.clear();
     selection_.clear();
+    noteSelection_.clear();
     primary_.clear();
     host_.undo();
     if (!scope_.empty() && !pods::isPod(host_.model(), scope_)) scope_.clear();
@@ -212,9 +235,11 @@ void PatcherCanvas::undo() {
 }
 
 void PatcherCanvas::redo() {
+    closeNoteEditor(true);
     if (!host_.canRedo()) return;
     selectedCords_.clear();
     selection_.clear();
+    noteSelection_.clear();
     primary_.clear();
     host_.redo();
     if (!scope_.empty() && !pods::isPod(host_.model(), scope_)) scope_.clear();

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Gabriele Arcangelo Scalici (Phobos Instruments)
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "gui/host/AutomationLanes.h"
+#include "gui/host/AutomationSwitch.h"
 #include "gui/host/EngineHost.h"
 
 #include <cmath>
@@ -100,6 +101,11 @@ void EngineHost::setParam(const std::string& organism, const std::string& param,
         return;
     }
     if (param == kSoloParam) { setSoloed(organism, value >= 0.5); return; }
+    if (param == kAutomationOffParam) {
+        if (autoswitch::switchAll(*this, organism, value >= 0.5) > 0) dirty_ = true;
+        ++changeStamp_;
+        return;
+    }
     if (midi_.recorderSwitch(organism, param, value)) {
         ++changeStamp_;
         return;
@@ -138,12 +144,23 @@ void EngineHost::setParam(const std::string& organism, const std::string& param,
     const auto* reloader = dynamic_cast<ReloadOnParam*>(liveOrganism(organism));
     const bool reload = reloader != nullptr && reloader->reloadsOn(param)
                         && liveParamValue(organism, param) != value;
+    const auto* reshaper = dynamic_cast<PinsOnParam*>(liveOrganism(organism));
+    const bool reshape = reshaper != nullptr && reshaper->pinsFollow(param)
+                         && liveParamValue(organism, param) != value;
     if (param == "Patch" && liveParamValue(organism, param) != value)
         scheduler_.post([this, alive = hostAlive_, organism] {
             if (*alive) pullVoiceParams(organism);
         });
     if (isPresetStepAction(param)) {
         firePresetStep(organism, param == kPresetNextAction ? +1 : -1, value >= 0.5);
+        return;
+    }
+    if (isBankStepAction(param)) {
+        fireBankStep(organism, param, value >= 0.5);
+        return;
+    }
+    if (isCueAction(param) && cues_.hasCues(organism)) {
+        fireCueAction(organism, param, value >= 0.5);
         return;
     }
     if (isMeterParam(param)) {
@@ -235,6 +252,12 @@ void EngineHost::setParam(const std::string& organism, const std::string& param,
     if (reload)
         scheduler_.post([this, alive = hostAlive_, organism] {
             if (*alive) onFileNodeChanged(organism, {}, false);
+        });
+    if (reshape)
+        scheduler_.post([this, alive = hostAlive_] {
+            if (!*alive) return;
+            requestRebuild();
+            noteTopologyChanged();
         });
     if (value >= 0.5) noteFired(organism, param);
     if (param == "Record") {
@@ -340,6 +363,7 @@ void EngineHost::setParamRange(const std::string& organism, const std::string& p
 }
 
 double EngineHost::liveParamValue(const std::string& organism, const std::string& param) {
+    if (param == kAutomationOffParam) return autoswitch::stateOf(*this, organism) == autoswitch::Lanes::AllOff ? 1.0 : 0.0;
     if (param == kTempoParam)
         if (const auto* cm = model_.byName(organism); cm != nullptr && isClockPseudo(cm->displayClass))
             return liveTempo();
@@ -403,7 +427,7 @@ std::string EngineHost::translatedCount(const std::string& key, const std::strin
 }
 
 bool EngineHost::isLiveTracked(const std::string& organism, const std::string& param) const {
-    if (isExternallyControlled(organism, param)) return true;
+    if (isExternallyControlled(organism, param) || cues_.drives(organism, param)) return true;
     if (auto* cm = model_.byName(organism)) {
         int idx = -1;
         for (auto& pr : cm->properties) if (pr.name == param) { idx = pr.index; break; }

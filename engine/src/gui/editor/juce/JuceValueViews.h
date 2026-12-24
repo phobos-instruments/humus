@@ -69,6 +69,7 @@ public:
         setExternallyControlled(externallyControlled);
         setRollLocked(rollLocked);
     }
+    void showLearning(bool learning) override { setLearning(learning); }
     int textWidthFor(const std::string& text) const override {
         const juce::Font boxFont(juce::FontOptions(14.0f));
         return (int) std::ceil(juce::TextLayout::getStringWidth(boxFont, viewText(text)));
@@ -76,6 +77,7 @@ public:
     void setTextBox(int width, int height) override {
         setTextBoxStyle(juce::Slider::TextBoxLeft, false, width, height);
     }
+    void showSpan(double lo, double hi, double step) override { setSpan(lo, hi, step); }
 
     juce::String getTooltip() override {
         const auto own = ParamSlider::getTooltip();
@@ -99,7 +101,13 @@ inline std::unique_ptr<JuceValueView> makeJuceKnob(const knob::Setup& setup, con
     view->setRange(setup.lo, setup.hi, 0.0);
     if (setup.logarithmic) view->configureScaling();
     view->setNumDecimalPlacesToDisplay(look.decimals);
+    if (setup.precise) view->setFixedDecimals(look.decimals);
     view->setUnit(setup.unit);
+    if (setup.shown) {
+        view->textFromValueFunction = [setup](double v) { return juce::String(knob::textOf(setup, v)); };
+        view->valueFromTextFunction = [setup](const juce::String& t) { return knob::valueShown(setup, t.getDoubleValue()); };
+        view->updateText();
+    }
     if (setup.style != knob::Style::Knob) view->setPopupDisplayEnabled(true, true, &popupParent);
     view->setArt(setup.art);
     if (setup.centreFill) view->getProperties().set(kCentreFill, true);
@@ -136,6 +144,7 @@ inline std::unique_ptr<JuceValueView> makeJuceSpinner(const stepper::Setup& setu
     if (stepper::carriesItsOwnStepping(setup)) view->setStepping(setup.step, setup.ladder);
     view->setIncDecButtonsMode(juce::Slider::incDecButtonsDraggable_Vertical);
     view->setNumDecimalPlacesToDisplay(setup.decimals);
+    if (setup.precise) view->setFixedDecimals(setup.decimals);
     view->setUnit(setup.unit);
     return view;
 }

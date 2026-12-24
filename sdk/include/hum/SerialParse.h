@@ -186,9 +186,9 @@ struct Matcher {
         return 0;
     }
 
-    int literal(const std::string& text) {
+    int literal(const std::string& text, bool exact) {
         for (const char want : text) {
-            if (want == ' ') {
+            if (want == ' ' && !exact) {
                 while (pos < len && (data[pos] == ' ' || data[pos] == '\t')) ++pos;
                 continue;
             }
@@ -204,6 +204,7 @@ struct Matcher {
         for (size_t i = 0; i < pattern.size(); ++i) {
             const char c = pattern[i];
             std::string text;
+            bool escaped = false;
             if (c == '%' && i + 1 < pattern.size() && pattern[i + 1] == '%') {
                 text = "%";
                 ++i;
@@ -217,10 +218,11 @@ struct Matcher {
                 text = "%";
             } else if (c == '\\') {
                 i += decodeEscape(pattern, i, text) - 1;
+                escaped = true;
             } else {
                 text = c;
             }
-            if (const int r = literal(text); r != 0) return r;
+            if (const int r = literal(text, escaped); r != 0) return r;
         }
         return n;
     }

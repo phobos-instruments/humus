@@ -1,0 +1,62 @@
+{
+  "about": "Prompts this skill should handle: each one routes to it (assistant-skill-turn) and hum_assistant_eval --skill-prompts runs them on the suite's fixtures.",
+  "prompts": [
+    {
+      "id": "vinyl",
+      "split": "dev",
+      "fixture": "drums",
+      "ask": "load a vinyl crackle loop from my library",
+      "checks": [
+        {
+          "called_any": [
+            "find_files"
+          ]
+        },
+        {
+          "kept": [
+            "Kick",
+            "Cicada"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "snare",
+      "split": "dev",
+      "fixture": "drums",
+      "ask": "find me a snare sample",
+      "checks": [
+        {
+          "called_any": [
+            "find_files"
+          ]
+        },
+        {
+          "kept": [
+            "Kick",
+            "Cicada"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "folder",
+      "split": "held",
+      "fixture": "drums",
+      "ask": "search my files for a clap and use it",
+      "checks": [
+        {
+          "called_any": [
+            "find_files"
+          ]
+        },
+        {
+          "kept": [
+            "Kick",
+            "Cicada"
+          ]
+        }
+      ]
+    }
+  ]
+}

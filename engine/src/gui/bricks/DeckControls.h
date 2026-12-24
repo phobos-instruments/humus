@@ -22,20 +22,32 @@
 #include "core/packs/Categories.h"
 #include "gui/style/LookAndFeel.h"
 #include "gui/common/Localisation.h"
+#include "hum/RollPads.h"
 
 namespace hum {
-
-inline constexpr const char* kRollTriggers[4] = { "Roll_1_8", "Roll_1_4", "Roll_1_2", "Roll_1" };
 
 using CueButton = Mappable<juce::TextButton>;
 using StepPicker = Mappable<juce::ComboBox>;
 using HeldButton = Mappable<MomentaryButton>;
 
 inline constexpr const char* kClearAllTrigger = "PadClearAll";
+inline constexpr int kDeckRolls = 4;
+static_assert(kDeckRolls <= RollPads::kCount);
 inline constexpr int kCueRowGap = 3;
 
 struct RollButton : CueButton {
     std::function<void()> onDown, onUp;
+    void showHeld(bool held) {
+        if (held == held_) return;
+        held_ = held;
+        repaint();
+    }
+    void paintButton(juce::Graphics& g, bool over, bool down) override {
+        CueButton::paintButton(g, over, down);
+        if (!held_) return;
+        g.setColour(findColour(juce::TextButton::buttonOnColourId));
+        g.drawRoundedRectangle(getLocalBounds().toFloat().reduced(1.5f), 4.0f, 2.0f);
+    }
     void mouseDown(const juce::MouseEvent& e) override {
         CueButton::mouseDown(e);
         if (!e.mods.isPopupMenu() && onDown) onDown();
@@ -44,6 +56,9 @@ struct RollButton : CueButton {
         if (!e.mods.isPopupMenu() && onUp) onUp();
         CueButton::mouseUp(e);
     }
+
+private:
+    bool held_ = false;
 };
 
 class DeckControls : public juce::Component, private juce::Timer {
@@ -139,14 +154,19 @@ public:
         rowLabel(cueLabel_, tr("deck-controls.cues", "Cues"));
         rowLabel(loopLabel_, tr("deck-controls.loop", "Loop"));
         rowLabel(rollLabel_, tr("deck-controls.roll", "Roll"));
-        const char* rollLabels[4] = { "1/8", "1/4", "1/2", "1" };
-        for (int i = 0; i < 4; ++i) {
+        const char* rollLabels[kDeckRolls] = { "1/8", "1/4", "1/2", "1" };
+        for (int i = 0; i < kDeckRolls; ++i) {
             rollBtns_[(size_t) i].setButtonText(rollLabels[i]);
-            const std::string trigger = kRollTriggers[i];
+            const std::string trigger = RollPads::kParams[i];
             styleBtn(rollBtns_[(size_t) i], trigger);
             rollBtns_[(size_t) i].onDown = [this, trigger] { pad_.hold(trigger, true); };
             rollBtns_[(size_t) i].onUp = [this, trigger] { pad_.hold(trigger, false); };
         }
+        rollLatch_.setButtonText(tr("deck-controls.latch", "Latch"));
+        rollLatch_.setTooltip(tr("deck-controls.latch-tip",
+                                 "A roll pad stays on when you let go, until you press it again"));
+        styleBtn(rollLatch_, RollPads::kLatchParam);
+        rollLatch_.onClick = [this] { pad_.hold(RollPads::kLatchParam, !pad_.rollLatched()); };
         startTimerHz(20);
     }
 
@@ -196,7 +216,9 @@ public:
 
         auto rolls = nextRow(false);
         rollLabel_.setBounds(rolls.removeFromLeft(labelW));
-        for (int i = 0; i < 4; ++i) rollBtns_[(size_t) i].setBounds(rolls.removeFromLeft(38).reduced(1));
+        for (int i = 0; i < kDeckRolls; ++i) rollBtns_[(size_t) i].setBounds(rolls.removeFromLeft(38).reduced(1));
+        rolls.removeFromLeft(6);
+        rollLatch_.setBounds(rolls.removeFromLeft(48).reduced(1));
     }
 
 private:
@@ -228,9 +250,10 @@ private:
         b.onRightClick = [this, param](juce::Point<int> at) {
             showAutomateMenu(host_, name_, param, at, [this] { repaint(); });
         };
-        learned_.push_back({[&b](bool controlled, bool locked, bool lit) {
+        learned_.push_back({[&b](bool controlled, bool locked, bool lit, bool learning) {
                                 b.setMarks(controlled, locked);
                                 b.setLit(lit);
+                                b.setLearning(learning);
                             },
                             param});
     }
@@ -257,6 +280,13 @@ private:
         for (int i = 0; i < 8; ++i)
             hot_[(size_t) i].setToggleState(pad_.hotCueLit(i + 1), juce::dontSendNotification);
         loopTgl_.setToggleState(pad_.looping(), juce::dontSendNotification);
+        const int rolling = pad_.rollingPad();
+        const bool latched = pad_.rollLatched();
+        for (int i = 0; i < kDeckRolls; ++i) {
+            rollBtns_[(size_t) i].setToggleState(i == rolling && latched, juce::dontSendNotification);
+            rollBtns_[(size_t) i].showHeld(i == rolling && !latched);
+        }
+        rollLatch_.setToggleState(latched, juce::dontSendNotification);
         showPeak(pad_.loudestSample());
         if (const int want = (int) host_.liveParamValue(name_, stepParam_) + 1;
             want != nudgeStep_.getSelectedId())
@@ -264,10 +294,10 @@ private:
         holdNudge();
         for (const auto& [mark, param] : learned_)
             mark(paramIsControlled(host_, name_, param), host_.rollLocked(name_, param),
-                 host_.firedRecently(name_, param));
+                 host_.firedRecently(name_, param), host_.isLearnTarget(name_, param));
     }
 
-    struct Learned { std::function<void(bool, bool, bool)> mark; std::string param; };
+    struct Learned { std::function<void(bool, bool, bool, bool)> mark; std::string param; };
 
     BrickHost& host_;
     std::string name_;
@@ -284,7 +314,8 @@ private:
     CueButton peak_;
     juce::Label peakLevel_;
     juce::Label cueLabel_, loopLabel_, rollLabel_;
-    std::array<RollButton, 4> rollBtns_;
+    std::array<RollButton, kDeckRolls> rollBtns_;
+    CueButton rollLatch_;
     std::vector<Learned> learned_;
 };
 

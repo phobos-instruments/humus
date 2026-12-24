@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cstdint>
 
+#include "core/integrations/ManifestText.h"
 #include "core/packs/PackRegistry.h"
 #include "hum/FileBytes.h"
 
@@ -42,12 +43,21 @@ std::string packStringsPath(const std::string& packDir, const std::string& code)
     return utf8Text(utf8Path(packDir) / "translations" / utf8Path(code) / "organisms.po");
 }
 
+namespace {
+
+void addStringsAt(Catalogue& into, const std::string& path) {
+    std::vector<std::uint8_t> bytes;
+    if (readFileBytes(path, bytes)) into.add(Catalogue::fromPo(std::string(bytes.begin(), bytes.end())));
+}
+
+}
+
 void addPackStrings(Catalogue& into, const std::vector<std::string>& packDirs, const std::string& code) {
-    for (const auto& dir : packDirs) {
-        std::vector<std::uint8_t> bytes;
-        if (readFileBytes(packStringsPath(dir, code), bytes))
-            into.add(Catalogue::fromPo(std::string(bytes.begin(), bytes.end())));
-    }
+    for (const auto& dir : packDirs) addStringsAt(into, packStringsPath(dir, code));
+}
+
+void addIntegrationStrings(Catalogue& into, const std::vector<std::string>& integrationDirs, const std::string& code) {
+    for (const auto& dir : integrationDirs) addStringsAt(into, integrations::stringsPath(dir, code));
 }
 
 std::vector<std::string> loadedPackDirs() {

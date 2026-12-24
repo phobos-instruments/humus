@@ -32,6 +32,11 @@ public:
     void setValue(float newValue) override;
     float getDefaultValue() const override { return normalised(default_); }
     juce::String getName(int maximumLength) const override { return name_.substring(0, maximumLength); }
+    bool rename(const juce::String& name) {
+        if (name == name_) return false;
+        name_ = name;
+        return true;
+    }
     juce::String getLabel() const override { return {}; }
     juce::String getText(float normalisedValue, int maximumLength) const override;
     float getValueForText(const juce::String& text) const override;

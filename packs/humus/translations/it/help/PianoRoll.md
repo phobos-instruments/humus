@@ -10,7 +10,9 @@ Pointer seleziona e sposta, Draw crea, Scissors divide, Eraser cancella al passa
 
 ## Parametri
 
-**Bars** La lunghezza della clip in battute.
+**Bars** La lunghezza della clip in battute, da 1 a 64, battute del Meter del roll.
+
+**Meter** Il metro di una battuta in questo roll, la casella accanto a Bars: Song segue il tempo in chiave della canzone, oppure scegline uno suo, da 2/4 a 15/8, per figure in 5/4, 7/8 o 11/8 sopra una canzone in 4/4. Cambiarlo tiene il numero di battute, così quattro battute di 4/4 diventano quattro battute di 7/8; la griglia e i numeri di battuta lo seguono.
 
 **Channel** Il canale MIDI su cui escono le note.
 

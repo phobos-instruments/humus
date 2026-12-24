@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Gabriele Arcangelo Scalici (Phobos Instruments)
 // SPDX-License-Identifier: AGPL-3.0-only
+#include <algorithm>
 #include <cstddef>
 #include "gui/video/VisualPlanBuilder.h"
 
@@ -51,10 +52,16 @@ void VisualPlanBuilder::dropDoubledOpacity(visual::Plan& p) {
     for (const auto& s : p.steps) {
         for (const auto& l : s.layers)
             if (l.src >= 0) handled.insert(l.src);
-        if (s.mixSum && s.mixB >= 0) handled.insert(s.mixB);
+        if (s.mixLaw == visual::Step::MixLaw::Stack && s.mixB >= 0) handled.insert(s.mixB);
     }
     for (const int at : handled)
         if (at < (int) p.steps.size()) p.steps[(std::size_t) at].opacity = 1.0f;
+}
+
+bool VisualPlanBuilder::givesNoPicture(const std::string& node) const {
+    if (!exact_) return host_.pictureOff(node);
+    const auto* cm = host_.model().byName(node);
+    return cm != nullptr && modelTrackMuted(*cm);
 }
 
 void VisualPlanBuilder::carryStamps(const visual::Plan& p, visual::Step& s) {
@@ -67,8 +74,16 @@ void VisualPlanBuilder::carryStamps(const visual::Plan& p, visual::Step& s) {
     for (const auto& l : s.layers) from(l.src);
 }
 
+float VisualPlanBuilder::liveStep() {
+    const double now = nowMs_();
+    const double was = lastLiveMs_;
+    lastLiveMs_ = now;
+    if (was < 0.0) return frameDelta_;
+    return (float) std::clamp((now - was) / 1000.0, 0.0, kMostLiveStep);
+}
+
 visual::Plan VisualPlanBuilder::buildAll(const std::vector<Want>& wants) {
-    const float dt = addressed_ ? frameDelta_ : 1.0f / 30.0f;
+    const float dt = addressed_ ? frameDelta_ : liveStep();
     if (++scenePoll_ >= 30) scenePoll_ = 0;
     const bool pollMtime = scenePoll_ == 0;
 
@@ -100,11 +115,13 @@ visual::Plan VisualPlanBuilder::buildAll(const std::vector<Want>& wants) {
     for (const auto& node : order) {
         visual::Step s;
         s.node = node;
+        int mixerCue = kNotAMixer;
+        const bool dark = givesNoPicture(node);
         auto* org = host_.liveOrganism(node);
         auto* vn = dynamic_cast<VideoNode*>(org);
         if (host_.bypassed(node)) {
             s.kind = visual::Step::Mix;
-            s.mixA = sourceStep(node, 0, stepOf, &p);
+            s.mixA = dark ? -1 : sourceStep(node, 0, stepOf, &p);
             s.mixB = -1;
             s.mixFade = 0.0f;
             live.insert(node);
@@ -166,12 +183,8 @@ visual::Plan VisualPlanBuilder::buildAll(const std::vector<Want>& wants) {
             s.mixA = sourceStep(node, 0, stepOf, &p);
             s.mixB = -1;
             s.mixFade = 0.0f;
-        } else if (vn != nullptr && vn->numVideoInputs() >= 2 && vn->numVideoOutputs() > 0
-                   && org->params.byName(channelLevel(1).c_str()) != nullptr) {
-            s.kind = visual::Step::Mix;
-            s.mixA = layerChannels(node, vn->numVideoInputs(), stepOf, p);
-            s.mixB = -1;
-            s.mixFade = 0.0f;
+        } else if (vn != nullptr && vn->numVideoInputs() >= 2 && vn->numVideoOutputs() > 0 && mixesChannels(node)) {
+            mixerCue = mixChannels(node, vn->numVideoInputs(), stepOf, p, s);
         } else if (vn != nullptr && vn->numVideoInputs() >= 2
                    && vn->numVideoOutputs() > 0) {
             s.kind = visual::Step::Mix;
@@ -180,10 +193,17 @@ visual::Plan VisualPlanBuilder::buildAll(const std::vector<Want>& wants) {
             s.mixFade = paramOr(node, "Fade", 0.0f);
             s.mixCurve = paramOr(node, "Curve", 0.0f);
         }
+        if (dark) {
+            s.kind = visual::Step::Mix;
+            s.mixA = s.mixB = -1;
+            s.layers.clear();
+            if (mixerCue != kNotAMixer) mixerCue = -1;
+        }
         carryStamps(p, s);
         s.opacity = juce::jlimit(0.0f, 1.0f, paramOr(node, "Opacity", 1.0f));
         stepOf[node] = (int) p.steps.size();
         p.steps.push_back(std::move(s));
+        if (mixerCue != kNotAMixer) stepOf[node + "#1"] = mixerCue >= 0 ? mixerCue : stepOf[node];
     }
     for (size_t i = 0; i < wants.size(); ++i) {
         visual::Tap t;
@@ -199,6 +219,7 @@ visual::Plan VisualPlanBuilder::buildAll(const std::vector<Want>& wants) {
         t.sink = wants[i].sink;
         p.taps.push_back(std::move(t));
     }
+    scaleSources(p, wants);
 
     const double now = juce::Time::getMillisecondCounterHiRes();
     for (auto it = decks_.begin(); it != decks_.end();) {
@@ -250,35 +271,11 @@ int VisualPlanBuilder::sourceStep(const std::string& node, int inlet, const std:
         m.mixA = base;
         m.mixB = over;
         m.mixFade = juce::jlimit(0.0f, 1.0f, paramOr(c.src, "Opacity", 1.0f));
-        m.mixSum = true;
+        m.mixLaw = visual::Step::MixLaw::Stack;
         base = (int) stack->steps.size();
         stack->steps.push_back(std::move(m));
     }
     return base;
-}
-
-std::string VisualPlanBuilder::channelLevel(int channel) {
-    return "Level_" + std::to_string(channel);
-}
-
-int VisualPlanBuilder::layerChannels(const std::string& node, int channels,
-                                     const std::map<std::string, int>& stepOf, visual::Plan& p) {
-    int below = -1;
-    for (int ch = 1; ch <= channels; ++ch) {
-        const float level = juce::jlimit(0.0f, 1.0f, paramOr(node, channelLevel(ch).c_str(), 0.0f));
-        const int src = sourceStep(node, ch - 1, stepOf, &p);
-        if (src < 0 || level <= 0.0f) continue;
-        if (below < 0 && level >= 1.0f) { below = src; continue; }
-        visual::Step layer;
-        layer.kind = visual::Step::Mix;
-        layer.node = node + "#" + std::to_string(ch);
-        layer.mixA = below;
-        layer.mixB = src;
-        layer.mixFade = level;
-        below = (int) p.steps.size();
-        p.steps.push_back(std::move(layer));
-    }
-    return below;
 }
 
 float VisualPlanBuilder::paramOr(const std::string& node, const char* param, float def) {
@@ -315,9 +312,13 @@ juce::File VisualPlanBuilder::resolvePath(const juce::String& path) const {
 }
 
 void VisualPlanBuilder::adoptScene(SceneState& st, AssembledScene a) {
+    if (a.parseError.isNotEmpty()) {
+        a.spec = {};
+        a.spec.broken = true;
+    }
     st.parseError = std::move(a.parseError);
-    st.isfInputs = std::move(a.isfInputs);
     st.ssfControls = std::move(a.ssfControls);
+    st.package.reset(std::move(a.script), st.ssfControls, std::move(a.transitions));
     st.ssf = a.ssf;
     st.shk = a.shk;
     st.spec = std::move(a.spec);

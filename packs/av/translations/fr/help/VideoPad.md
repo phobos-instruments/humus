@@ -13,7 +13,7 @@ La ligne du haut sous chaque image représente toute la bande, avec la portion d
 
 ## Paramètres
 
-**File1** Le clip du pad 1, et ainsi de suite de 2 à 8.
+**File1** Le clip du pad 1, et ainsi de suite de 2 à 8. Un GIF animé se lit aussi comme un clip, sauf sous Windows pour l'instant.
 
 **Launch1** Lance le pad 1. Momentané ; fais un clic droit sur un pad et choisis Contrôle du lancement pour l'assigner, et ainsi de suite de 2 à 8.
 

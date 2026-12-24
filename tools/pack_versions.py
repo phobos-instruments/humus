@@ -3,18 +3,6 @@
 
     pack_versions.py <packs dir> <base url>    write <packs dir>/versions.json
     pack_versions.py --check                    self-test on temporary bundles
-
-Every <id>-<version>-<platform>.humpack in the folder is opened for its
-pack.json (id, version, notes) and its bundle.json (abi, platform - written by
-tools/make_humpack.py), and digested. Per pack id the newest version wins and
-its entry lists one URL and one sha256 per platform that has a bundle of that
-version; a platform still on the previous version is simply not offered until
-its machine ships. Runs on the server over ssh (tools/ship_release.sh --packs),
-so it needs nothing but Python.
-
-The shape is what engine/src/core/packs/PackUpdates.cpp parses:
-  {"packs": [{"id", "version", "abi", "notes",
-              "platforms": {tag: url}, "sha256": {tag: hex}}]}
 """
 import hashlib
 import json

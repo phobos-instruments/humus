@@ -14,6 +14,7 @@
 #include "gui/patcher/NewPodPanel.h"
 #include "gui/patcher/PickerLauncher.h"
 #include "gui/patcher/QuickAddPalette.h"
+#include "gui/common/Dialogs.h"
 #include "gui/common/Localisation.h"
 
 namespace hum {
@@ -29,9 +30,9 @@ void PatcherCanvas::podFromPatchDialog(juce::Point<int> at) {
         const auto pod = host_.importPatchAsPod(
             fc.getResult().getFullPathName().toStdString(), at, scope_, err);
         if (pod.empty()) {
-            juce::AlertWindow::showMessageBoxAsync(juce::MessageBoxIconType::WarningIcon,
-                                                   tr("patcher-canvas-pod-menus.pod-from-patch", "Pod from Patch"),
-                                                   juce::String(err));
+            dialogs::message(juce::MessageBoxIconType::WarningIcon,
+                             tr("patcher-canvas-pod-menus.pod-from-patch", "Pod from Patch"),
+                             juce::String(err), this);
             return;
         }
         select(pod);
@@ -41,13 +42,41 @@ void PatcherCanvas::podFromPatchDialog(juce::Point<int> at) {
 }
 
 void PatcherCanvas::showNewPodDialog(juce::Point<int> at) {
-    const auto screen = localPointToGlobal(at);
+    const auto screen = newPodAnchor(at);
     NewPodPanel::show({screen.x, screen.y, 1, 1},
                       [this, at](int ins, int outs, int midiIns, int midiOuts, bool stereo) {
-        const auto pod = host_.createPod(ins, outs, at, scope_, stereo, midiIns, midiOuts);
-        select(pod);
-        notifySelection();
-        refresh();
+        createPodHere(ins, outs, midiIns, midiOuts, stereo, at);
+    });
+}
+
+std::string PatcherCanvas::createPodHere(int ins, int outs, int midiIns, int midiOuts, bool stereo, juce::Point<int> at) {
+    const auto pod = host_.createPod(ins, outs, at, scope_, stereo, midiIns, midiOuts);
+    centrePodInside(pod);
+    select(pod);
+    notifySelection();
+    refresh();
+    return pod;
+}
+
+void PatcherCanvas::centrePodInside(const std::string& pod) {
+    auto* vp = findParentComponentOfClass<juce::Viewport>();
+    if (vp == nullptr || pod.empty()) return;
+    const auto prefix = pod + "/";
+    std::vector<std::string> inside;
+    juce::Rectangle<int> box;
+    for (const auto& o : host_.model().organisms)
+        if (o.name.rfind(prefix, 0) == 0) {
+            inside.push_back(o.name);
+            box = box.isEmpty() ? nodeBounds(o.name) : box.getUnion(nodeBounds(o.name));
+        }
+    if (box.isEmpty()) return;
+    const int cover = coverWithin(*vp);
+    const auto want = modelPos(juce::Point<int>{cover + (vp->getMaximumVisibleWidth() - cover) / 2,
+                                                vp->getMaximumVisibleHeight() / 2});
+    const juce::Point<int> shift{juce::jmax(0, want.x - box.getCentreX()), juce::jmax(0, want.y - box.getCentreY())};
+    for (const auto& n : inside) host_.setPosition(n, host_.position(n) + shift);
+    host_.changeCordShapes([&](const std::string& src, const std::string& dst, CordShape& shape) {
+        if (pods::isUnder(src, pod) && pods::isUnder(dst, pod)) shape.shift(shift.x, shift.y);
     });
 }
 
@@ -148,10 +177,10 @@ void PatcherCanvas::showPodMenu(const std::string& pod, juce::Point<int> screenP
 }
 
 void PatcherCanvas::renamePodDialog(const std::string& pod) {
-    auto* aw = new juce::AlertWindow(tr("patcher-canvas-menus.rename-pod", "Rename Pod"),
-                                     tr("patcher-canvas-menus.new-name-for", "New name for \"{name}\":",
-                                        {{"name", juce::String(pods::leafOf(pod))}}),
-                                     juce::MessageBoxIconType::NoIcon);
+    auto* aw = dialogs::alert(tr("patcher-canvas-menus.rename-pod", "Rename Pod"),
+                              tr("patcher-canvas-menus.new-name-for", "New name for \"{name}\":",
+                                 {{"name", juce::String(pods::leafOf(pod))}}),
+                              juce::MessageBoxIconType::NoIcon, this);
     aw->addTextEditor("name", pods::leafOf(pod));
     aw->addButton(tr("patcher-canvas-menus.ok", "OK"), 1, juce::KeyPress(juce::KeyPress::returnKey));
     aw->addButton(tr("patcher-canvas-menus.cancel", "Cancel"), 0, juce::KeyPress(juce::KeyPress::escapeKey));

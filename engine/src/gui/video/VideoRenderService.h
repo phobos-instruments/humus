@@ -46,7 +46,7 @@ public:
         if (e.count <= 0) extra_.erase(node);
     }
 
-    static bool previewSwitchedOff(VideoHost& host, const std::string& node) {
+    static bool previewSwitchedOff(ModelHost& host, const std::string& node) {
         const auto* cm = host.model().byName(node);
         if (cm == nullptr) return false;
         for (const auto& d : schemaFor(cm->classRaw))
@@ -54,9 +54,9 @@ public:
         return false;
     }
 
-    static bool previewable(VideoHost& host, const std::string& node) {
+    static bool previewable(VideoHost& host, const std::string& node, bool evenSwitchedOff = false) {
         auto* c = host.liveOrganism(node);
-        if (c == nullptr || previewSwitchedOff(host, node)) return false;
+        if (c == nullptr || (!evenSwitchedOff && previewSwitchedOff(host, node))) return false;
         return isVideoOutputNode(host, node) || dynamic_cast<VideoNode*>(c) != nullptr;
     }
 
@@ -67,8 +67,9 @@ public:
             if (key.rfind(scope, 0) != 0) continue;
             const auto n = key.substr(scope.size());
             if (suppressed_ && suppressed_(n)) continue;
-            if (!previewable(host_, n)) continue;
-            const auto shape = previewShape(n);
+            const int width = VideoPreviewStore::instance().wantedWidth(key);
+            if (!previewable(host_, n, width > 0)) continue;
+            const auto shape = VideoPreviewStore::widened(previewShape(n), width);
             wants.push_back({n, isVideoOutputNode(host_, n), shape.first, shape.second, true});
         }
         for (const auto& [node, e] : extra_)

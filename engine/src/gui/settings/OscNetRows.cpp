@@ -2,9 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "gui/settings/OscNetRows.h"
 
+#include <algorithm>
+
 #include "gui/app/AppSettings.h"
 #include "gui/common/Localisation.h"
 #include "gui/host/OscEdits.h"
+#include "gui/sheet/SheetCard.h"
 #include "gui/style/LookAndFeel.h"
 
 namespace hum {
@@ -13,6 +16,14 @@ namespace {
 
 constexpr int kInputPort = 9000;
 constexpr int kOutputPort = 9001;
+constexpr int kPortLabelW = 44;
+constexpr int kPortW = 70;
+constexpr int kToLabelW = 64;
+constexpr int kAddressW = 180;
+constexpr int kGap = 8;
+constexpr int kStatusGap = 14;
+
+juce::Rectangle<int> controlsOf(juce::Rectangle<int> row) { return row.withSizeKeepingCentre(row.getWidth(), sheet::kControlH); }
 
 int portFrom(const juce::TextEditor& field, int fallback) {
     const int p = field.getText().trim().getIntValue();
@@ -47,24 +58,27 @@ OscInputRow::OscInputRow(SettingsHost* host) : host_(host) {
     addAndMakeVisible(enable_);
 
     portLabel_.setText(tr("midi-settings.port", "Port"), juce::dontSendNotification);
+    sheet::styleNote(portLabel_);
     addAndMakeVisible(portLabel_);
     port_.setText(juce::String(s.getInt("osc.port", kInputPort)), juce::dontSendNotification);
     port_.setInputRestrictions(5, "0123456789");
     port_.onFocusLost = [this] { commitPort(); };
     port_.onReturnKey = [this] { commitPort(); };
+    sheet::styleField(port_);
     addAndMakeVisible(port_);
 
-    status_.setFont(juce::FontOptions(12.0f));
+    sheet::styleNote(status_);
+    status_.getProperties().set("mayClip", true);
     addAndMakeVisible(status_);
     refresh();
 }
 
 void OscInputRow::resized() {
-    auto r = getLocalBounds();
-    enable_.setBounds(r.removeFromLeft(150));
-    portLabel_.setBounds(r.removeFromLeft(44));
-    port_.setBounds(r.removeFromLeft(70));
-    r.removeFromLeft(12);
+    auto r = controlsOf(getLocalBounds());
+    enable_.setBounds(r.removeFromLeft(sheet::kWideLabelW));
+    portLabel_.setBounds(r.removeFromLeft(kPortLabelW));
+    port_.setBounds(r.removeFromLeft(kPortW));
+    r.removeFromLeft(kStatusGap);
     status_.setBounds(r);
 }
 
@@ -102,6 +116,7 @@ void OscInputRow::refresh() {
     else
         text = tr("midi-settings.osc-this-computer", "This computer: {address}", {{"address", where}});
     status_.setColour(juce::Label::textColourId, busy ? Palette::warnAmber() : Palette::textDim);
+    status_.setTooltip(text);
     if (status_.getText() != text) status_.setText(text, juce::dontSendNotification);
 }
 
@@ -111,32 +126,38 @@ OscOutputRow::OscOutputRow() {
     title_.setTooltip(tr("midi-settings.osc-output-tip",
                          "Where Humus sends OSC. Organisms with OSC switched on, such as Hands and "
                          "Skeleton, send their values to this address and port."));
+    sheet::styleLabel(title_);
     addAndMakeVisible(title_);
     toLabel_.setText(tr("midi-settings.osc-send-to", "Send to"), juce::dontSendNotification);
+    sheet::styleNote(toLabel_);
     addAndMakeVisible(toLabel_);
     const auto saved = s.getString("osc.sendHost").trim();
     address_.setText(saved.isEmpty() ? juce::String("127.0.0.1") : saved, juce::dontSendNotification);
     address_.setInputRestrictions(253, "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-:");
     address_.onFocusLost = [this] { commit(); };
     address_.onReturnKey = [this] { commit(); };
+    sheet::styleField(address_);
     addAndMakeVisible(address_);
     portLabel_.setText(tr("midi-settings.port", "Port"), juce::dontSendNotification);
+    sheet::styleNote(portLabel_);
+    portLabel_.setJustificationType(juce::Justification::centredRight);
     addAndMakeVisible(portLabel_);
     port_.setText(juce::String(s.getInt("osc.sendPort", kOutputPort)), juce::dontSendNotification);
     port_.setInputRestrictions(5, "0123456789");
     port_.onFocusLost = [this] { commit(); };
     port_.onReturnKey = [this] { commit(); };
+    sheet::styleField(port_);
     addAndMakeVisible(port_);
 }
 
 void OscOutputRow::resized() {
-    auto r = getLocalBounds();
-    title_.setBounds(r.removeFromLeft(150));
-    toLabel_.setBounds(r.removeFromLeft(76));
-    address_.setBounds(r.removeFromLeft(140));
-    r.removeFromLeft(8);
-    portLabel_.setBounds(r.removeFromLeft(44));
-    port_.setBounds(r.removeFromLeft(70));
+    auto r = controlsOf(getLocalBounds());
+    title_.setBounds(r.removeFromLeft(sheet::kWideLabelW));
+    toLabel_.setBounds(r.removeFromLeft(kToLabelW));
+    address_.setBounds(r.removeFromLeft(std::min(kAddressW, r.getWidth() - kGap - kPortLabelW - kPortW)));
+    r.removeFromLeft(kGap);
+    portLabel_.setBounds(r.removeFromLeft(kPortLabelW).withTrimmedRight(kGap));
+    port_.setBounds(r.removeFromLeft(kPortW));
 }
 
 void OscOutputRow::commit() {

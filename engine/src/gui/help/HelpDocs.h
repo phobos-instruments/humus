@@ -91,7 +91,7 @@ struct HelpDoc {
     bool translated = false;
 };
 
-inline HelpDoc loadOrganismDoc(const std::string& displayClass) {
+inline HelpDoc loadOrganismDoc(const std::string& displayClass, bool englishOnly = false) {
     const auto* pack = PackRegistry::instance().packOf(displayClass);
     const std::vector<std::string> names = helpCandidateNames(displayClass);
     for (const auto& n : names)
@@ -102,7 +102,7 @@ inline HelpDoc loadOrganismDoc(const std::string& displayClass) {
     if (pack == nullptr) return {};
     const juce::File root(juce::String(pack->dir));
     for (const auto& n : names)
-        for (const auto& file : pageCandidates("help/" + n + ".md")) {
+        for (const auto& file : englishOnly ? std::vector<std::string>{"help/" + n + ".md"} : pageCandidates("help/" + n + ".md")) {
             const auto f = root.getChildFile(juce::String(file));
             if (!f.existsAsFile()) continue;
             const auto page = withoutFrontMatter(f.loadFileAsString().toStdString());

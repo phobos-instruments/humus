@@ -66,6 +66,19 @@ struct MeterChange {
 
 namespace meter {
 
+inline constexpr Meter kChoices[] = {{2, 4}, {3, 4}, {4, 4}, {5, 4}, {6, 4}, {7, 4}, {5, 8},
+                                     {6, 8}, {7, 8}, {9, 8}, {11, 8}, {12, 8}, {13, 8}, {15, 8}};
+inline constexpr int kChoiceCount = (int) (sizeof(kChoices) / sizeof(kChoices[0]));
+
+inline Meter chosen(int choice, const Meter& song) {
+    return choice >= 1 && choice <= kChoiceCount ? kChoices[choice - 1] : song;
+}
+
+inline int barTicks(const Meter& m, int ticksPerBeat) {
+    const long t = std::lround(m.quarterNotesPerBar() * ticksPerBeat);
+    return t < 1 ? 1 : (int) t;
+}
+
 inline int segmentIndexAt(const MeterChange* c, int n, double beat) {
     int i = 0;
     while (i + 1 < n && c[i + 1].beat <= beat) ++i;

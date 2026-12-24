@@ -1,0 +1,12 @@
+{
+  "width": 600,
+  "height": 560,
+  "controls": [
+    {"type": "label", "label": "", "style": "section", "x": 6, "y": 0, "w": 588, "h": 64},
+    {"type": "momentary", "param": "Go", "label": "GO", "icon": "Play", "look": "go", "x": 16, "y": 14, "w": 100, "h": 42, "tooltip": "Play the next cue."},
+    {"type": "item-next", "list": "Cues", "runs": "cues", "item": "Cue", "param": "", "label": "Next", "x": 128, "y": 14, "w": 260, "h": 42},
+    {"type": "momentary", "param": "Back", "label": "Back", "x": 396, "y": 23, "w": 82, "h": 24, "tooltip": "Step the next cue back by one."},
+    {"type": "momentary", "param": "Stop", "label": "Stop glides", "x": 486, "y": 23, "w": 98, "h": 24, "tooltip": "Stop every glide where it is."},
+    {"type": "item-list", "list": "Cues", "view": "View", "item": "Cue", "runs": "cues", "detail": "commands", "detail-height": "250", "param": "", "label": "Cues", "x": 6, "y": 70, "w": 588, "h": 484}
+  ]
+}

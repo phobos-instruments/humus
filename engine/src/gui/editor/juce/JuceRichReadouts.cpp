@@ -13,6 +13,7 @@
 #include "gui/bricks/StepStripBrick.h"
 #include "gui/bricks/NumberBoxBrick.h"
 #include "gui/bricks/LedView.h"
+#include "gui/bricks/LiveValuesView.h"
 #include "gui/bricks/NumberFieldBrick.h"
 #include "gui/bricks/MidiLogView.h"
 #include "gui/bricks/OscLogView.h"
@@ -175,6 +176,12 @@ std::unique_ptr<RichView> makeJuceReadoutBrick(juce::Component& parent, EditorHo
         }
         case CT::Led: {
             auto lv = std::make_unique<LedView>(host, cn, s.extraOr("shows"));
+            return editorView(parent, std::move(lv));
+        }
+        case CT::LiveValues: {
+            auto lv = std::make_unique<LiveValuesView>(host, cn, std::atoi(s.extraOr("from", "0").c_str()),
+                                                       std::atoi(s.extraOr("count", "8").c_str()),
+                                                       s.extraOr("cc-param"), s.extraOr("strip"));
             return editorView(parent, std::move(lv));
         }
         case CT::GainReduction: {

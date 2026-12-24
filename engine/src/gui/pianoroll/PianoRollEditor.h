@@ -10,6 +10,7 @@
 
 #include "gui/style/Colours.h"
 #include "gui/common/Localisation.h"
+#include "hum/Meter.h"
 #include "hum/Pattern.h"
 #include "hum/PatternMatrix.h"
 #include "gui/pianoroll/NoteEdit.h"
@@ -29,7 +30,11 @@ public:
     using Playhead = roll::Playhead;
     Playhead playheadForTest() const { return playhead(); }
     juce::String barsTextForTest() const { return bars_.getText(); }
-    struct Params { std::string bars, swing, swingFollow, swingUnit, record, loop, quantize, bank; };
+    juce::ComboBox& barsBoxForTest() { return bars_; }
+    juce::ComboBox& meterBoxForTest() { return meter_; }
+    int barTicksForTest() const { return geometry().barTicks; }
+    int beatTicksForTest() const { return geometry().beatTicks; }
+    struct Params { std::string bars, swing, swingFollow, swingUnit, record, loop, quantize, bank, meter; };
 
     PianoRollEditor(BrickHost& host, std::string organism, Params params);
     ~PianoRollEditor() override;
@@ -164,8 +169,12 @@ private:
     };
 
     void showBars(int bars);
+    void showMeter();
+    int meterChoice() const;
+    Meter rollMeter() const;
+    int barTicks() const;
 
-    juce::ComboBox bars_, snap_;
+    juce::ComboBox bars_, snap_, meter_;
     MenuButton loop_{tr("piano-roll-editor.loop", "Loop")}, record_{tr("piano-roll-editor.rec", "Rec")}, quantize_{"Q"};
     LooperState shownLoop_ = LooperState::Empty;
     struct ToolButton : juce::Button {

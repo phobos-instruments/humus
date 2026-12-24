@@ -85,6 +85,11 @@ inline juce::File patchHistoryDir() {
     return appDataDir().getChildFile("history");
 }
 
+inline juce::File integrationsDir() {
+    if (const auto& t = userRootForTesting(); t != juce::File()) return t.getChildFile("integrations");
+    return appDataDir().getChildFile("integrations");
+}
+
 inline juce::File userPatchesDir() { return userLibraryRoot().getChildFile("Patches"); }
 
 inline juce::File userRecordingsDir() { return userLibraryRoot().getChildFile("Recordings"); }
@@ -139,6 +144,8 @@ inline juce::File userContentRoot() {
         return juce::File(juce::String(configuredContentRoot()));
     return userLibraryRoot().getChildFile("Library");
 }
+
+inline juce::File userDownloadsDir() { return userContentRoot().getChildFile("Downloads"); }
 
 inline juce::File bundledAssetsDir() {
     for (const auto& c : bundleCandidates(binaryDirs(), "assets"))

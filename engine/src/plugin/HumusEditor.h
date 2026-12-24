@@ -36,6 +36,8 @@ public:
 private:
     void timerCallback() override;
     void chooseFile();
+    void exportProject();
+    void exportInto(const juce::File& chosen);
     void showPaneToggles();
 
     HumusProcessor& proc_;
@@ -48,7 +50,7 @@ private:
     bool framePending_ = true;
     IconButton start_, play_, stop_, undo_, redo_, showPatcher_, showProperties_, about_, gear_;
     DockPane macrosFrame_;
-    juce::TextButton load_;
+    juce::TextButton load_, export_;
     std::unique_ptr<juce::FileChooser> chooser_;
     std::unique_ptr<AboutWindow> aboutPanel_;
 

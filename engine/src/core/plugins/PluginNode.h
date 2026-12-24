@@ -29,6 +29,9 @@ public:
         stamp = 0;
         return -1;
     }
+    virtual std::string paramLabel(int) const { return {}; }
+    virtual std::string paramText(int) const { return {}; }
+    virtual unsigned labelStamp() const { return 0; }
 };
 
 }

@@ -4,6 +4,7 @@
 
 #include <cmath>
 
+#include "core/net/KeyAddress.h"
 #include "core/params/ParamUnit.h"
 
 namespace hum {
@@ -101,7 +102,10 @@ void ParameterControlView::addModRow(const std::string& source, const std::strin
 }
 
 void ParameterControlView::addOscRow(const std::string& address, const ControlShape& shape, RangeEnd end) {
-    auto& r = newRow("OSC" + juce::String::fromUTF8(" \xc2\xb7 ") + juce::String(address), end, shape, false);
+    const auto source = isKeyAddress(address)
+        ? tr("parameter-control.key-row", "Key: {key}", {{"key", juce::String(keyOfAddress(address))}})
+        : "OSC" + juce::String::fromUTF8(" \xc2\xb7 ") + juce::String(address);
+    auto& r = newRow(source, end, shape, false);
     r.isOsc = true;
     r.oscAddress = address;
     for (const auto& e : host_.osc().map().entries())

@@ -5,7 +5,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Source-SHA256: 1a0201b852e420d9efc2bb6c23cc3f30190a6aea0a43dc7bcf23b7101c7ec412\n"
+"X-Source-SHA256: 50bc43b2d388f1c18ea0682a7bf8ef167e614203aabb70810d1786f57d85d2ad\n"
 
 msgctxt "category.Control"
 msgid "Control"
@@ -69,6 +69,11 @@ msgctxt "organism.AudioTrack.blurb"
 msgid "A timeline row that plays its audio clips and records takes of what reaches it."
 msgstr ""
 
+#: packs/humus/organisms/Binaural/organism.json
+msgctxt "organism.Binaural.blurb"
+msgid "Lowers the left ear and raises the right by half the Spread, so on headphones any sound beats at exactly that many hertz, and pulses when heard in mono."
+msgstr ""
+
 #: packs/humus/organisms/Board/organism.json
 msgctxt "organism.Board.blurb"
 msgid "A microcontroller on a serial cable: its inputs arrive as control, its pins follow yours."
@@ -82,6 +87,11 @@ msgstr ""
 #: packs/humus/organisms/Decomposer/organism.json
 msgctxt "organism.Decomposer.blurb"
 msgid "Audio in, MIDI notes out: a pitch tracker that hears a line or a chord as you play."
+msgstr ""
+
+#: packs/humus/organisms/Director/organism.json
+msgctxt "organism.Director.blurb"
+msgid "A cue list you play live: each cue sets or glides any controls in the patch, fired by GO, its own button or a note."
 msgstr ""
 
 #: packs/humus/organisms/Halogen/organism.json
@@ -112,6 +122,11 @@ msgstr ""
 #: packs/humus/organisms/Scope/organism.json
 msgctxt "organism.Scope.blurb"
 msgid "An oscilloscope with a glowing trace: the wave standing still, or left drawn against right."
+msgstr ""
+
+#: packs/humus/organisms/Setlist/organism.json
+msgctxt "organism.Setlist.blurb"
+msgid "Rows of parts launched on the bar from the faceplate or a pad grid, each part at its own tempo, with the whole patch able to glide to each row's tempo."
 msgstr ""
 
 #: packs/humus/organisms/Spark/organism.json

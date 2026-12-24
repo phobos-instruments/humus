@@ -11,6 +11,7 @@
 namespace hum::pods {
 
 inline constexpr char kSep = '/';
+inline constexpr int kInnerTopY = 64;
 inline constexpr const char* kInletClass = "PodIn";
 inline constexpr const char* kOutletClass = "PodOut";
 inline constexpr const char* kInletStereoClass = "SPodIn";
@@ -134,6 +135,12 @@ inline int indexOfRef(const std::vector<PortRef>& list, const std::string& node,
 inline bool isUnder(const std::string& name, const std::string& pod) {
     const std::string pre = pod + kSep;
     return name.rfind(pre, 0) == 0;
+}
+
+inline std::string scopeOfCord(const std::string& src, const std::string& dst) {
+    std::string scope = parentOf(src);
+    while (!scope.empty() && !isUnder(dst, scope)) scope = parentOf(scope);
+    return scope;
 }
 
 inline std::vector<PortRef> declaredRefs(const PatchDocumentModel& m, const std::string& pod,

@@ -29,8 +29,12 @@ public:
     void arm(BrickHost& host, std::string organism, std::string param, double min, double max,
              bool showCard = true) {
         onCaptured = nullptr;
+        if (host_ != nullptr && host_ != &host) host_->midi().setLearning(false);
+        if (host_ != nullptr) host_->stopAiming(organism_, param_);
         host_ = &host; organism_ = std::move(organism); param_ = std::move(param);
         min_ = min; max_ = max;
+        host.midi().setLearning(true);
+        host.aimLearning(organism_, param_);
         pendingNote_ = -1;
         pendingPort_ = kAnyMidiPort;
         pendingChannel_ = kAnyMidiChannel;
@@ -38,10 +42,6 @@ public:
         listening_ = -1;
         armedAt_ = juce::Time::getMillisecondCounter();
         host.midi().clearLastCC();
-        if (onStatus)
-            onStatus(tr("organism-editor.midi-learn-move-a-controller",
-                        "MIDI Learn: move a controller or play a note for {param} (waiting {n}s)",
-                        {{"param", juce::String(param_)}, {"n", juce::String((int) (kTimeoutMs / 1000))}}));
         if (showCard) window_ = std::make_unique<QuickMapWindow>(
             tr("organism-editor.quick-map-midi-control", "Quick Map MIDI Control"),
             tr("organism-editor.learn-card-move", "Move a knob, fader, encoder or button on your MIDI device\nto control")
@@ -60,17 +60,19 @@ public:
     }
     const std::string& armedOrganism() const { return organism_; }
     const std::string& armedParam() const { return param_; }
+    void pollForTest() { timerCallback(); }
 
-    void cancel() {
-        if (host_ != nullptr && onStatus) onStatus(tr("organism-editor.midi-learn-cancelled", "MIDI Learn cancelled"));
-        disarm();
-    }
+    void cancel() { disarm(); }
 
 private:
     static constexpr juce::uint32 kTimeoutMs = 15000;
 
     void disarm() {
         onCaptured = nullptr;
+        if (host_ != nullptr) {
+            host_->midi().setLearning(false);
+            host_->stopAiming(organism_, param_);
+        }
         host_ = nullptr;
         stopTimer();
         window_.reset();
@@ -179,15 +181,12 @@ public:
     std::function<void(const juce::String&)> onStatus;
 
     void arm(BrickHost& host, std::string organism, std::string param, double min, double max) {
+        if (host_ != nullptr) host_->stopAiming(organism_, param_);
         host_ = &host; organism_ = std::move(organism); param_ = std::move(param);
         min_ = min; max_ = max;
+        host.aimLearning(organism_, param_);
         armedAt_ = juce::Time::getMillisecondCounter();
         host.osc().clearLastAddress();
-        if (onStatus)
-            onStatus(tr("organism-editor.osc-learn-move-an-osc-control",
-                        "OSC Learn: move an OSC control for {param} (port {port}, waiting {n}s)",
-                        {{"param", juce::String(param_)}, {"port", juce::String(host.osc().port())},
-                         {"n", juce::String((int) (kTimeoutMs / 1000))}}));
         window_ = std::make_unique<QuickMapWindow>(
             tr("organism-editor.quick-map-osc-control", "Quick Map OSC Control"),
             tr("organism-editor.osc-learn-card", "Move an OSC control (port {port}) to control\n{target}",
@@ -201,15 +200,13 @@ public:
     bool armed() const { return host_ != nullptr; }
     bool armedOn(const BrickHost& host) const { return host_ == &host; }
 
-    void cancel() {
-        if (host_ != nullptr && onStatus) onStatus(tr("organism-editor.osc-learn-cancelled", "OSC Learn cancelled"));
-        disarm();
-    }
+    void cancel() { disarm(); }
 
 private:
     static constexpr juce::uint32 kTimeoutMs = 15000;
 
     void disarm() {
+        if (host_ != nullptr) host_->stopAiming(organism_, param_);
         host_ = nullptr;
         stopTimer();
         window_.reset();

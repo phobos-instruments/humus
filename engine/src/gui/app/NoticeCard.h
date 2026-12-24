@@ -52,10 +52,6 @@ public:
     }
     juce::TextButton& copyButton() { return copy_; }
 
-    static juce::String capitalised(const juce::String& text) {
-        return text.substring(0, 1).toUpperCase() + text.substring(1);
-    }
-
     void set(const juce::String& text, Kind kind) {
         text_ = capitalised(text);
         kind_ = kind;

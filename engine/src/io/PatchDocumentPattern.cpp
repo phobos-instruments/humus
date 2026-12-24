@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Gabriele Arcangelo Scalici (Phobos Instruments)
 // SPDX-License-Identifier: AGPL-3.0-only
+#include "core/cords/CordXml.h"
 #include "core/midi/MidiSource.h"
 #include "io/ControlShapeXml.h"
 #include "io/PatchParseInternal.h"
@@ -129,6 +130,7 @@ void parseModulationSources(xml::Element& mod, OrganismModel& c) {
             src.mapMax = mo->doubleAttribute("map-maximum", 1.0);
             src.shape = controlxml::readBehaviour(*mo);
             controlxml::readCurve(*mo, "mod-mapping-curve", src.shape, false);
+            src.cord = cords::read(*mo);
             c.modSources.push_back(std::move(src));
             continue;
         }

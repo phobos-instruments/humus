@@ -16,7 +16,7 @@ Legge partiture .mid e .midi, file karaoke .kar e .mus, il formato di partitura 
 
 **FollowHost** Host tempo: se è attivo, il tempo del transport guida la partitura; se è disattivato, la partitura tiene il tempo con cui è stata scritta, compresi i cambi di tempo voluti dal compositore.
 
-**Chips** Quanti chip sonori suonano insieme, da uno a quattro. Uno vuol dire sei voci, e un arrangiamento fitto perde note; quattro ne danno ventiquattro.
+**Chips** Quanti chip sonori suonano insieme, da uno a quattro. Uno vuol dire sei voci, e un arrangiamento fitto perde note; quattro ne danno ventiquattro. Un chip che non ha più niente da suonare si ferma, quindi i chip in più non costano nulla finché un brano non ne ha bisogno.
 
 **Level** Livello d'uscita.
 

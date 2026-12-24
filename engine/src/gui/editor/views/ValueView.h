@@ -26,6 +26,7 @@ public:
     virtual void showMarks(bool externallyControlled, bool rollLocked) = 0;
     virtual int textWidthFor(const std::string& text) const = 0;
     virtual void setTextBox(int width, int height) = 0;
+    virtual void showSpan(double lo, double hi, double step) = 0;
 
     std::function<void(knob::Intent, double)> onIntent;
     std::function<std::string()> tooltipText;

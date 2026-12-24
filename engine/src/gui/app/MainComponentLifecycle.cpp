@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Gabriele Arcangelo Scalici (Phobos Instruments)
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "gui/app/MainComponent.h"
+#include "gui/common/Dialogs.h"
 #include "gui/help/GuideView.h"
 #include "gui/app/AppUpdater.h"
 #include "gui/app/DeviceNotice.h"
@@ -72,13 +73,13 @@ void MainComponent::startupCheckin() {
             if (safe == nullptr || !ok) return;
             if (r.licenseStatus == hubproto::LicenseStatus::Revoked) {
                 LicenseStore::remove();
-                juce::AlertWindow::showMessageBoxAsync(
+                dialogs::message(
                     juce::MessageBoxIconType::InfoIcon,
                     tr("main-lifecycle.license-deactivated", "License deactivated"),
                     tr("main-lifecycle.license-deactivated-body",
                        "This install's license was deactivated on the hub, so "
                        "Humus is back to unregistered - which locks nothing. "
-                       "If this is a surprise, get in touch."));
+                       "If this is a surprise, get in touch."), safe.getComponent());
             }
             if (!r.hasUpdate) return;
             if (AppSettings::instance().getString("app.skipVersion", "")

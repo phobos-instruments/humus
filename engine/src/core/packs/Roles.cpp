@@ -26,7 +26,7 @@ const std::vector<RoleContract>& roleContracts() {
         {role::kSampleKit, true, {"Mode", "File1", "Root1"}},
         {role::kDefaultInstrument, true, {}},
         {role::kMixAnchor, false, {}},
-        {role::kDeck, false, {"BPM", "GridOffset", "Key"}},
+        {role::kDeck, false, {"BPM", "GridOffset", "Key", "File"}},
         {role::kNoteLanes, false, {"Note_1"}},
         {role::kClipPads, false, {"File1", "In1", "Out1"}},
     };
@@ -61,6 +61,13 @@ std::string classWithRole(std::string_view role) {
         ++packIndex;
     }
     return best ? std::get<2>(*best) : std::string();
+}
+
+std::string promisedFileParam(const std::string& classString) {
+    for (const auto& contract : roleContracts())
+        for (const auto param : contract.params)
+            if (param.rfind("File", 0) == 0 && classHasRole(classString, contract.role)) return std::string(param);
+    return {};
 }
 
 }

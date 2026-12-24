@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Gabriele Arcangelo Scalici (Phobos Instruments)
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "gui/tracks/SongView.h"
+#include "gui/host/RowMute.h"
+#include "gui/host/TimelineRows.h"
 
 #include <algorithm>
 #include <cmath>
@@ -8,6 +10,7 @@
 #include <cstdlib>
 
 #include "core/graph/PodModel.h"
+#include "core/packs/Categories.h"
 #include "core/params/ParamSchema.h"
 #include "core/timeline/Automation.h"
 
@@ -34,12 +37,7 @@ void SongView::rebuild() {
         arrangeable_.insert(pinned);
     }
     for (const auto& cm : host().model().organisms) {
-        if (arrangeable_.count(cm.name)) continue;
-        bool hasBox = !cm.automation.empty();
-        for (const auto& b : host().automation().boxes())
-            if (b.organism == cm.name) { hasBox = true; break; }
-        if (!hasBox) continue;
-        rows_.push_back(cm.name);
+        if (arrangeable_.count(cm.name) == 0 && timelinerows::hasAutomationRow(host(), cm)) rows_.push_back(cm.name);
     }
     rows_ = arrangedRows(rows_);
     if (inBox()) {
@@ -49,11 +47,6 @@ void SongView::rebuild() {
             rows_ = {boxNode_};
             expanded_.insert(boxNode_);
         }
-    }
-    {
-        std::vector<std::string> soloable;
-        for (const auto& n : rows_) if (arrangeable_.count(n) != 0) soloable.push_back(n);
-        host().setSoloable(std::move(soloable));
     }
     rebuildSlots();
     const int contentH = trackslayout::totalHeight(slots_, headerH() - view_.vScroll) + view_.vScroll;
@@ -134,28 +127,19 @@ std::string SongView::selectedNoteNode() const {
 }
 
 bool SongView::nodeHasMuteParam(const std::string& node) const {
-    auto& h = const_cast<TracksHost&>(host());
-    const auto* cm = host().model().byName(node);
-    if (cm == nullptr || h.liveOrganism(node) == nullptr) return false;
-    for (const auto& d : schemaFor(cm->classRaw))
-        if (d.name == "Mute") return true;
-    return false;
+    return rowmute::hasOwnMute(const_cast<TracksHost&>(host()), node);
 }
 
 bool SongView::nodeMuted(const std::string& node) const {
-    if (nodeHasMuteParam(node)) {
-        if (const auto* cm = host().model().byName(node))
-            for (const auto& pr : cm->properties)
-                if (pr.name == "Mute") return pr.value >= 0.5;
-        return false;
-    }
-    return host().trackMuted(node);
+    return rowmute::muted(const_cast<TracksHost&>(host()), node);
 }
 
-void SongView::setNodeMuted(const std::string& node, bool muted) {
-    if (nodeHasMuteParam(node)) host().setParam(node, "Mute", muted ? 1.0 : 0.0);
-    else host().setTrackMuted(node, muted);
+bool SongView::hasChannel(const std::string& node) const {
+    const auto* cm = host().model().byName(node);
+    return cm != nullptr && pseudoOwnerLabel(cm->displayClass).empty();
 }
+
+void SongView::setNodeMuted(const std::string& node, bool muted) { rowmute::setMuted(host(), node, muted); }
 
 void SongView::muteClick(const std::string& node, bool muted, bool everyTrack) {
     if (!everyTrack) {
@@ -164,14 +148,15 @@ void SongView::muteClick(const std::string& node, bool muted, bool everyTrack) {
         return;
     }
     host().beginTransaction();
-    for (const auto& row : rows_) setNodeMuted(row, muted);
+    for (const auto& row : rows_)
+        if (hasChannel(row)) setNodeMuted(row, muted);
     host().endTransaction();
     repaintAll();
 }
 
 void SongView::soloClick(const std::string& node, bool soloed, bool everyTrack, bool only) {
     for (const auto& row : rows_) {
-        if (arrangeable_.count(row) == 0) continue;
+        if (!hasChannel(row)) continue;
         if (only) host().setSoloed(row, row == node);
         else if (everyTrack || row == node) host().setSoloed(row, soloed);
     }

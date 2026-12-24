@@ -8,7 +8,16 @@ Fetched by the build, pinned to a commit: [Ableton Link](https://github.com/Able
 their licence texts and the note on what is taken ride in
 `engine/third_party/ableton_link/`.
 
-Vendored: [Monocypher](https://monocypher.org) (CC0/BSD-2), the
+JUCE, fetched by the build, carries [QuickJS](https://bellard.org/quickjs/)
+(MIT, Copyright 2017-2021 Fabrice Bellard and Charlie Gordon) inside its
+JavaScript module, run through [CHOC](https://github.com/Tracktion/choc) by
+Julian Storer (ISC); the visual scenes use it to run the scripts a scene
+folder carries. Both notices ride in the JUCE sources under
+`modules/juce_javascript/`.
+
+Vendored: [Monocypher](https://monocypher.org) (CC0/BSD-2),
+[Wuffs](https://github.com/google/wuffs) (MIT or Apache-2.0, the memory-safe decoder
+behind the pictures on the patcher canvas), the
 [CLAP](https://github.com/free-audio/clap) headers Humus hosts CLAP plug-ins
 through (MIT, `engine/third_party/clap/`), and the four FM engines behind
 the pH synthesizer -

@@ -6,15 +6,17 @@ Ein DJ-Deck für Audiodateien und Videos: Pitch-Fader, Beatgrid, Cues, Loops und
 
 **Beatmatching** Beim Laden eines Titels werden BPM, Raster und Tonart erkannt. Schalte bei zwei Decks Sync ein, und beide folgen dem Tempo des Patches, im Takt mit jedem Sequencer und jedem Delay im Patch.
 
-**Videos** Lade ein Video, und das Deck spielt seinen Ton und schickt sein Bild aus dem Videoausgang; das Bild folgt dem Teller, Scratchen eingeschlossen. PictureSync verschiebt das Bild in Millisekunden gegen den Ton, wenn dein Bildschirm zu spät oder zu früh dran ist.
+**Videos** Lade ein Video, und das Deck spielt seinen Ton und schickt sein Bild aus dem Videoausgang; das Bild folgt dem Teller, Scratchen eingeschlossen, und ein Roll lässt das Bild mit dem Ton stottern, während der Track darunter weiterläuft. PictureSync verschiebt das Bild in Millisekunden gegen den Ton, wenn dein Bildschirm zu spät oder zu früh dran ist.
 
 **Peak** Drück Peak, und das Deck loopt den lautesten Teil des Titels für acht Schläge, beginnend auf dem Schlag davor, wenn Quantize an ist, sodass du die Pegel an der lautesten Stelle einstellen kannst. Drück noch einmal für die zweitlauteste und noch einmal für die drittlauteste; alle drei sind in der Übersicht markiert. Die Zahl neben dem Knopf ist das lauteste Sample im Titel und wird bei Vollaussteuerung rot. Das Bild eines Videos folgt, sodass auch seine lauteste Szene loopt.
+
+**Roll** Halte eines der Roll-Pads, ein Achtel, ein Viertel, einen halben oder einen ganzen Schlag, und das Deck wiederholt so viel vom Titel ab der Stelle, an der es war, während der Titel darunter weiterläuft; lass los, und es spielt dort weiter, wo es gewesen wäre. Mit Latch rastet ein Druck den Roll ein: Er läuft weiter, wenn du loslässt, ein anderes Pad ändert seine Länge, und ein erneuter Druck auf das leuchtende Pad beendet ihn. Ein Pad, das du hältst, zeigt einen Ring; ein eingerastetes Pad leuchtet.
 
 **Abspielposition überall** Klick mit rechts auf einen beliebigen Regler im Patch, und Position, Geschwindigkeit und Sekunden des Decks stehen unter Steuern mit.
 
 ## Parameter
 
-**File** Die Audiodatei oder das Video, das das Deck spielt.
+**File** Die Audiodatei oder das Video, das das Deck spielt. Ein animiertes GIF spielt als Video ohne Ton, das Bild folgt dem Plattenteller, vorerst nicht unter Windows.
 
 **AudioTrack** Welche Tonspur eines Videos gespielt wird, wenn es mehr als eine hat.
 
@@ -67,6 +69,8 @@ Ein DJ-Deck für Audiodateien und Videos: Pitch-Fader, Beatgrid, Cues, Loops und
 **LoopOut** Loop-Ende, in Samples.
 
 **LoopBeats** Länge des Beat-Loops, von einem Viertelschlag bis zu 32 Schlägen.
+
+**RollLatch** Angezeigt als Latch: Ein Roll-Pad bleibt an, wenn du loslässt, bis du es erneut drückst. Ausschalten beendet einen eingerasteten Roll.
 
 **Peak** Loopt den lautesten Teil des Titels; jeder Druck geht zum nächsten der drei lautesten weiter.
 

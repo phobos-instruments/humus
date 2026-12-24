@@ -3,6 +3,9 @@
 #include "core/packs/PackManifest.h"
 
 #include <algorithm>
+#include <string>
+#include <utility>
+#include <vector>
 
 #include "core/json/Json.h"
 
@@ -18,6 +21,31 @@ double num(const json::Value& v, const char* key, double def = 0.0) {
     return p.isNull() ? def : p.number();
 }
 bool flag(const json::Value& v, const char* key) { return v[key].truthy(); }
+
+constexpr int kMaxGridSide = 64;
+
+std::string numberedAt(std::string name, const std::string& key, int n) {
+    const std::string digits = std::to_string(n);
+    for (auto at = name.find(key); at != std::string::npos; at = name.find(key, at + digits.size()))
+        name.replace(at, key.size(), digits);
+    return name;
+}
+
+void addParam(std::vector<ParamDesc>& to, ParamDesc d, const json::Value& grid) {
+    const int rows = (int) num(grid, "rows", 0.0);
+    const int cols = (int) num(grid, "cols", 0.0);
+    if (!grid.isObject() || rows < 1 || cols < 1 || rows > kMaxGridSide || cols > kMaxGridSide) {
+        to.push_back(std::move(d));
+        return;
+    }
+    for (int r = 1; r <= rows; ++r)
+        for (int c = 1; c <= cols; ++c) {
+            ParamDesc one = d;
+            one.name = numberedAt(numberedAt(d.name, "{row}", r), "{col}", c);
+            one.gridTemplate = d.name;
+            to.push_back(std::move(one));
+        }
+}
 }
 
 bool parsePackManifest(const std::string& jsonText, PackManifest& out) {
@@ -46,6 +74,7 @@ bool parseOrganismManifest(const std::string& jsonText, OrganismManifest& out) {
         c.category = str(cv, "category", "Other");
         c.editor = str(cv, "editor");
         c.help = str(cv, "help");
+        c.boxName = str(cv, "box-name");
         c.blurb = str(cv, "blurb");
         c.caution = str(cv, "caution");
         c.cautionIcon = str(cv, "caution-icon", "Warning");
@@ -53,17 +82,23 @@ bool parseOrganismManifest(const std::string& jsonText, OrganismManifest& out) {
         c.canonical = str(cv, "canonical");
         c.roll = str(cv, "roll");
         c.fixedTailOutlets = std::max(0, (int) num(cv, "fixed-tail-outlets", 0.0));
+        c.fixedTailAudioOutlets = std::max(0, (int) num(cv, "fixed-tail-audio-outlets", 0.0));
         c.presetKeepsPattern = flag(cv, "preset-keeps-pattern");
         const auto& banks = cv["param-banks"];
         c.bankSelect = str(banks, "select");
         for (const auto& prefix : banks["prefixes"].items()) c.bankedPrefixes.push_back(prefix.text());
         for (const auto& r : cv["roles"].items()) c.roles.push_back(r.text());
+        for (const auto& a : cv["actions"].items())
+            c.actions.push_back({str(a, "name"), str(a, "permission"), str(a, "description"), a["input"], a["output"]});
         for (const auto& pv : cv["params"].items()) {
             ParamDesc d;
             d.name = str(pv, "name");
             d.min = num(pv, "min", 0.0);
             d.max = num(pv, "max", 1.0);
             d.def = num(pv, "def", 0.0);
+            d.hasAbsent = pv["absent"].isNumber();
+            d.absent = num(pv, "absent", d.def);
+            d.freshOnReclass = flag(pv, "fresh-on-reclass");
             d.isBool = flag(pv, "bool");
             d.isEnum = flag(pv, "enum");
             d.isInt = flag(pv, "int");
@@ -91,7 +126,7 @@ bool parseOrganismManifest(const std::string& jsonText, OrganismManifest& out) {
             d.rollMin = num(pv, "random-min", d.min);
             d.rollMax = num(pv, "random-max", d.max);
             d.unit = str(pv, "unit");
-            if (!d.name.empty()) c.params.push_back(std::move(d));
+            if (!d.name.empty()) addParam(c.params, std::move(d), pv["grid"]);
         }
         for (auto& pd : parsePresetDefs(cv["presets"]))
             if (!pd.values.empty() || !pd.texts.empty() || !pd.pattern.empty()) c.presets.push_back(std::move(pd));

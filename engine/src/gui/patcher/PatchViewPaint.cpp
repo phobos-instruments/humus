@@ -57,40 +57,12 @@ const juce::Image& PatchView::nodeBody(int w, int h, bool sel, float scale) {
 
 void PatchView::paint(juce::Graphics& g) {
     perf::Scope scope("canvas.paint");
-    g.fillAll(Palette::background);
+    if (!windowFilled()) g.fillAll(Palette::background);
     const auto clipR = (g.getClipBounds().toFloat() / zoom_).getSmallestIntegerContainer();
     g.addTransform(juce::AffineTransform::scale(zoom_));
+    paintAnnotations(g, clipR, false);
 
-    auto drawCord = [&](juce::Point<float> a, juce::Point<float> b, bool midi,
-                        bool video, bool sel, bool hov, juce::Colour audioBase) {
-        const juce::Rectangle<float> box(juce::jmin(a.x, b.x) - 4.0f,
-                                         juce::jmin(a.y, b.y) - 34.0f,
-                                         std::abs(a.x - b.x) + 8.0f,
-                                         std::abs(a.y - b.y) + 68.0f);
-        if (!box.intersects(clipR.toFloat())) return;
-        juce::Path path;
-        path.startNewSubPath(a);
-        path.cubicTo({a.x, a.y + 30}, {b.x, b.y - 30}, b);
-        const auto base = midi ? Palette::midiCord()
-                         : video ? Palette::videoCord() : audioBase;
-        g.setColour(sel ? Palette::accent : (hov ? Palette::accent.withAlpha(alpha::mid) : base));
-        juce::PathStrokeType stroke(sel ? 3.0f : (hov ? 2.5f : 2.0f),
-                                    juce::PathStrokeType::curved, juce::PathStrokeType::rounded);
-        if (midi) {
-            const float dashes[] = {4.0f, 4.0f};
-            juce::Path dashed;
-            stroke.createDashedStroke(dashed, path, dashes, 2);
-            g.fillPath(dashed);
-        } else {
-            g.strokePath(path, stroke);
-        }
-    };
-    for (const auto& line : visibleCords()) {
-        if (isCarried(line.cord)) continue;
-        drawCord(line.a, line.b, line.cord.midi, line.cord.video, isCordSelected(line.cord),
-                 cordHovered_ && line.cord == hoverCord_,
-                 line.cord.control ? Palette::controlCord() : Palette::cord);
-    }
+    paintCords(g);
     if (drag_ == Drag::Cord) {
         int tmp, dragOuts;
         portCounts(dragNode_, tmp, dragOuts);
@@ -101,9 +73,7 @@ void PatchView::paint(juce::Graphics& g) {
         g.setColour(Palette::accent);
         g.drawLine({a, cordEnd_.toFloat()}, 1.5f);
     }
-    for (const auto& line : carriedLines())
-        drawCord(line.a, line.b, line.cord.midi, line.cord.video, false, true,
-                 line.cord.control ? Palette::controlCord() : Palette::cord);
+    for (const auto& line : carriedLines()) paintCord(g, line, false, true);
 
     if (!primary_.empty() && (!spliceBundle_.empty() || !proxConnections_.empty())) {
         auto nb = nodeBounds(primary_);
@@ -287,6 +257,7 @@ void PatchView::paint(juce::Graphics& g) {
         for (int o = 0; o < vOuts; ++o)
             seed(videoOutletPos(name, o), videoCol, {fading ? name : std::string(), o, true, false, true});
     }
+    paintAnnotations(g, clipR, true);
 
     auto ring = [&](juce::Point<int> pt, juce::Colour col, float thick) {
         const float r = kPort / 2 + 2.0f;

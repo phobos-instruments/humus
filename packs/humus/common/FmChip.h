@@ -73,8 +73,14 @@ public:
     void voiceOff(int ch);
 
     void render(float* outL, float* outR, int n);
+    bool writesPending() const { return qHead_ != qTail_; }
+    bool finished() const;
 
 private:
+    static constexpr int kOperators = 24;
+    static constexpr int kSilentLevel = 0x3ff;
+    static constexpr std::array<uint8_t, 4> kHeardInAlgorithms = {0x80, 0xe0, 0xf0, 0xff};
+
     void push(uint8_t port, uint8_t reg, uint8_t data);
     void writeChannelPatch(int ch, int velocity, const Patch& pt);
     void writeFreq(int ch, double hz);

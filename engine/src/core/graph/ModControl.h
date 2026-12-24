@@ -6,6 +6,7 @@
 #include <utility>
 #include <vector>
 
+#include "core/cords/CordShape.h"
 #include "core/net/ControlShape.h"
 
 namespace hum {
@@ -27,6 +28,7 @@ struct ModMapEntry {
     double max = 1.0;
     ControlShape shape;
     ControlShapeState state;
+    CordShape cord;
 };
 
 struct ModParamUpdate {
@@ -88,10 +90,23 @@ public:
             if (e.source == oldName) e.source = newName;
         }
     }
+    template <typename Renamed>
+    void retarget(const std::string& organism, const Renamed& renamed) {
+        for (auto& e : entries_) if (e.organism == organism) e.param = renamed(e.param);
+        erase([](const ModMapEntry& e) { return e.param.empty(); });
+    }
     void clearAll() { entries_.clear(); }
 
     bool empty() const { return entries_.empty(); }
     const std::vector<ModMapEntry>& entries() const { return entries_; }
+
+    void dressLast(const CordShape& cord) {
+        if (!entries_.empty()) entries_.back().cord = cord;
+    }
+    template <typename Change>
+    void changeCords(const Change& change) {
+        for (auto& e : entries_) change(static_cast<const ModMapEntry&>(e), e.cord);
+    }
 
     std::vector<ModParamUpdate>
     tick(const std::function<bool(const std::string& source, const std::string& value,

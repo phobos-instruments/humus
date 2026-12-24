@@ -1,0 +1,127 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"POT-Creation-Date: 2026-01-01 00:00+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Source-SHA256: "
+"7805d708e5475496cb7462c233c643efc1d5480235b30209cc39152f6eedc085\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"X-Generator: Translate Toolkit 3.20.0\n"
+"Language: de\n"
+"X-Language-Name: Deutsch\n"
+"X-Template-SHA256: "
+"7805d708e5475496cb7462c233c643efc1d5480235b30209cc39152f6eedc085\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: integrations/sample/integration.json
+msgctxt "integration.sample.name"
+msgid "Sample"
+msgstr "Beispiel"
+
+#: integrations/sample/integration.json
+msgctxt "integration.sample.description"
+msgid "A small integration to learn from: makes a test tone for a sound slot, describes a box, and fits the tempo to a length."
+msgstr ""
+"Eine kleine Integration zum Lernen: macht einen Testton für einen Sound-"
+"Slot, beschreibt eine Box und passt das Tempo an eine Länge an."
+
+#: integrations/sample/integration.json
+msgctxt "integration.sample.command.make-tone.title"
+msgid "Make a test tone"
+msgstr "Testton machen"
+
+#: integrations/sample/integration.json
+msgctxt "integration.sample.command.make-tone.description"
+msgid "A steady tone at one note, to check a chain with."
+msgstr "Ein gleichbleibender Ton auf einer Note, um eine Kette zu prüfen."
+
+#: integrations/sample/integration.json
+msgctxt "integration.sample.command.make-tone.input.note.title"
+msgid "Note"
+msgstr "Note"
+
+#: integrations/sample/integration.json
+msgctxt "integration.sample.command.make-tone.input.note.description"
+msgid "A name such as A3 or C#4, or a MIDI number"
+msgstr "Ein Name wie A3 oder C#4 oder eine MIDI-Nummer"
+
+#: integrations/sample/integration.json
+msgctxt "integration.sample.command.make-tone.input.seconds.title"
+msgid "Seconds"
+msgstr "Sekunden"
+
+#: integrations/sample/integration.json
+msgctxt "integration.sample.command.make-tone.input.shape.title"
+msgid "Shape"
+msgstr "Form"
+
+#: integrations/sample/integration.json
+msgctxt "integration.sample.command.describe-box.title"
+msgid "Describe this box"
+msgstr "Diese Box beschreiben"
+
+#: integrations/sample/integration.json
+msgctxt "integration.sample.command.describe-box.description"
+msgid "Says what the box is and how many controls it has."
+msgstr "Sagt, was die Box ist und wie viele Regler sie hat."
+
+#: integrations/sample/integration.json
+msgctxt "integration.sample.command.fit-tempo.title"
+msgid "Fit the tempo to a length"
+msgstr "Tempo an eine Länge anpassen"
+
+#: integrations/sample/integration.json
+msgctxt "integration.sample.command.fit-tempo.description"
+msgid "Sets the tempo so that a number of bars lasts a number of seconds."
+msgstr ""
+"Stellt das Tempo so ein, dass eine Anzahl Takte eine Anzahl Sekunden dauert."
+
+#: integrations/sample/integration.json
+msgctxt "integration.sample.command.fit-tempo.input.bars.title"
+msgid "Bars"
+msgstr "Takte"
+
+#: integrations/sample/integration.json
+msgctxt "integration.sample.command.fit-tempo.input.seconds.title"
+msgid "Seconds"
+msgstr "Sekunden"
+
+#: integrations/sample/integration.json
+msgctxt "integration.sample.command.check.title"
+msgid "Check"
+msgstr "Prüfen"
+
+#: integrations/sample/integration.json
+msgctxt "integration.sample.command.check.description"
+msgid "Says which Python runs the integration."
+msgstr "Sagt, welches Python die Integration ausführt."
+
+#: integrations/sample/integration.json
+msgctxt "integration.sample.setting.python.title"
+msgid "Python"
+msgstr "Python"
+
+#: integrations/sample/integration.json
+msgctxt "integration.sample.setting.python.description"
+msgid "The Python 3 that runs this integration"
+msgstr "Das Python 3, das diese Integration ausführt"
+
+#: integrations/sample/integration.json
+msgctxt "integration.sample.setting.level.title"
+msgid "Tone level (dB)"
+msgstr "Tonpegel (dB)"
+
+#: integrations/sample/integration.json
+msgctxt "integration.sample.action.check.title"
+msgid "Check"
+msgstr "Prüfen"
+
+#: integrations/sample/integration.json
+msgctxt "integration.sample.section.audio.title"
+msgid "Test tone"
+msgstr "Testton"

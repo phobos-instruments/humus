@@ -38,6 +38,7 @@ BridgedPlugin::BridgedPlugin(std::string classRaw, const juce::PluginDescription
     workerExe_ = workerExe;
     if (auto xml = desc.createXml()) descXml_ = xml->toString();
     std::string err;
+    wireWatch();
     launched_ = client_->launch(workerExe_, classRaw_, descXml_, ins_, outs_, err);
     if (!launched_) responding_.store(false);
     activeClient_.store(client_.get());
@@ -77,6 +78,7 @@ void BridgedPlugin::respawn() {
     client_ = std::move(fresh);
     responding_.store(true);
     wireEditor();
+    wireWatch();
 }
 
 void BridgedPlugin::pollLifecycle() {
@@ -119,6 +121,25 @@ void BridgedPlugin::queueMidiMessage(const juce::MidiMessage& m) {
     e.size = m.getRawDataSize();
     const juce::ScopedLock sl(midiLock_);
     if (pendingLive_.size() < 64) pendingLive_.push_back(e);
+}
+
+void BridgedPlugin::wireWatch() {
+    client_->onTouched = [this](int index) {
+        touched_.store(index, std::memory_order_relaxed);
+        touchStamp_.fetch_add(1, std::memory_order_release);
+    };
+    client_->onLabels = [this](std::vector<std::string> labels) {
+        {
+            const juce::SpinLock::ScopedLockType hold(labelsLock_);
+            labels_ = std::move(labels);
+        }
+        labelStamp_.fetch_add(1, std::memory_order_release);
+    };
+}
+
+std::string BridgedPlugin::paramLabel(int index) const {
+    const juce::SpinLock::ScopedLockType hold(labelsLock_);
+    return index >= 0 && index < (int) labels_.size() ? labels_[(size_t) index] : std::string();
 }
 
 void BridgedPlugin::wireEditor() {

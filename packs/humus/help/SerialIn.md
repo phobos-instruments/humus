@@ -20,7 +20,7 @@ Cord a microcontroller board that prints readings over its serial connection and
 
 **Reconnect** Closes the port and opens it again, for every organism sharing it.
 
-**Parse** The template a line or packet has to match: %1 to %8 capture numbers as text, %b1 to %b8 single bytes and %w1 to %w8 two-byte words, both read as 0 to 1. Empty takes every number on the line in order; a line that does not fit is ignored and shown as skipped.
+**Parse** The template a line or packet has to match: %1 to %8 capture numbers as text, %b1 to %b8 single bytes and %w1 to %w8 two-byte words, both read as 0 to 1. Empty takes every number on the line in order; a line that does not fit is ignored and shown as skipped. A space in the template skips any spaces or tabs; a byte written as \\xNN, \\t or \\0 must be exactly that byte, so \\x20%b1%b2 reads only packets that start with the byte \\x20.
 
 **Port** A port path typed in by hand, which overrides the Device choice while it is set.
 

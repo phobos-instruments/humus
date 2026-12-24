@@ -6,7 +6,7 @@ Carica un nastro nello slot File, o trascinaci sopra una clip dalla timeline, e 
 
 ## Parametri
 
-**File** Il video da riprodurre.
+**File** Il video da riprodurre. Anche una GIF animata si riproduce come un video, per ora non su Windows.
 
 **Follow** Prende la posizione dell'immagine da Position invece di andare alla sua velocità. Collega l'uscita di posizione di un Deck a Position e il video segue il disco: scratcha, dagli una spinta, riavvolgi, e l'immagine va dietro alla mano. Da disattivato, il file scorre per conto suo alla velocità di Rate.
 

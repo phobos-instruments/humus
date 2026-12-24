@@ -4,6 +4,7 @@
 #include "gui/style/Colours.h"
 #include "gui/common/PerfLog.h"
 #include "gui/tracks/SongView.h"
+#include "gui/host/AutomationSwitch.h"
 #include "gui/host/EngineHostRecord.h"
 #include "core/timeline/ClipOps.h"
 #include "hum/ClipStack.h"
@@ -39,8 +40,7 @@ void SongView::paintRow(juce::Graphics& g, int row) {
     timelinechrome::paintTimeGrid(g, {kStripW, y, getWidth() - kStripW, rowH_ - 1}, kStripW,
                                   view_.scrollBeats, view_.ppb, host().automation().meterMap(), view_.snapChoice);
     const juce::Colour laneCol = timelinechrome::laneAccent(host().model(), node);
-    bool quiet = host().bypassed(node);
-    if (nodeMuted(node)) quiet = true;
+    const bool quiet = host().bypassed(node) || nodeMuted(node) || host().silenced(node);
     auto dim = [quiet](juce::Colour c) {
         return quiet ? c.withSaturation(c.getSaturation() * 0.25f).withAlpha(alpha::strong) : c;
     };
@@ -99,29 +99,7 @@ void SongView::paintRow(juce::Graphics& g, int row) {
                                                ci.warpMode, cCol(ci.color));
         }
 
-        if (ci.looped && ci.lengthTicks > 0) {
-            int ghostEnd = ci.startTick;
-            if (const auto* cm = host().model().byName(node)) {
-                const auto chans = clipops::clipChannels(cm->pattern);
-                if (ci.index < (int) chans.size()) {
-                    const auto sp = clipstack::soundingSpans(cm->pattern,
-                                                             chans[(size_t) ci.index]);
-                    if (!sp.empty())
-                        ghostEnd = sp.back().startTick + sp.back().lengthTicks;
-                }
-            }
-            g.setColour(cFill(ci.color).withAlpha(alpha::muted));
-            for (int start = ci.startTick + ci.lengthTicks; start < ghostEnd;
-                 start += ci.lengthTicks) {
-                const float gx0 = tickToX(start);
-                const float gx1 = tickToX(std::min(start + ci.lengthTicks, ghostEnd));
-                if (gx0 > (float) getWidth() || gx0 > (float) cb.getRight()) break;
-                if (gx1 < (float) kStripW || gx1 < (float) cb.getX()) continue;
-                g.fillRoundedRectangle(std::max(gx0, (float) kStripW), (float) b.getY(),
-                                       std::max(4.0f, gx1 - std::max(gx0, (float) kStripW)),
-                                       (float) b.getHeight(), 3.0f);
-            }
-        }
+        if (ci.looped) paintGhosts(g, node, ci, b, cFill(ci.color), cCol(ci.color));
     }
 
     if (!wantsBoxRow(row)) {
@@ -178,7 +156,7 @@ void SongView::paintRowHeader(juce::Graphics& g, int row, int y) {
     if (pseudo.empty())
         if (const auto pod = podOfRow(row); !pod.empty())
             shown = juce::String(node.substr(pod.size() + 1));
-    g.drawText(shown, nameX, y + 2, kStripW - nameX - 82, 18,
+    g.drawText(shown, nameX, y + 2, kStripW - nameX - 76 - kMeterRoom, 18,
                juce::Justification::centredLeft, true);
     const bool rowHeld = host().automation().anyHeld(node);
     if (ncm != nullptr && classHasRole(ncm->classRaw, role::kMidiTrack)) {
@@ -189,16 +167,17 @@ void SongView::paintRowHeader(juce::Graphics& g, int row, int y) {
             timelinechrome::paintMidiDestChip(g, out, host().model(), node);
     } else
         timelinechrome::paintDestChip(
-            g, {nameX, y + 21, kStripW - nameX - (rowHeld ? 30 : 8), 13},
+            g, {nameX, y + 21, kStripW - nameX - kMeterRoom - (rowHeld ? 24 : 2), 13},
             host().model(), node);
     if (rowHeld) timelinechrome::paintHeldBadge(g, heldBox(row));
+    if (hasAutoSwitch(row)) {
+        const auto lanes = autoswitch::stateOf(host(), node);
+        timelinechrome::paintAutomationSwitch(g, autoSwitchBox(row), lanes == autoswitch::Lanes::SomeOff,
+                                              lanes == autoswitch::Lanes::AllOff);
+    }
 
     const bool muted = nodeMuted(node);
-    bool recParam = false;
-    if (const auto* cm = host().model().byName(node))
-        for (const auto& p : cm->properties)
-            if (p.name == "Record") { recParam = p.value >= 0.5; break; }
-    const bool armed = host().nodeRecordsMedia(node) ? recParam : host().midi().inletArmed(node);
+    const bool armed = host().nodeRecordsMedia(node) ? recordParamOn(node) : host().midi().inletArmed(node);
     auto box = [&](juce::Rectangle<int> r, const char* t, bool on, juce::Colour onCol) {
         g.setColour(on ? onCol : Palette::panelLight);
         g.fillRect(r);
@@ -208,10 +187,12 @@ void SongView::paintRowHeader(juce::Graphics& g, int row, int y) {
         g.setFont(juce::FontOptions(10.0f));
         g.drawText(t, r, juce::Justification::centred, false);
     };
-    box(muteBox(row), "M", muted, Palette::accent);
-    if (arrangeable_.count(node) != 0)
+    if (hasChannel(node)) {
+        box(muteBox(row), "M", muted, Palette::accent);
         box(soloBox(row), "S", host().soloed(node), Palette::warnAmber());
+    }
     if (recordable(node)) timelinechrome::paintRecButton(g, recBox(row).toFloat(), armed);
+    if (!meterSourceOf(row).node.empty()) paintRowMeter(g, row);
 }
 
 void SongView::paintAutoLane(juce::Graphics& g, const trackslayout::Slot& slot) {

@@ -9,11 +9,13 @@
 #include <cstdlib>
 #include <cstring>
 #include <map>
+#include <memory>
 #include <string>
 #include <vector>
 #include "hum/CameraCapture.h"
 #include "hum/SerialPort.h"
 #include "core/graph/GraphIo.h"
+#include "core/graph/SongTracks.h"
 #include "core/packs/ClassString.h"
 #include "core/plugins/PluginHost.h"
 #include "core/net/LinkChase.h"
@@ -39,14 +41,15 @@ bool EngineHost::asyncPluginsReady() {
     return ready;
 }
 
-bool EngineHost::openOfflineSound(OfflineSound& made, std::string& error) {
+bool EngineHost::openOfflineSound(OfflineSound& made, std::string& error, const PatchDocumentModel* from) {
+    const auto& model = from != nullptr ? *from : model_;
     made.graph = std::make_unique<AudioGraph>();
-    if (!buildGraph(model_, *made.graph, error)) {
+    if (!buildGraph(model, *made.graph, error)) {
         made.graph.reset();
         return false;
     }
-    made.graph->prepare(sampleRate_, block_, model_.clock.tempo);
-    primeNoteTracks(*made.graph);
+    made.graph->prepare(sampleRate_, block_, model.clock.tempo);
+    primeNoteTracks(*made.graph, model);
     made.tap = findMasterTap(*made.graph);
     if (made.tap == nullptr) {
         error = tr("engine-host.patch-has-no-soundout", "patch has no SoundOut").toStdString();
@@ -71,16 +74,21 @@ bool EngineHost::renderOfflineSound(OfflineSound& made, double fromSeconds, doub
     auto* so = made.tap;
     const int64_t skip = (int64_t) (std::max(0.0, fromSeconds) * sampleRate_);
     const int64_t total = (int64_t) (toSeconds * sampleRate_);
-    const int channels = so->channels();
+    const bool atPorts = !made.ports.empty();
+    const int channels = atPorts ? (int) made.ports.size() : so->channels();
     std::vector<const float*> ptrs((size_t) channels);
     int64_t done = 0;
     while (done < total) {
         const int n = (int) std::min<int64_t>(block_, total - done);
         g.processBlock(n);
-        const int madeNow = so->lastBlockLength();
+        const int madeNow = atPorts ? n : so->lastBlockLength();
         const int64_t from = std::max<int64_t>(0, skip - done);
         if (from < madeNow) {
-            for (int c = 0; c < channels; ++c) ptrs[(size_t) c] = so->channelData(c) + from;
+            for (int c = 0; c < channels; ++c) {
+                const auto* data = atPorts ? g.outputData(made.ports[(size_t) c].first, made.ports[(size_t) c].second)
+                                           : so->channelData(c);
+                ptrs[(size_t) c] = data + from;
+            }
             if (!sink(ptrs.data(), channels, madeNow - (int) from)) {
                 error = tr("engine-host.the-bounce-was-stopped", "the bounce was stopped").toStdString();
                 return false;
@@ -89,6 +97,44 @@ bool EngineHost::renderOfflineSound(OfflineSound& made, double fromSeconds, doub
         done += n;
     }
     return true;
+}
+
+AssistantHost::OfflineRender EngineHost::openOfflineRenderOf(const ModelChange& change, std::string& error) {
+    auto copy = std::make_shared<PatchDocumentModel>(model_);
+    if (change) change(*copy);
+    auto made = std::make_shared<OfflineSound>();
+    if (!openOfflineSound(*made, error, copy.get())) return {};
+    return [this, made, copy](double from, double to, const OfflineSink& sink, std::string& why) {
+        return renderOfflineSound(*made, from, to, sink, why);
+    };
+}
+
+AssistantHost::OfflineRender EngineHost::openOfflineRenderAt(const Ports& ports, std::string& error) {
+    auto made = std::make_shared<OfflineSound>();
+    if (!openOfflineSound(*made, error)) return {};
+    for (const auto& [node, outlet] : ports) {
+        const int index = made->graph->indexOf(node);
+        if (index < 0 || made->graph->outputData(index, outlet) == nullptr) {
+            error = "'" + node + "' has no audio outlet " + std::to_string(outlet + 1) + " to measure";
+            return {};
+        }
+        made->ports.emplace_back(index, outlet);
+    }
+    if (made->ports.empty()) {
+        error = "there is no audio outlet to measure";
+        return {};
+    }
+    return [this, made](double from, double to, const OfflineSink& sink, std::string& why) {
+        return renderOfflineSound(*made, from, to, sink, why);
+    };
+}
+
+AssistantHost::OfflineRender EngineHost::openOfflineRender(std::string& error) {
+    auto made = std::make_shared<OfflineSound>();
+    if (!openOfflineSound(*made, error)) return {};
+    return [this, made](double from, double to, const OfflineSink& sink, std::string& why) {
+        return renderOfflineSound(*made, from, to, sink, why);
+    };
 }
 
 bool EngineHost::renderRange(double fromSeconds, double toSeconds, const SoundSink& sink,

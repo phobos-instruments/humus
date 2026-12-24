@@ -1,5 +1,5 @@
 # Direct2D draws no images in 8.0.4; default to the software renderer
-# (docs/dev/build.md, "JUCE, and the three patches"). Idempotent; by hand:
+# (docs/dev/build.md, "JUCE, and the four patches"). Idempotent; by hand:
 #   cmake -DJUCE_SOURCE_DIR=engine/build/_deps/juce-src -P <this file>
 
 if(NOT DEFINED JUCE_SOURCE_DIR)

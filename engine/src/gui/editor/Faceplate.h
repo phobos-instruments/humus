@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #pragma once
 #include <functional>
+#include <map>
 #include <memory>
 #include <optional>
 #include <string>
@@ -9,6 +10,7 @@
 
 #include "gui/editor/FaceplateOwner.h"
 #include "gui/editor/LayoutCondition.h"
+#include "gui/editor/SpanModel.h"
 #include "gui/editor/views/BrickViews.h"
 #include "gui/host/ModelHost.h"
 #include "hum/LayoutSpec.h"
@@ -37,6 +39,8 @@ public:
     bool fileSlotShows(const std::string& param, const std::string& fileName) const;
     void stepCombo(const std::string& param, bool forward);
     ComboView* comboOf(const std::string& param) const;
+    std::optional<Rect> placedBounds(const std::string& param) const;
+    static constexpr const char* kReclassSlot = "@reclass";
     std::vector<BrickView*> viewsAt(size_t index) { return index < controls_.size() ? viewsOf(controls_[index]) : std::vector<BrickView*>{}; }
 
 private:
@@ -60,10 +64,16 @@ private:
         std::unique_ptr<MomentaryView> momentary;
         std::function<void()> refreshMomentary;
         std::unique_ptr<RichView> rich;
+        span::Setup span;
+        double shownSpan = 0.0;
+        double shownStep = 0.0;
     };
 
     static std::vector<BrickView*> viewsOf(Control& c);
     static void syncValueLabel(Control& c);
+    void followSpan(Control& c);
+    void pickChoice(const std::string& param, double value);
+    void scaleFollowers(const std::string& choice, double was, double now);
     void applyDims();
     void runClearRules();
     std::optional<double> resetValueFor(const std::string& param) const;
@@ -74,7 +84,7 @@ private:
     void repaintFace() override { owner_.repaintFace(); }
 
     void buildControl(const LayoutSpec::Control& s, Control& c, int family);
-    void buildMomentary(const LayoutSpec::Control& s, Control& c);
+    void buildMomentary(const LayoutSpec::Control& s, Control& c, int family);
     void buildKnob(const LayoutSpec::Control& s, Control& c, int family);
     void buildRotarySwitch(const LayoutSpec::Control& s, Control& c, int family);
     void buildToggle(const LayoutSpec::Control& s, Control& c, int family);
@@ -89,6 +99,7 @@ private:
     BrickViews& views_;
     FaceplateOwner& owner_;
     std::vector<Control> controls_;
+    std::map<std::string, Rect> placed_;
     bool meters_ = false;
 };
 

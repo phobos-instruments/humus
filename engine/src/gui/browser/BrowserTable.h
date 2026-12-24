@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #pragma once
 #include <cmath>
+#include <cstdint>
 #include <functional>
 #include <map>
 #include <string>
@@ -42,12 +43,12 @@ public:
         h.addColumn(tr("browser.col-bpm", "BPM"), id(Column::Bpm), 56, 40, 80, optional & ~F::visible);
         h.addColumn(tr("browser.col-key", "Key"), id(Column::Key), 48, 36, 70, optional & ~F::visible);
         h.addColumn(tr("browser.col-rate", "Rate"), id(Column::Rate), 64, 50, 90, optional & ~F::visible);
-        h.addColumn(tr("browser.col-added", "Added"), id(Column::Added), 96, 70, 140, optional & ~F::visible);
+        h.addColumn(tr("browser.col-added", "Added"), id(Column::Added), 124, 70, 170, optional & ~F::visible);
         h.addColumn(tr("browser.col-size", "Size"), id(Column::Size), 70, 50, 100, optional & ~F::visible);
         h.addColumn(tr("browser.col-folder", "Folder"), id(Column::Folder), 160, 60, -1, optional);
         h.addColumn(tr("browser.col-loads-into", "Loads into"), id(Column::LoadsInto), 170, 60, -1, optional);
-        h.addColumn(tr("browser.col-modified", "Modified"), id(Column::Modified), 96, 70, 140, optional);
-        h.addColumn(tr("browser.col-created", "Created"), id(Column::Created), 96, 70, 140, optional & ~F::visible);
+        h.addColumn(tr("browser.col-modified", "Modified"), id(Column::Modified), 124, 70, 170, optional);
+        h.addColumn(tr("browser.col-created", "Created"), id(Column::Created), 124, 70, 170, optional & ~F::visible);
         h.moveColumn(id(Column::Folder), 1);
         h.setStretchToFitActive(true);
         table_.setHeaderHeight(22);
@@ -123,19 +124,24 @@ private:
         const auto& e = model_.rows()[(size_t) row];
         const bool hot = selected;
         const float cy = (float) h * 0.5f;
+        const juce::Font cellFont(juce::FontOptions(12.0f));
         auto text = [&](const juce::String& s, juce::Justification j, bool dim = true) {
             g.setColour(dim ? Palette::textDim : Palette::text);
-            g.setFont(juce::FontOptions(12.0f));
+            g.setFont(cellFont);
             g.drawText(s, juce::Rectangle<int>(kPad, 0, w - 2 * kPad, h), j, true);
+        };
+        auto date = [&](std::int64_t seconds) {
+            text(paint::dateTextToFit(seconds, cellFont, w - 2 * kPad), juce::Justification::centredLeft);
         };
         switch (columnOf(columnId)) {
             case Column::Name: {
-                const float bw = paint::drawBadge(g, e.kind, (float) kPad, cy);
+                const float icon = paint::kKindIcon;
+                paint::drawKindIcon(g, e.kind, {(float) kPad, cy - icon * 0.5f, icon, icon});
+                const int textX = kPad + (int) icon + 8;
                 g.setColour(Palette::text);
                 g.setFont(juce::FontOptions(12.5f));
                 g.drawText(juce::String::fromUTF8(fileName(e.path).c_str()),
-                           juce::Rectangle<int>(kPad + (int) bw + 8, 0, w - kPad * 2 - (int) bw - 8, h),
-                           juce::Justification::centredLeft, true);
+                           juce::Rectangle<int>(textX, 0, w - textX - kPad, h), juce::Justification::centredLeft, true);
                 break;
             }
             case Column::Rating:
@@ -147,9 +153,9 @@ private:
             case Column::Bpm: text(e.facts.bpm > 0.0 ? juce::String(e.facts.bpm, e.facts.bpm == std::floor(e.facts.bpm) ? 0 : 1) : juce::String(), juce::Justification::centredRight); break;
             case Column::Key: text(juce::String(e.facts.key), juce::Justification::centredLeft); break;
             case Column::Rate: text(paint::rateText(e.facts.sampleRate), juce::Justification::centredRight); break;
-            case Column::Added: text(paint::dateText(e.added), juce::Justification::centredLeft); break;
-            case Column::Created: text(paint::dateText(e.created), juce::Justification::centredLeft); break;
-            case Column::Modified: text(paint::dateText(e.modified), juce::Justification::centredLeft); break;
+            case Column::Added: date(e.added); break;
+            case Column::Created: date(e.created); break;
+            case Column::Modified: date(e.modified); break;
             case Column::Size: text(paint::sizeText(e.size), juce::Justification::centredRight); break;
             case Column::LoadsInto: text(loadsInto(e), juce::Justification::centredLeft); break;
             case Column::Folder:

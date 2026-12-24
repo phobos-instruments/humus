@@ -3,8 +3,13 @@
 #include "io/NewOrganism.h"
 
 #include <map>
+#include <set>
+#include <string>
+#include <vector>
 
 #include "core/packs/Categories.h"
+#include "core/timeline/ClipOps.h"
+#include "hum/Pattern.h"
 #include "core/packs/ClassString.h"
 
 namespace hum {
@@ -39,7 +44,7 @@ OrganismModel newOrganismModel(const std::string& className, const std::string& 
             p.value = d.def;
             p.rangeMin = d.def;
             p.rangeMax = d.defMax;
-        } else if (!d.text.empty()) {
+        } else if (d.isNoteValue()) {
             p.type = "rhythmic-unit";
             p.value = d.def;
             p.text = d.text;
@@ -65,6 +70,7 @@ OrganismModel reclassedOrganismModel(const OrganismModel& old, const std::string
     cm.kind = classId.kind;
     int idx = 0;
     const auto keptAs = [&kept](const ParamDesc& d) {
+        if (d.freshOnReclass) return kept.end();
         auto it = kept.find(d.name);
         if (it != kept.end() || !d.isText) return it;
         const bool numbered = d.name.size() > 2 && d.name.compare(d.name.size() - 2, 2, "_1") == 0;
@@ -85,6 +91,76 @@ OrganismModel reclassedOrganismModel(const OrganismModel& old, const std::string
         cm.properties.push_back(p);
     }
     return cm;
+}
+
+namespace {
+
+template <class Item>
+std::vector<Item> stillFitting(const std::vector<Item>& items, const std::set<std::string>& params) {
+    std::vector<Item> out;
+    for (const auto& item : items)
+        if (params.count(item.propertyName) > 0) out.push_back(item);
+    return out;
+}
+
+bool holdsPattern(const OrganismModel& cm) {
+    for (const auto& p : cm.properties)
+        if (p.name == "Pattern") return true;
+    return false;
+}
+
+void keepRowSettings(const OrganismModel& old, OrganismModel& out) {
+    out.midiReceiveMode = old.midiReceiveMode;
+    out.midiReceiveChannel = old.midiReceiveChannel;
+    out.midiReceivePort = old.midiReceivePort;
+    out.trackInput = old.trackInput;
+    out.trackInputChannel = old.trackInputChannel;
+    out.timelineRow = old.timelineRow;
+}
+
+}
+
+void clearLanesPast(Pattern& pattern, int lanesPerBank, int lanesKept) {
+    if (lanesPerBank <= 0 || lanesKept >= lanesPerBank) return;
+    int trigger = 0, chance = 0;
+    for (auto& ch : pattern.channels) {
+        if (ch.type == "time-signatures") continue;
+        const bool isChance = ch.type == kChanceRowChannel;
+        int& ordinal = isChance ? chance : trigger;
+        if (ordinal++ % lanesPerBank < lanesKept) continue;
+        if (isChance) ch.matrix.clear();
+        else ch.triggers.clear();
+    }
+}
+
+void keepOwnedWhenResized(const OrganismModel& old, OrganismModel& resized) {
+    std::set<std::string> params;
+    for (const auto& p : resized.properties) params.insert(p.name);
+    resized.pattern = old.pattern;
+    if (holdsPattern(old)) ensurePatternProperty(resized);
+    resized.automation = stillFitting(old.automation, params);
+    resized.midiSources = stillFitting(old.midiSources, params);
+    resized.oscSources = stillFitting(old.oscSources, params);
+    resized.modSources = stillFitting(old.modSources, params);
+    resized.internal = old.internal;
+    keepRowSettings(old, resized);
+    resized.rollLocked = old.rollLocked;
+    resized.rangeModes = old.rangeModes;
+    resized.presets = old.presets;
+    resized.currentPreset = old.currentPreset;
+    resized.presetDirty = old.presetDirty;
+    resized.currentPresetName = old.currentPresetName;
+    resized.currentPresetSource = old.currentPresetSource;
+}
+
+void keepTimelineWhenReplaced(const OrganismModel& old, OrganismModel& replaced) {
+    keepRowSettings(old, replaced);
+    for (const auto& ch : old.pattern.channels)
+        if (clipops::isClipType(ch)) replaced.pattern.channels.push_back(ch);
+    if (replaced.pattern.channels.empty()) return;
+    replaced.pattern.present = old.pattern.present;
+    replaced.pattern.duration = old.pattern.duration;
+    replaced.pattern.matrixResolution = old.pattern.matrixResolution;
 }
 
 }

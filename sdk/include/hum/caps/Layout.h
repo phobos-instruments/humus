@@ -11,4 +11,10 @@ public:
     virtual bool layoutFact(const std::string& name) const = 0;
 };
 
+class ButtonLamps {
+public:
+    virtual ~ButtonLamps() = default;
+    virtual bool buttonLit(const std::string& param) const = 0;
+};
+
 }

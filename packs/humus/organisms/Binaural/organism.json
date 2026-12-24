@@ -1,0 +1,35 @@
+{
+  "classes": [
+    {
+      "class": "Binaural",
+      "category": "Effects",
+      "blurb": "Lowers the left ear and raises the right by half the Spread, so on headphones any sound beats at exactly that many hertz, and pulses when heard in mono.",
+      "params": [
+        {
+          "name": "Spread",
+          "min": -1000.0,
+          "max": 1000.0,
+          "def": 6.0,
+          "unit": "Hz",
+          "random": true
+        },
+        {
+          "name": "Range",
+          "min": 0.0,
+          "max": 3.0,
+          "def": 1.0,
+          "int": true,
+          "enum": true
+        },
+        {
+          "name": "Mono",
+          "min": 0.0,
+          "max": 1.0,
+          "def": 0.0,
+          "bool": true
+        }
+      ],
+      "editor": "layout:binaural-editor.json"
+    }
+  ]
+}

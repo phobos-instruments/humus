@@ -1,10 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Gabriele Arcangelo Scalici (Phobos Instruments)
 // SPDX-License-Identifier: AGPL-3.0-only
 #pragma once
+#include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <map>
+#include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <juce_gui_basics/juce_gui_basics.h>
@@ -23,6 +27,24 @@ public:
         if (on) ++slots_[node].watchers;
         else if (auto it = slots_.find(node);
                  it != slots_.end() && --it->second.watchers <= 0) slots_.erase(it);
+    }
+    void wantWidth(const std::string& node, int width, bool on) {
+        if (width <= 0) return;
+        const juce::ScopedLock sl(lock_);
+        const auto it = slots_.find(node);
+        if (it == slots_.end()) return;
+        auto& widths = it->second.widths;
+        if (on) widths.insert(width);
+        else if (const auto w = widths.find(width); w != widths.end()) widths.erase(w);
+    }
+    static std::pair<int, int> widened(std::pair<int, int> shape, int wantedWidth) {
+        if (wantedWidth <= shape.first || shape.first <= 0) return shape;
+        return {wantedWidth, std::max(1, (int) std::lround((double) shape.second * wantedWidth / shape.first))};
+    }
+    int wantedWidth(const std::string& node) const {
+        const juce::ScopedLock sl(lock_);
+        const auto it = slots_.find(node);
+        return it == slots_.end() || it->second.widths.empty() ? 0 : *it->second.widths.rbegin();
     }
     bool wanted(const std::string& node) const {
         const juce::ScopedLock sl(lock_);
@@ -106,6 +128,7 @@ private:
         int w = 0, h = 0;
         unsigned generation = 1;
         std::vector<std::uint8_t> rgba;
+        std::multiset<int> widths;
     };
     juce::CriticalSection lock_;
     std::map<std::string, Slot> slots_;

@@ -1,73 +1,53 @@
 // SPDX-FileCopyrightText: 2026 Gabriele Arcangelo Scalici (Phobos Instruments)
 // SPDX-License-Identifier: AGPL-3.0-only
 #pragma once
-#include <array>
-#include <memory>
-#include <vector>
 
-#include <juce_audio_devices/juce_audio_devices.h>
-#include <juce_audio_utils/juce_audio_utils.h>
 #include <juce_gui_basics/juce_gui_basics.h>
 
-#include "core/midi/MidiControl.h"
-#include "gui/app/AppSettings.h"
 #include "gui/host/SettingsHost.h"
-#include "gui/host/MidiState.h"
-#include "gui/style/LookAndFeel.h"
-#include "gui/common/Localisation.h"
+#include "gui/settings/MidiMappingList.h"
+#include "gui/settings/MidiPortGrid.h"
 #include "gui/settings/OscNetRows.h"
 #include "gui/settings/OscSerialRow.h"
+#include "gui/sheet/CardFlow.h"
+#include "gui/sheet/SheetButton.h"
+#include "gui/sheet/TallPage.h"
 
 namespace hum {
 
-class MidiSettingsView : public juce::Component, private juce::Timer {
+class MidiSettingsView : public TallPage, private juce::Timer {
 public:
     explicit MidiSettingsView(SettingsHost* host);
 
+    int preferredHeight(int width) override;
+    void paint(juce::Graphics& g) override;
     void resized() override;
 
+    bool showsAllForTest() const;
+    int cardsForTest() const { return (int) shapes_.cards.size(); }
+    MidiPortGrid& portsForTest() { return ports_; }
+    MidiMappingList& mappingsForTest() { return mappings_; }
+    juce::String clockForTest() const { return syncCombo_.getText(); }
+
 private:
-    void applyToHost();
-
-    void rebuildDeviceLists();
-
-    struct MapRow {
-        std::unique_ptr<juce::Label> text;
-        std::unique_ptr<juce::TextButton> remove;
-        std::unique_ptr<juce::ToggleButton> latching, ownAction;
-    };
-
     void timerCallback() override;
-
-    void rebuildMappings();
-
-    void addModifierRow(const MidiModifier& m);
-
-    void layoutMappingRows();
-
-    struct PortRow {
-        juce::Label label;
-        juce::ComboBox combo;
-    };
+    void applyToHost();
+    void setUpClock();
+    void setUpControllers();
+    int arrange(int width, bool apply);
 
     SettingsHost* host_;
-    juce::Label title_, inputsLabel_, outputLabel_, hint_, mapLabel_, syncLabel_;
+    juce::Label title_, portsNote_, syncLabel_, padStatus_, fineLabel_, mapHead_, mapNote_;
+    MidiPortGrid ports_;
+    SheetButton btMidi_;
     juce::ComboBox syncCombo_;
-    juce::TextButton btMidi_;
-    std::array<PortRow, MidiState::kPorts> inRows_, outRows_;
-    std::vector<juce::MidiDeviceInfo> inputs_, outputs_;
-    OscInputRow oscInput_{host_};
+    OscInputRow oscInput_;
     OscOutputRow oscOutput_;
-    OscSerialRow oscSerial_{host_};
-    juce::ToggleButton padEnable_;
-    juce::Label padStatus_;
-    juce::Label fineLabel_;
+    OscSerialRow oscSerial_;
+    SheetTick padEnable_;
     juce::Slider fine_;
-    juce::Viewport mapViewport_;
-    juce::Component mapRows_;
-    std::vector<MapRow> mapRowWidgets_;
-    size_t lastMapCount_ = ~(size_t) 0;
-    juce::MidiDeviceListConnection listConn_;
+    MidiMappingList mappings_;
+    sheet::CardShapes shapes_;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(MidiSettingsView)
 };

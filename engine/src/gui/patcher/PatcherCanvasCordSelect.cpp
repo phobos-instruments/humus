@@ -43,9 +43,11 @@ void PatcherCanvas::beginBand(juce::Point<int> p, bool cords, bool additive) {
         selection_.clear();
         primary_.clear();
         selectedCords_.clear();
+        noteSelection_.clear();
         notifySelection();
     }
     bandNodes_ = selection_;
+    bandNotes_ = noteSelection_;
     bandCords_ = selectedCords_;
     drag_ = cords ? Drag::CordBand : Drag::Select;
     dragStart_ = p;
@@ -63,6 +65,7 @@ void PatcherCanvas::dragBand(juce::Point<int> p) {
         selection_ = bandNodes_;
         for (auto& d : displayNodes())
             if (selectRect_.intersects(nodeBounds(d.name))) selection_.insert(d.name);
+        selectNotesInBand();
     }
     refresh();
 }

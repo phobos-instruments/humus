@@ -123,6 +123,11 @@ std::string unitText(Unit u, double v, double min, double max) {
     return {};
 }
 
+std::string unitTextFixed(Unit u, double v, int decimals) {
+    const std::string suffix = unitSuffix(u);
+    return decimalText(v, decimals) + (suffix.empty() ? "" : " " + suffix);
+}
+
 const char* unitSuffix(Unit u) {
     switch (u) {
         case Unit::Percent: case Unit::Signed: case Unit::PercentRaw: return "%";

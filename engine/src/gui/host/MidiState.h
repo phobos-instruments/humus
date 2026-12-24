@@ -12,6 +12,7 @@
 
 #include "core/midi/MidiControl.h"
 #include "core/midi/MidiControlFeed.h"
+#include "core/midi/MidiHold.h"
 #include "hum/caps/Midi.h"
 #include "core/midi/MidiReach.h"
 #include "core/midi/MidiRecord.h"
@@ -62,6 +63,8 @@ struct MidiState {
     bool enabled = false;
     std::atomic<int> ccValue[kMidiPortRows][kMidiSourceCount];
     std::atomic<int> lastCc{-1};
+    std::atomic<bool> learning{false};
+    MidiHolds holds;
     std::atomic<int> lastPort{kAnyMidiPort};
     std::atomic<int> lastChannel{kAnyMidiChannel};
     MidiControlInbox inbox;
@@ -73,7 +76,6 @@ struct MidiState {
     bool recordUndoPushed = false;
     std::vector<TimedMidi> capture;
     std::map<std::string, unsigned> keyboardHits;
-    std::set<std::string> silenced;
 
     juce::MidiOutput* outForPort(int p) { return p >= 0 && p < kPorts ? outs[p].get() : nullptr; }
     bool anyOutOpen() const {

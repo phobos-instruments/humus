@@ -3,6 +3,8 @@
 #pragma once
 #include <array>
 #include <atomic>
+#include <bitset>
+#include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <mutex>
@@ -36,7 +38,7 @@ public:
     };
     struct MidiCord { int srcNode; int srcPort; int dstNode; int dstPort; int channel; };
 
-    int addNode(OrganismPtr c);
+    int addNode(OrganismPtr c, std::string kind = {});
     void connect(int srcNode, int srcOutlet, int dstNode, int dstInlet);
     void connectMidi(int srcNode, int srcPort, int dstNode, int dstPort, int channel = 0);
 
@@ -58,6 +60,7 @@ public:
     void processBlock(int numSamples);
 
     void adoptMatchingNodes(AudioGraph& old);
+    void handOver(int node, AudioGraph& old);
     bool takeLatencyChanges();
     bool pluginLayoutsChanged() const;
     void adoptPluginLayouts();
@@ -100,7 +103,8 @@ public:
     bool nodeBypass(int node) const;
 
     void setNodeTrack(int node, std::vector<noteschedule::Voice> voices);
-    void setNodeTrackMuted(int node, bool muted);
+    void setNodeSilenced(int node, bool silenced);
+    bool nodeSilenced(int node) const;
     void panic();
     void setMidiInletTap(int node, bool on);
     MidiTapRing& midiInletTap() { return inletTap_; }
@@ -111,6 +115,9 @@ public:
     }
 
     float nodeAudioActivity(int node) const;
+    float takeNodeHeldPeak(int node);
+
+    float nodeInputActivity(int node) const;
     float nodeMidiActivity(int node) const;
     unsigned nodeMidiInletCount(int node) const;
     int nodeMidiOut(int node, int port, const MidiEvent*& out) const {
@@ -130,6 +137,7 @@ public:
 private:
     struct Node {
         OrganismPtr c;
+        std::string kind;
         int inChannels = 0;
         int outChannels = 0;
         int latencySamples = 0;
@@ -139,6 +147,10 @@ private:
         std::vector<const float*> inPtrs;
         std::vector<float*> outPtrs;
         float actAudio = 0.0f;
+        float heldAudio = 0.0f;
+        unsigned heldTaken = 0;
+        unsigned heldSeen = 0;
+        float actIn = 0.0f;
         float actMidi = 0.0f;
         unsigned inletEvents = 0;
         bool bypass = false;
@@ -154,7 +166,12 @@ private:
         bool trackWasPlaying = false;
         bool trackSwapped = false;
         std::uint32_t trackSeenSeek = 0;
-        bool trackMuted = false;
+        bool silenced = false;
+        float loudness = 1.0f;
+        bool loudnessKnown = false;
+        bool playsOutside = false;
+        std::bitset<(std::size_t) kMidiChannels * 128> withheld;
+        int withheldCount = 0;
         bool inletTapped = false;
         struct LiveQueue {
             std::mutex m;
@@ -192,7 +209,10 @@ private:
     void routeMidiInto(Node& nd, int node, int numSamples);
     int appendTrackMidi(Node& nd, int count, int numSamples);
     int appendLiveMidi(Node& nd, int count);
-    int dropNoteOns(int count);
+    static bool makesNoSound(const Node& nd) { return nd.outChannels == 0 && !nd.playsOutside; }
+    void fadeSilenced(Node& nd, std::vector<std::vector<float>>& bufs, int channels, int numSamples);
+    static int withholdNotes(Node& nd, MidiEvent* events, int count);
+    static void withholdOutgoing(Node& nd);
     int appendPanic(Node& nd, int count);
     void openPanicSlice();
     static constexpr int kPanicChannels = kMidiChannels;
@@ -202,6 +222,7 @@ private:
     std::vector<noteschedule::Edge> trackEdges_;
     void processNode(Node& nd, int node, int numSamples);
     void runBypassable(Node& nd, int node, int numSamples);
+    static void holdPeak(Node& nd, float blockPeak);
     void crossfadeBypass(Node& nd, int node, int numSamples, float target);
     void passAudio(Node& nd, float* const* dst, int numSamples);
     void feedBypassRing(Node& nd, int numSamples);

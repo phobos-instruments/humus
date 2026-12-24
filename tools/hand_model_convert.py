@@ -2,17 +2,6 @@
 """Convert MediaPipe's hand .tflite models into the compact form Hands reads.
 
     python3 tools/hand_model_convert.py <detector.tflite> <landmarks.tflite> <out.humnet>
-
-The two models come from Google's hand_landmarker.task bundle (Apache-2.0, see
-the model card); this repository does not redistribute them. Run once, commit
-the result, or ship the .humnet as an asset - see docs/dev/hands.md.
-
-Why a converter at all: the .tflite container is FlatBuffers plus a full op
-registry, and every weight arrives through a DEQUANTIZE node. Folding those
-away leaves twelve operators and a flat float16 blob, which a few hundred lines
-of C++ can run with no third-party runtime. The graphs use no dilation, no
-depth multiplier, and only RELU6 as a fused activation, so the interpreter
-never grows past what is checked in here.
 """
 import collections
 import gzip
@@ -162,9 +151,7 @@ def fold_dequantize(g):
 
 
 def op_params(op):
-    """Fixed-width parameter block, meaning per kind. Asserts the shapes this
-    converter was written against, so an upstream model change fails loudly
-    rather than producing a graph the interpreter quietly mis-runs."""
+    """Fixed-width parameters per kind; asserts the shapes this converter was written for."""
     o, name = op["opt"], op["op"]
     if name == "CONV_2D":
         assert o.num(4, "i32", 1) == 1 and o.num(5, "i32", 1) == 1, "dilated conv"
@@ -248,15 +235,7 @@ def main():
     body = struct.pack("<4sII", b"HAND", VERSION, len(parts))
     body += b"".join(struct.pack("<I", len(p)) for p in parts)
     body += b"".join(parts)
-    # gzip, which the loader detects by magic: float16 weights give back about a
-    # quarter, and the cost is one inflate at startup.
-    #
-    # mtime=0, because gzip stamps the current time into its header and that one
-    # field was the only thing standing between this script and a reproducible
-    # output: two runs on the same .tflite differed in byte 5 and nowhere else.
-    # A build that verifies the model by digest needs the conversion to be a
-    # function of its input. gzip.compress grew an mtime argument in 3.8;
-    # GzipFile has had one since forever, and this file targets neither.
+    # mtime=0 keeps the output byte-identical from run to run.
     buf = io.BytesIO()
     with gzip.GzipFile(fileobj=buf, mode="wb", compresslevel=9, mtime=0) as gz:
         gz.write(body)

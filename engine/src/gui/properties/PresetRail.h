@@ -74,7 +74,7 @@ private:
 
     enum : int {
         kEvolve = 10000, kGenerate, kRecall, kStore, kStoreNew, kSaveLib,
-        kRename, kClear, kCut, kCopy, kPaste, kExport, kImport, kBrowser, kPin
+        kRename, kClear, kCut, kCopy, kPaste, kExport, kImport, kBrowser, kPin, kReset
     };
 
     PropertiesHost& host_;

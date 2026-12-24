@@ -12,14 +12,12 @@
 #include <vector>
 
 #include "core/library/BankLibrary.h"
-#include "core/analysis/BeatDetector.h"
-#include "core/analysis/KeyDetector.h"
+#include "gui/integrations/Hearing.h"
 #include "core/packs/Roles.h"
 #include "hum/caps/Files.h"
 #include "hum/caps/Params.h"
 #include "hum/dsp/SoundFileBuffer.h"
 #include "io/MediaRefs.h"
-#include "core/project/ProjectFolder.h"
 
 namespace hum {
 
@@ -44,49 +42,6 @@ constexpr int kLoadPollMs = 2;
 juce::File EngineHost::documentDir() const {
     if (docPath_.empty()) return {};
     return fileAt(docPath_).getParentDirectory();
-}
-
-bool EngineHost::saveIntoProject(const std::string& chosen, std::string& landed,
-                                 std::string& error) {
-    const auto target = project::landingFor(chosen);
-    const auto pick = fileAt(chosen);
-    const auto into = fileAt(target);
-    const auto folder = into.getParentDirectory().getFullPathName().toStdString();
-    if (!pick.existsAsFile() && !project::mark(folder)) {
-        error = tr("engine-host.could-not-create", "could not create {path}", {{"path", juce::String(folder)}}).toStdString();
-        return false;
-    }
-    if (!saveFile(target, error)) return false;
-    landed = target;
-    return true;
-}
-
-void EngineHost::gatherRecordingsFor(const std::string& path) {
-    project::Shelves shelves;
-    shelves.root = project::rootOf(path);
-    if (shelves.root.empty()) return;
-    shelves.formerRoot = project::rootOf(docPath_);
-    if (shelves.formerRoot == shelves.root) shelves.formerRoot.clear();
-    shelves.sharedRecordings = userRecordingsDir().getFullPathName().toStdString();
-
-    for (const auto& ref : media::refsOf(model_, documentDir())) {
-        if (!ref.exists || !ref.resolved.existsAsFile()) continue;
-        const auto source = ref.resolved.getFullPathName().toStdString();
-        const auto wanted = project::gatherTarget(source, shelves);
-        if (wanted.empty()) continue;
-        const auto text = project::gatheredCopy(source, wanted);
-        if (text.empty()) continue;
-        auto* cm = mutableByName(ref.organism);
-        if (cm == nullptr) continue;
-        if (ref.isClip()) {
-            if (ref.channel < (int) cm->pattern.channels.size())
-                cm->pattern.channels[(size_t) ref.channel].audioFile = text;
-        } else {
-            for (auto& p : cm->properties)
-                if (p.name == ref.param) p.text = text;
-        }
-    }
-    project::pruneEmptyFolders(shelves.sharedRecordings);
 }
 
 std::vector<media::Ref> EngineHost::missingMedia() const {
@@ -262,6 +217,7 @@ void EngineHost::forgetCompanionSound(const std::string& organism, Organism* liv
 
 void EngineHost::onFileNodeChanged(const std::string& organism, const std::string& text,
                                    bool sourceMoved, const std::string& fileParam) {
+    ++fileReloads_;
     Organism* c = graph_ ? graph_->find(organism) : nullptr;
     const auto* cm = model_.byName(organism);
     if (fileParam == "File") forgetCompanionSound(organism, c);
@@ -310,8 +266,10 @@ void EngineHost::autoDetectDeckGrid(const std::string& organism, const std::stri
     const double sr = sound.info.sampleRate;
     const auto scan = prefixOf(*sound.audio, (int) std::min((double) sound.audio->getNumSamples(),
                                                             kGridScanSeconds * sr));
-    const auto est = detectBeat(scan, sr);
-    const auto key = detectKey(scan, sr);
+    const auto heard = integrations::hearSound(scan, sr, filePath, {},
+                                               [closing = hostClosing_] { return closing->load(); });
+    const auto est = heard.beat;
+    const auto key = heard.key;
     scheduler_.post([this, alive = hostAlive_, organism, est, key] {
         if (!*alive) return;
         if (graph_ == nullptr || graph_->find(organism) == nullptr) return;

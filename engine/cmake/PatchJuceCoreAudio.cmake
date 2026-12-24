@@ -1,5 +1,5 @@
 # The JUCE 8.0.4 CoreAudio combiner race and its cousins - the full account
-# is docs/dev/build.md, "JUCE, and the three patches". Idempotent per hunk;
+# is docs/dev/build.md, "JUCE, and the four patches". Idempotent per hunk;
 # by hand: cmake -DJUCE_SOURCE_DIR=engine/build/_deps/juce-src -P <this file>
 
 if(NOT DEFINED JUCE_SOURCE_DIR)

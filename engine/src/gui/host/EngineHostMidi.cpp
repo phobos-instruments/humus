@@ -47,6 +47,7 @@ void EngineHost::handleIncomingMidiMessage(juce::MidiInput* source, const juce::
         }
     pushToMonitors(m, port);
     noteMidiControl(m, port);
+    if (midiState_.learning.load() && !m.isNoteOff()) return;
     routeLiveMidi(m, port);
 }
 
@@ -124,7 +125,8 @@ void EngineHost::pollMidiControl() {
             return currentParamValue(*this, organism, param);
         };
         for (const auto& u : midiState_.map.tick(feed.frame(), dt, current))
-            applyControl(*this, u);
+            if (!midiState_.learning.load() && !midiState_.holds.holds(u.organism, u.param))
+                applyControl(*this, u);
     }
     for (const auto& u : osc().tickSmoothing(dt))
         applyControl(*this, u);

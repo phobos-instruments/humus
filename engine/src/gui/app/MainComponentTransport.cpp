@@ -18,6 +18,7 @@ namespace hum {
 
 void MainComponent::buildTransportRow() {
     playBtn_.setLead(true);
+    playFromStartBtn_.setLead(true);
     addAndMakeVisible(undoBtn_); undoBtn_.onClick = [this] { canvas_->undo(); };
     addAndMakeVisible(redoBtn_); redoBtn_.onClick = [this] { canvas_->redo(); };
     addAndMakeVisible(playFromStartBtn_); playFromStartBtn_.onClick = [this] { ensureAudio(); host_.playFromStart(); };
@@ -294,6 +295,7 @@ void MainComponent::refreshTransportMarks() {
     for (const auto& [button, action] : mappedTransport_) {
         button->setMarks(paramIsControlled(host_, clock, action), false);
         button->setLit(host_.firedRecently(clock, action));
+        button->setLearning(host_.isLearnTarget(clock, action));
     }
 }
 

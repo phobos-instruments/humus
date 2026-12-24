@@ -136,10 +136,10 @@ std::vector<std::pair<juce::String, juce::String>> BrowserInspector::facts() con
     add(tr("browser.fact-bpm", "BPM"), entry_.facts.bpm > 0.0 ? juce::String(entry_.facts.bpm, 1) : juce::String());
     add(tr("browser.fact-key", "Key"), juce::String::fromUTF8(entry_.facts.key.c_str()));
     add(tr("browser.fact-size", "Size"), paint::sizeText(entry_.size));
-    add(tr("browser.fact-created", "Created"), paint::dateText(entry_.created));
-    add(tr("browser.fact-modified", "Modified"), paint::dateText(entry_.modified));
-    add(tr("browser.fact-added", "Added"), paint::dateText(entry_.added));
-    add(tr("browser.fact-used", "Last used"), paint::dateText(entry_.lastUsed));
+    add(tr("browser.fact-created", "Created"), paint::dateTimeText(entry_.created));
+    add(tr("browser.fact-modified", "Modified"), paint::dateTimeText(entry_.modified));
+    add(tr("browser.fact-added", "Added"), paint::dateTimeText(entry_.added));
+    add(tr("browser.fact-used", "Last used"), paint::dateTimeText(entry_.lastUsed));
     return out;
 }
 

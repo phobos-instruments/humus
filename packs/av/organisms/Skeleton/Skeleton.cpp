@@ -250,8 +250,12 @@ void Skeleton::process(const float* const*, int, float* const* out, int numOut,
         gvec::matchAll(gestures_, cur, tol, m);
         for (int k = 0; k < gvec::kSlots; ++k) target[kLive + k] = m[k];
     }
+    const double dt = (double) std::max(1, numSamples) / sr;
+    const double quick = std::clamp(params.get("Quick", dsp::kDefaultQuickness), 0.0, 1.0);
     for (int i = 0; i < kSignals; ++i) {
-        smoothed_[(size_t) i] = target[i] + coef * (smoothed_[(size_t) i] - target[i]);
+        const bool steered = i < kLive && i != bodypose::kSigPresent;
+        smoothed_[(size_t) i] = steered ? steady_[(size_t) i].step(target[i], dt, ms * 0.001, quick)
+                                        : target[i] + coef * (smoothed_[(size_t) i] - target[i]);
         oscOut_[(size_t) i].store(smoothed_[(size_t) i], std::memory_order_relaxed);
     }
 
@@ -263,9 +267,11 @@ int Skeleton::collectMidi(int, MidiEvent* out, int capacity) {
     const bool sendNotes = params.get("SendNotes", 1.0) >= 0.5;
     const int base = std::clamp((int) params.get("MidiCC", 70.0), 0, 119);
     const int ch = std::clamp((int) params.get("MidiChannel", 1.0), 1, 16);
+    const auto which = (CcValues) std::clamp((int) params.get("CCValues", 0.0), 0, (int) CcValues::Body);
     int n = 0;
     for (int i = 0; sendCC && i < kLive && n < capacity; ++i) {
-        const int v7 = std::clamp((int) std::lround(smoothed_[(size_t) i] * kMidiMaxF), 0, kMidiMax);
+        if (!sendsCc(which, i)) continue;
+        const int v7 = dsp::steadyCc(smoothed_[(size_t) i], lastCcSent_[(size_t) i]);
         if (v7 == lastCcSent_[(size_t) i]) continue;
         lastCcSent_[(size_t) i] = v7;
         MidiEvent e;

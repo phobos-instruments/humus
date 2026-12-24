@@ -9,15 +9,22 @@
 #include "gui/common/Localisation.h"
 #include "gui/help/HelpMarkdown.h"
 #include "gui/style/Colours.h"
+#include "gui/style/LookAndFeel.h"
 
 namespace hum::transcript {
 
-enum class Voice { You, Assistant, Tool, Error };
+enum class Voice { You, Assistant, Tool, Error, Skill, Outcome, StepError };
+
+inline bool step(Voice v) { return v == Voice::Tool || v == Voice::StepError; }
+inline bool small(Voice v) { return step(v) || v == Voice::Skill || v == Voice::Outcome; }
 
 inline Voice voiceOf(const juce::String& role) {
     if (role == "you") return Voice::You;
     if (role == "tool") return Voice::Tool;
     if (role == "error") return Voice::Error;
+    if (role == "skill") return Voice::Skill;
+    if (role == "outcome") return Voice::Outcome;
+    if (role == "step-error") return Voice::StepError;
     return Voice::Assistant;
 }
 
@@ -36,35 +43,66 @@ struct Say {
     std::vector<Line> lines;
     float height = 0.0f;
     float top = 0.0f;
+    bool hidden = false;
+    juce::Rectangle<float> box;
+};
+
+struct Fold {
+    int first = 0, last = 0, failed = 0;
+    bool open = false, live = false;
+    juce::Rectangle<float> row;
+
+    int steps() const { return last - first + 1; }
 };
 
 inline juce::String spoken(const Say& s) {
     switch (s.voice) {
         case Voice::You:   return tr("assistant-transcript.you", "You") + ": " + s.raw;
-        case Voice::Tool:  return "  - " + s.raw;
+        case Voice::Tool:
+        case Voice::StepError: return "  - " + s.raw;
+        case Voice::Outcome: return "  " + s.raw.replace("\n", " ");
+        case Voice::Skill: return "  [" + s.raw + "]";
         case Voice::Error: return tr("assistant-transcript.note", "Note") + ": " + s.raw;
         default:           return tr("assistant-transcript.assistant", "Assistant") + ": " + s.raw;
     }
 }
 
 inline juce::Colour ink(Voice v) {
-    return v == Voice::Error ? Palette::warnAmber()
-         : v == Voice::Tool  ? Palette::textDim
+    return v == Voice::Error || v == Voice::StepError ? Palette::warnAmber()
+         : v == Voice::Tool || v == Voice::Outcome ? Palette::textDim
+         : v == Voice::Skill ? Palette::accent
                              : Palette::text;
 }
 
+inline std::vector<Line> outcomeLines(const juce::String& text) {
+    const juce::Font body(juce::FontOptions(12.0f));
+    const juce::Font bold(juce::FontOptions(12.0f).withStyle("Bold"));
+    std::vector<Line> out;
+    for (const auto& said : juce::StringArray::fromLines(text)) {
+        if (said.trim().isEmpty()) continue;
+        Line line;
+        const bool heading = said.trimEnd().endsWithChar(':');
+        if (!out.empty()) line.gap = heading ? 4.0f : 2.0f;
+        if (heading) line.attr.append(said.trimEnd().dropLastCharacters(1), bold, Palette::text);
+        else line.attr.append(juce::String::fromUTF8("\xe2\x80\xa2  ") + said, body, Palette::textDim);
+        out.push_back(std::move(line));
+    }
+    return out;
+}
+
 inline std::vector<Line> build(Voice voice, const juce::String& text) {
-    const juce::Font body(juce::FontOptions(voice == Voice::Tool ? 11.0f : 13.0f));
-    const juce::Font bold(juce::FontOptions(voice == Voice::Tool ? 11.0f : 13.0f)
-                              .withStyle("Bold"));
+    const float size = voice == Voice::Skill ? 11.5f : small(voice) ? 11.0f : 13.0f;
+    const juce::Font body{juce::FontOptions(size)};
+    const juce::Font bold{juce::FontOptions(size).withStyle("Bold")};
     const juce::Font head(juce::FontOptions(14.0f).withStyle("Bold"));
     const juce::Font mono(juce::FontOptions(juce::Font::getDefaultMonospacedFontName(), 12.0f,
                                             juce::Font::plain));
     const auto colour = ink(voice);
     std::vector<Line> out;
-    if (voice == Voice::Tool) {
+    if (voice == Voice::Outcome && text.containsChar('\n')) return outcomeLines(text);
+    if (small(voice)) {
         Line line;
-        line.attr.append(juce::String::fromUTF8("\xc2\xb7  ") + text, body, colour);
+        line.attr.append(step(voice) ? juce::String::fromUTF8("\xc2\xb7  ") + text : text, body, colour);
         out.push_back(std::move(line));
         return out;
     }

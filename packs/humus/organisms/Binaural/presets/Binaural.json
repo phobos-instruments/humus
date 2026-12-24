@@ -1,0 +1,31 @@
+[
+  {
+    "name": "Slow Swirl",
+    "values": {
+      "Range": 0,
+      "Spread": 0.3
+    }
+  },
+  {
+    "name": "Theta",
+    "values": {
+      "Range": 1,
+      "Spread": 6.0
+    }
+  },
+  {
+    "name": "Alpha",
+    "values": {
+      "Range": 1,
+      "Spread": 10.0
+    }
+  },
+  {
+    "name": "Wobble",
+    "values": {
+      "Range": 1,
+      "Spread": 4.0,
+      "Mono": 1
+    }
+  }
+]

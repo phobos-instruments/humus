@@ -10,7 +10,9 @@ Pointer selects and moves, Draw creates, Scissors splits, Eraser sweeps away, on
 
 ## Parameters
 
-**Bars** The clip length in bars.
+**Bars** The clip length in bars, from 1 to 64, in bars of the roll's Meter.
+
+**Meter** The meter of a bar in this roll, the box beside Bars: Song follows the song's time signature, or pick one of its own, from 2/4 to 15/8, for 5/4, 7/8 or 11/8 figures over a 4/4 song. Changing it keeps the number of bars, so four bars of 4/4 become four bars of 7/8; the grid and the bar numbers follow.
 
 **Channel** The MIDI channel the notes leave on.
 

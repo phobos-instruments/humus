@@ -9,6 +9,7 @@
 namespace hum {
 
 void Helix::clearStrand(Strand& s) {
+    touch(s);
     std::fill(s.chunkPeak.begin(), s.chunkPeak.end(), 0.0f);
     s.peakChunkAt = -1;
     s.waveDirty = true;
@@ -30,6 +31,7 @@ void Helix::clearStrand(Strand& s) {
 }
 
 void Helix::closeLoop(Strand& s, std::int64_t late, bool thenPlay) {
+    touch(s);
     late = std::clamp<std::int64_t>(late, 0, s.recCount > 1 ? s.recCount - 1 : 0);
     s.len = std::max<std::int64_t>(1, s.recCount - late);
     s.pos = thenPlay ? (double) (late % s.len) : 0.0;
@@ -155,6 +157,7 @@ void Helix::snapshotAhead(Strand& s, std::int64_t upTo) {
 }
 
 void Helix::undoPress(Strand& s) {
+    touch(s);
     s.rebuildAt = 0;
     if (s.state == SState::Rec) {
         clearStrand(s);
@@ -187,6 +190,7 @@ void Helix::undoPress(Strand& s) {
 }
 
 void Helix::redoPress(Strand& s) {
+    touch(s);
     s.rebuildAt = 0;
     if ((s.state == SState::Play || s.state == SState::Stopped) && s.undoReady && s.redo) {
         for (int c = 0; c < 2; ++c) std::swap(s.buf[(size_t) c], s.undo[(size_t) c]);
@@ -271,6 +275,15 @@ Helix::MasterPress Helix::masterPresses(bool playAll, bool stopAll) {
         if (m.stop[(size_t) t]) m.stopSync = std::min(m.stopSync, syncOf(t));
     }
     return m;
+}
+
+int Helix::flipAllSync() {
+    int sync = kSyncBar;
+    for (int t = 0; t < kStrands; ++t) {
+        const auto& s = strands_[(size_t) t];
+        if (s.len > 0 && (s.state == SState::Play || s.state == SState::Dub)) sync = std::min(sync, syncOf(t));
+    }
+    return sync;
 }
 
 void Helix::applyPending(Strand& s) {

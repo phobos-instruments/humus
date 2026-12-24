@@ -36,6 +36,8 @@ const char* unitSuffix(Unit u);
 
 std::string unitText(Unit u, double value, double min, double max);
 
+std::string unitTextFixed(Unit u, double value, int decimals);
+
 Unit unitInferred(const std::string& paramName, double min, double max);
 
 Unit unitResolve(const std::string& paramName, const std::string& declared,

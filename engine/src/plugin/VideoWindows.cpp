@@ -52,7 +52,11 @@ void VideoWindows::open(const std::string& name, int width, int height) {
 }
 
 void VideoWindows::reopenOutputs() {
-    for (const auto& name : windowfloat::outputsToReopen(host_.model(), "Screen")) open(name);
+    for (const auto& name : windowfloat::outputsToReopen(host_.model(), "Screen")) {
+        open(name);
+        if (const auto it = windows_.find(name); it != windows_.end())
+            if (auto* visual = dynamic_cast<VisualWindow*>(it->second.get())) visual->reopenSaved(0);
+    }
 }
 
 void VideoWindows::closed(const std::string& name) {

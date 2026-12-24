@@ -13,6 +13,7 @@ class AudioDeviceManager;
 namespace hum {
 
 class GamepadHost;
+class McpSwitch;
 
 class SettingsHost : public virtual BrickHost {
 public:
@@ -28,6 +29,7 @@ public:
     virtual void persistAudioState() = 0;
     virtual int  previewOutput() const = 0;
     virtual void setPreviewOutput(int firstChannel) = 0;
+    virtual McpSwitch* mcp() { return nullptr; }
 };
 
 }

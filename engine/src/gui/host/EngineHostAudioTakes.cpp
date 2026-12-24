@@ -12,10 +12,13 @@
 #include "core/packs/Roles.h"
 #include "gui/common/Localisation.h"
 #include "hum/caps/Files.h"
+#include "hum/dsp/BeatEstimate.h"
 
 namespace hum {
 
 namespace {
+
+constexpr double kFallbackTempo = 120.0;
 
 double secondsOf(const std::string& path) {
     juce::AudioFormatManager fm;
@@ -23,6 +26,11 @@ double secondsOf(const std::string& path) {
     std::unique_ptr<juce::AudioFormatReader> reader(fm.createReaderFor(fileAt(path)));
     if (!reader || reader->sampleRate <= 0.0) return 0.0;
     return (double) reader->lengthInSamples / reader->sampleRate;
+}
+
+int ticksFor(double seconds, double tempo) {
+    const double bpm = tempo > 0.0 ? tempo : kFallbackTempo;
+    return std::max(1, (int) std::llround(seconds * bpm / kSecondsPerMinute * Pattern::kTicksPerBeat));
 }
 
 juce::String fileStem(const std::string& node, const std::string& take) {
@@ -58,9 +66,7 @@ int EngineHost::audioToTimeline(const std::string& node, int take, std::string& 
                     .toStdString();
         return 0;
     }
-    const int bar = 4 * Pattern::kTicksPerBeat;
-    if (atTick < 0) atTick = (int) (std::llround(positionBeats() * Pattern::kTicksPerBeat) / bar) * bar;
-    const double bpm = tempo() > 0.0 ? tempo() : 120.0;
+    if (atTick < 0) atTick = barAtPlayhead();
     beginTransaction();
     pushUndo();
     int placed = 0;
@@ -69,9 +75,8 @@ int EngineHost::audioToTimeline(const std::string& node, int take, std::string& 
         const auto path = exportAudioTake(node, t.index, folder);
         const double seconds = path.empty() ? 0.0 : secondsOf(path);
         if (seconds <= 0.0) continue;
-        const int ticks = std::max(1, (int) std::llround(seconds * bpm / kSecondsPerMinute * Pattern::kTicksPerBeat));
         const auto track = addOrganism(classWithRole(role::kAudioTrack), spotBelowPatch());
-        const int clip = clips().addAudio(track, atTick, ticks, path);
+        const int clip = clips().addAudio(track, atTick, ticksFor(seconds, tempo()), path);
         if (clip < 0) continue;
         clips().rename(track, clip, node + " " + t.name);
         ++placed;
@@ -81,6 +86,32 @@ int EngineHost::audioToTimeline(const std::string& node, int take, std::string& 
         error = tr("engine-host.nothing-recorded-on-yet", "nothing recorded on {name} yet", {{"name", juce::String(node)}})
                     .toStdString();
     else if (onArrangementChanged) scheduler_.post([cb = onArrangementChanged] { cb(); });
+    return placed;
+}
+
+int EngineHost::barAtPlayhead() {
+    const int bar = beatestimate::kBeatsPerBar * Pattern::kTicksPerBeat;
+    return (int) (std::llround(positionBeats() * Pattern::kTicksPerBeat) / bar) * bar;
+}
+
+int EngineHost::soundsToTimeline(const std::vector<std::string>& paths, const std::vector<std::string>& names, std::string& track) {
+    beginTransaction();
+    pushUndo();
+    track = addOrganism(classWithRole(role::kAudioTrack), spotBelowPatch());
+    int placed = 0;
+    int tick = barAtPlayhead();
+    for (size_t i = 0; i < paths.size(); ++i) {
+        const double seconds = secondsOf(paths[i]);
+        if (seconds <= 0.0) continue;
+        const int ticks = ticksFor(seconds, tempo());
+        const int clip = clips().addAudio(track, tick, ticks, paths[i]);
+        if (clip < 0) continue;
+        if (i < names.size() && !names[i].empty()) clips().rename(track, clip, names[i]);
+        tick += ticks;
+        ++placed;
+    }
+    endTransaction();
+    if (placed > 0 && onArrangementChanged) scheduler_.post([cb = onArrangementChanged] { cb(); });
     return placed;
 }
 

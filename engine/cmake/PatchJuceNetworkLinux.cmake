@@ -1,5 +1,5 @@
 # Curl-less Linux POSTs framed one CRLF early, so every body arrived two
-# bytes short (docs/dev/build.md, "JUCE, and the three patches"). Idempotent;
+# bytes short (docs/dev/build.md, "JUCE, and the four patches"). Idempotent;
 #   cmake -DJUCE_SOURCE_DIR=engine/build/_deps/juce-src -P <this file>
 
 if(NOT DEFINED JUCE_SOURCE_DIR)

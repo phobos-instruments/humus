@@ -4,8 +4,11 @@
 
 #include <algorithm>
 #include <map>
+#include <set>
+#include <utility>
 
 #include "core/plugins/PluginHost.h"
+#include "core/plugins/ScanStamp.h"
 
 namespace hum {
 
@@ -18,8 +21,26 @@ constexpr int kAuBatch = 8;
 
 bool isPathIdentifier(const juce::String& f) { return juce::File::isAbsolutePath(f); }
 
-juce::int64 diskStamp(const juce::String& file) {
-    return juce::File(file).getLastModificationTime().toMilliseconds();
+juce::int64 newestInside(const juce::File& bundle) {
+    juce::int64 newest = 0;
+    const auto contents = bundle.getChildFile("Contents");
+    if (!contents.isDirectory()) return newest;
+    for (const auto& entry : juce::RangedDirectoryIterator(contents, false, "*", juce::File::findFilesAndDirectories)) {
+        const auto& f = entry.getFile();
+        if (!entry.isDirectory()) {
+            newest = std::max(newest, entry.getModificationTime().toMilliseconds());
+            continue;
+        }
+        if (f.getFileName() == "Resources") continue;
+        for (const auto& inner : juce::RangedDirectoryIterator(f, false, "*", juce::File::findFiles))
+            newest = std::max(newest, inner.getModificationTime().toMilliseconds());
+    }
+    return newest;
+}
+
+scanstamp::OnDisk diskStamps(const juce::String& file) {
+    const juce::File f(file);
+    return {f.getLastModificationTime().toMilliseconds(), f.isDirectory() ? newestInside(f) : 0};
 }
 }
 
@@ -33,6 +54,7 @@ void PluginScanner::start(const juce::StringArray& extraPaths, const juce::File&
                           bool includeDefaultPaths) {
     items_.clear();
     failed_.clear();
+    listedFormats_.clear();
     index_ = 0;
     mergedFiles_ = 0;
     if (deadMansPedal != juce::File{}) deadMansPedal.create();
@@ -50,6 +72,7 @@ void PluginScanner::start(const juce::StringArray& extraPaths, const juce::File&
             }
             for (const auto& id : juce::StringArray::fromLines(lines))
                 if (id.isNotEmpty()) items_.push_back({ format->getName(), id });
+            listedFormats_.push_back(format->getName());
             continue;
         }
         juce::FileSearchPath paths;
@@ -59,12 +82,31 @@ void PluginScanner::start(const juce::StringArray& extraPaths, const juce::File&
                 paths.addIfNotAlreadyThere(juce::File(p).getFullPathName());
         for (const auto& file : format->searchPathsForPlugins(paths, true))
             items_.push_back({ format->getName(), file });
+        if (includeDefaultPaths) listedFormats_.push_back(format->getName());
     }
+}
+
+int PluginScanner::dropVanished() {
+    std::set<std::pair<juce::String, juce::String>> listed;
+    for (const auto& it : items_) listed.insert({ it.format, it.file });
+    auto& kp = host_.knownPlugins();
+    int dropped = 0;
+    for (const auto& d : kp.getTypes()) {
+        const bool missing = isPathIdentifier(d.fileOrIdentifier) && !juce::File(d.fileOrIdentifier).exists();
+        const bool searched = std::find(listedFormats_.begin(), listedFormats_.end(), d.pluginFormatName)
+                              != listedFormats_.end();
+        if (missing || (searched && listed.count({ d.pluginFormatName, d.fileOrIdentifier }) == 0)) {
+            kp.removeType(d);
+            ++dropped;
+        }
+    }
+    if (dropped > 0) host_.invalidatePaletteFacts();
+    return dropped;
 }
 
 juce::String PluginScanner::skipEntryFor(const juce::String& file) {
     if (!isPathIdentifier(file) || !juce::File(file).exists()) return file;
-    return file + "|" + juce::String::toHexString(diskStamp(file));
+    return file + "|" + juce::String::toHexString(diskStamps(file).newest());
 }
 
 void PluginScanner::skipKnownFiles(const juce::StringArray& alsoSkip) {
@@ -85,13 +127,13 @@ void PluginScanner::skipKnownFiles(const juce::StringArray& alsoSkip) {
     items_.erase(std::remove_if(items_.begin(), items_.end(),
                                 [&](const Item& it) {
                                     if (auto k = skipStamped.find(it.file); k != skipStamped.end()
-                                        && k->second == diskStamp(it.file))
+                                        && scanstamp::upToDate(k->second, diskStamps(it.file)))
                                         return true;
                                     if (skipIds.contains(it.file)) return true;
                                     auto k = known.find(it.file);
                                     if (k == known.end()) return false;
                                     if (!isPathIdentifier(it.file) || k->second == 0
-                                        || k->second == diskStamp(it.file))
+                                        || scanstamp::upToDate(k->second, diskStamps(it.file)))
                                         return true;
                                     dropKnownTypesFor(it.file);
                                     return false;
@@ -145,7 +187,10 @@ void PluginScanner::mergeXml(const juce::String& xml) {
     if (auto root = juce::parseXML(xml))
         for (auto* el : root->getChildIterator()) {
             juce::PluginDescription d;
-            if (d.loadFromXml(*el)) host_.knownPlugins().addType(d);
+            if (!d.loadFromXml(*el)) continue;
+            if (isPathIdentifier(d.fileOrIdentifier) && juce::File(d.fileOrIdentifier).exists())
+                d.lastFileModTime = juce::Time(diskStamps(d.fileOrIdentifier).newest());
+            host_.knownPlugins().addType(d);
         }
 }
 

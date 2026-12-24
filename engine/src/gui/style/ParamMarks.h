@@ -7,9 +7,18 @@
 
 namespace hum {
 
+inline void paintLearnMark(juce::Graphics& g, juce::Rectangle<float> bounds) {
+    const auto area = bounds.reduced(1.0f);
+    g.setColour(ink::state::caution.withAlpha(alpha::muted));
+    g.fillRoundedRectangle(area, 6.0f);
+    g.setColour(ink::state::caution);
+    g.drawRoundedRectangle(area, 6.0f, 2.0f);
+}
+
 inline void paintParamMarks(juce::Graphics& g, juce::Rectangle<float> bounds, bool controlled,
-                            bool rollLocked) {
-    if (controlled) {
+                            bool rollLocked, bool learning = false) {
+    if (learning) paintLearnMark(g, bounds);
+    else if (controlled) {
         g.setColour(Palette::accent.withAlpha(alpha::mid));
         g.drawRoundedRectangle(bounds.reduced(1.0f), 6.0f, 1.2f);
     }

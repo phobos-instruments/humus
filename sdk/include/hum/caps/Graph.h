@@ -4,8 +4,17 @@
 
 #include <algorithm>
 #include <string>
+#include <vector>
 
 namespace hum {
+
+class Organism;
+
+class TakesOver {
+public:
+    virtual ~TakesOver() = default;
+    virtual void takeOver(Organism& previous) = 0;
+};
 
 class WantsNullInlets {
 public:
@@ -72,6 +81,12 @@ class Tagged {
 public:
     virtual ~Tagged() = default;
     virtual std::string tag() const = 0;
+};
+
+class NamedChoices {
+public:
+    virtual ~NamedChoices() = default;
+    virtual std::vector<std::string> namedChoices(const std::string& source) const = 0;
 };
 
 class TextSource {

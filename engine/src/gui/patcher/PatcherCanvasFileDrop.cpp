@@ -5,6 +5,7 @@
 #include "gui/browser/Loaders.h"
 #include "gui/common/Localisation.h"
 #include "gui/patcher/OrganismTreeModel.h"
+#include "gui/patcher/PictureImport.h"
 
 namespace hum {
 
@@ -24,12 +25,16 @@ bool PatcherCanvas::isInterestedInDragSource(const SourceDetails& details) {
 
 void PatcherCanvas::itemDropped(const SourceDetails& details) {
     const auto cls = details.description.toString().fromFirstOccurrenceOf(kClassDragPrefix, false, false);
-    if (cls.isNotEmpty() && onAddRequest) onAddRequest(cls.toStdString(), details.localPosition);
+    if (cls.isEmpty()) return;
+    if (onDropRequest) onDropRequest(cls.toStdString(), details.localPosition);
+    else if (onAddRequest) onAddRequest(cls.toStdString(), details.localPosition);
 }
 
 bool PatcherCanvas::isInterestedInFileDrag(const juce::StringArray& files) {
     for (const auto& f : files)
-        if (!browser::LoaderTable::shared().classesFor(f.toStdString()).empty()) return true;
+        if (!browser::LoaderTable::shared().classesFor(f.toStdString()).empty()
+            || pictures::looksLikePicture(juce::File(f)))
+            return true;
     return false;
 }
 
@@ -64,7 +69,10 @@ void PatcherCanvas::filesDropped(const juce::StringArray& files, int x, int y) {
         return;
     }
     const auto classes = browser::LoaderTable::shared().classesFor(paths.front());
-    if (classes.empty()) return;
+    if (classes.empty()) {
+        dropPictures(files, at);
+        return;
+    }
     if (classes.size() == 1) {
         dropNewOrganisms(classes.front(), paths, at);
         return;

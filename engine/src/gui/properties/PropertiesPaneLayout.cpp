@@ -5,8 +5,12 @@
 
 #include <algorithm>
 #include <cmath>
+#include <iterator>
+#include <vector>
 
+#include "gui/app/AppSettings.h"
 #include "gui/style/LookAndFeel.h"
+#include "hum/LayoutSpec.h"
 
 namespace hum {
 
@@ -35,20 +39,21 @@ void PropertiesPane::showGhost(juce::Rectangle<int> r) {
 void PropertiesPane::hideGhost() { ghost_.setVisible(false); }
 
 void PropertiesPane::updateSurfaceSize() {
-    const int viewW = juce::jmax(0, viewport_.getMaximumVisibleWidth());
-    const int viewH = juce::jmax(0, viewport_.getMaximumVisibleHeight());
+    const int viewW = juce::jmax(0, viewArea_.getWidth());
     const bool racked = mode_ == LayoutMode::Rack;
     const int tail = racked ? 140 : 8;
     const int gutter = racked ? 0 : 8;
-    int right = viewW, bottom = viewH;
+    int right = viewW, lowest = 0;
     for (auto& [name, w] : windows_) {
         if (floating_.count(name)) continue;
-        right  = juce::jmax(right,  w->getRight() + gutter);
-        bottom = juce::jmax(bottom, w->getBottom() + tail);
+        right = juce::jmax(right, w->getRight() + gutter);
+        lowest = juce::jmax(lowest, w->getBottom() + tail);
     }
-    surface_.setSize(right, bottom);
+    const int viewH = juce::jmax(0, viewArea_.getHeight() - (right > viewW ? kMapW : 0));
+    surface_.setSize(right, juce::jmax(viewH, lowest));
     surface_.repaint();
     map_.repaint();
+    mapAcross_.repaint();
 }
 
 void PropertiesPane::ensureOrder() {
@@ -65,20 +70,33 @@ void PropertiesPane::ensureOrder() {
     for (auto& n : missing) order_.push_back(n);
 }
 
+int PropertiesPane::columnsFor(int chosen, int width) {
+    if (chosen > 0) return juce::jlimit(1, kMostColumns, chosen);
+    return juce::jlimit(1, kMostColumns, (width + kRackGap) / (kRackFullW + kRackGap));
+}
+
+void PropertiesPane::setRackColumns(int columns) {
+    rackColumns_ = juce::jlimit(0, kMostColumns, columns);
+    columnsBox_.setSelectedId(rackColumns_ + 1, juce::dontSendNotification);
+    AppSettings::instance().set("properties.rackColumns", rackColumns_);
+    layoutBlocks();
+}
+
 std::map<std::string, juce::Rectangle<int>> PropertiesPane::computeLayout(
         const std::vector<std::string>& ord) const {
     std::map<std::string, juce::Rectangle<int>> out;
     const int avail = juce::jmax(120, viewport_.getMaximumVisibleWidth());
     const int fullW = juce::jmax(120, avail - 2 * kRackPadX);
-    const int halfW = (fullW - kRackGap) / 2;
-    juce::ignoreUnused(halfW);
-    int y = kRackGap;
+    const int columns = columnsFor(rackColumns_, fullW);
+    const int colW = (fullW - (columns - 1) * kRackGap) / columns;
+    std::vector<int> bottoms((size_t) columns, kRackGap);
     for (const auto& n : ord) {
         if (floating_.count(n)) continue;
-        auto& a = *windows_.at(n);
-        const int h = a.heightAtWidth(fullW);
-        out[n] = {kRackPadX, y, fullW, h};
-        y += h + kRackGap;
+        const auto lowest = std::min_element(bottoms.begin(), bottoms.end());
+        const int column = (int) std::distance(bottoms.begin(), lowest);
+        const int h = windows_.at(n)->heightAtWidth(colW);
+        out[n] = {kRackPadX + column * (colW + kRackGap), *lowest, colW, h};
+        *lowest += h + kRackGap;
     }
     return out;
 }
@@ -121,67 +139,25 @@ void PropertiesPane::layoutBlocks() {
         return;
     }
 
-    for (auto& n : order_) {
+    auto spotsFirst = order_;
+    std::stable_partition(spotsFirst.begin(), spotsFirst.end(), [&](const std::string& n) {
+        return placedFree_.count(n) > 0 || host_.editorFreeSpot(n).x >= 0;
+    });
+    for (auto& n : spotsFirst) {
         if (floating_.count(n)) continue;
         auto* win = windows_[n].get();
         if (win->isBeingDragged()) { placedFree_.insert(n); continue; }
         win->layoutNatural();
         juce::Point<int> p = win->getPosition();
         if (placedFree_.insert(n).second) {
+            const auto spot = host_.editorFreeSpot(n);
             const auto stored = host_.editorPosition(n);
-            p = nearestFreePos(stored.x >= 0 ? stored : juce::Point<int>{8, 8},
-                               win->freeSize(), n);
+            p = spot.x >= 0 ? spot
+                            : nearestFreePos(stored.x >= 0 ? stored : juce::Point<int>{8, 8}, win->freeSize(), n);
         }
         p = snapFree(p);
         win->setTopLeftPosition(p);
-        host_.setEditorState(n, p, true);
-    }
-    updateSurfaceSize();
-}
-
-juce::Point<int> PropertiesPane::snapFree(juce::Point<int> p) {
-    constexpr int g = 16;
-    return {juce::jmax(0, p.x / g * g), juce::jmax(0, p.y / g * g)};
-}
-
-juce::Point<int> PropertiesPane::nearestFreePos(juce::Point<int> want,
-                                                juce::Point<int> size,
-                                                const std::string& exclude) const {
-    auto collides = [&](juce::Point<int> p) {
-        const juce::Rectangle<int> r(p.x, p.y, size.x, size.y);
-        for (auto& [n, w] : windows_) {
-            if (n == exclude || !placedFree_.count(n)) continue;
-            if (w->getBounds().intersects(r)) return true;
-        }
-        return false;
-    };
-    const auto base = snapFree(want);
-    if (!collides(base)) return base;
-    constexpr int g = 16;
-    for (int ring = 1; ring <= 48; ++ring)
-        for (int dy = -ring; dy <= ring; ++dy)
-            for (int dx = -ring; dx <= ring; ++dx) {
-                if (juce::jmax(std::abs(dx), std::abs(dy)) != ring) continue;
-                const juce::Point<int> p{juce::jmax(0, base.x + dx * g),
-                                         juce::jmax(0, base.y + dy * g)};
-                if (!collides(p)) return p;
-            }
-    int bottom = 8;
-    for (auto& [n, w] : windows_)
-        if (placedFree_.count(n) && n != exclude) bottom = juce::jmax(bottom, w->getBottom());
-    return snapFree({8, bottom + 8});
-}
-
-void PropertiesPane::resolveFreeOverlaps(const std::string& fixedName) {
-    auto it = windows_.find(fixedName);
-    if (it == windows_.end()) return;
-    for (auto& [n, w] : windows_) {
-        if (n == fixedName || !placedFree_.count(n)) continue;
-        if (!it->second->getBounds().intersects(w->getBounds())) continue;
-        const auto p = nearestFreePos(w->getPosition(),
-                                      {w->getWidth(), w->getHeight()}, n);
-        w->setTopLeftPosition(p);
-        host_.setEditorState(n, p, true);
+        placeFree(n, p);
     }
     updateSurfaceSize();
 }
@@ -212,12 +188,18 @@ void PropertiesPane::droppedAt(const std::string& name) {
         layoutBlocks();
         return;
     }
+    if (groupFrom_.size() > 1 && groupFrom_.count(name)) {
+        dropGroup(name);
+        return;
+    }
+    groupFrom_.clear();
     hideGhost();
     auto it = windows_.find(name);
     if (it == windows_.end()) return;
-    const auto p = nearestFreePos(it->second->getPosition(), it->second->freeSize(), name);
+    const auto p = snap_ ? nearestFreePos(it->second->getPosition(), it->second->freeSize(), name)
+                         : snapFree(it->second->getPosition());
     it->second->setTopLeftPosition(p);
-    host_.setEditorState(name, p, true);
+    placeFree(name, p);
     updateSurfaceSize();
 }
 
@@ -225,6 +207,10 @@ void PropertiesPane::showDropPreview(const std::string& name) {
     ensureOrder();
     if (mode_ == LayoutMode::Rack) return;
     if (mode_ == LayoutMode::Blocks) {
+        if (!snap_ || groupFrom_.size() > 1) {
+            hideGhost();
+            return;
+        }
         if (auto it = windows_.find(name); it != windows_.end()) {
             const auto s = it->second->freeSize();
             const auto p = nearestFreePos(it->second->getPosition(), s, name);
@@ -262,7 +248,7 @@ void PropertiesPane::handleResizeGesture(const std::string& name, int w, int h, 
     win->setUserSize(cw, ch);
     if (done) host_.setEditorSize(name, {cw, ch}, host_.editorHalf(name));
     layoutBlocks();
-    resolveFreeOverlaps(name);
+    if (snap_) resolveFreeOverlaps(name);
 }
 
 void PropertiesPane::setDragLayout(bool on) {
@@ -300,9 +286,25 @@ void PropertiesPane::detach(const std::string& name) {
     layoutBlocks();
 }
 
+void PropertiesPane::openDetached(const std::string& name) {
+    if (host_.model().byName(name) == nullptr) return;
+    if (auto fit = floating_.find(name); fit != floating_.end()) {
+        fit->second->toFront(true);
+        return;
+    }
+    if (windows_.count(name) == 0) detachedAlone_.insert(name);
+    openFor(name);
+    detach(name);
+}
+
 void PropertiesPane::redock(const std::string& name) {
     auto fit = floating_.find(name);
     if (fit == floating_.end()) return;
+    if (detachedAlone_.erase(name) > 0) {
+        host_.setEditorFloating(name, false, fit->second->getBounds());
+        closeFor(name);
+        return;
+    }
     const auto last = fit->second->getBounds();
     fit->second->releaseContent();
     floating_.erase(fit);
@@ -341,27 +343,6 @@ void PropertiesPane::moveInOrder(const std::string& name, int delta) {
         anim.animateComponent(win, target, 1.0f, 160, false, 1.0, 1.0);
     }
     setSelected(name);
-}
-
-void PropertiesPane::autoArrangeFree() {
-    if (mode_ != LayoutMode::Blocks) return;
-    ensureOrder();
-    const int avail = juce::jmax(200, viewport_.getMaximumVisibleWidth());
-    constexpr int gap = 8;
-    int x = gap, y = gap, rowH = 0;
-    for (const auto& n : order_) {
-        if (floating_.count(n)) continue;
-        auto* win = windows_.at(n).get();
-        win->layoutNatural();
-        const auto s = win->freeSize();
-        if (x > gap && x + s.x > avail) { x = gap; y += rowH + gap; rowH = 0; }
-        win->setTopLeftPosition(x, y);
-        placedFree_.insert(n);
-        host_.setEditorState(n, {x, y}, true);
-        x += s.x + gap;
-        rowH = juce::jmax(rowH, s.y);
-    }
-    updateSurfaceSize();
 }
 
 void PropertiesPane::closeFloatingForTest(const std::string& name) {

@@ -4,6 +4,7 @@
 #include <juce_gui_basics/juce_gui_basics.h>
 
 #include "gui/host/SettingsHost.h"
+#include "gui/sheet/SheetButton.h"
 
 namespace hum {
 
@@ -25,7 +26,7 @@ private:
     void commitPort();
 
     SettingsHost* host_;
-    juce::ToggleButton enable_;
+    SheetTick enable_;
     juce::Label portLabel_, status_;
     juce::TextEditor port_;
 };

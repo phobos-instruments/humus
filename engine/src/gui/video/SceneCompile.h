@@ -5,9 +5,15 @@
 
 #include <juce_opengl/juce_opengl.h>
 
+#include "core/video/GlslCore.h"
+#include "core/video/GlslNames.h"
 #include "gui/video/SceneAssemble.h"
 
 namespace hum {
+
+inline juce::String forThisContext(const juce::String& src, bool fragment) {
+    return juce::String(glslcore::upgrade(src.toStdString(), juce::OpenGLShaderProgram::getLanguageVersion(), fragment));
+}
 
 inline juce::StringArray undeclaredIdentifiers(const juce::String& log) {
     juce::StringArray names;
@@ -36,7 +42,8 @@ inline bool isAssignedTo(const juce::String& fragment, const juce::String& name)
     return false;
 }
 
-inline juce::String inferDeclaration(const juce::String& fragment, const juce::String& name) {
+inline juce::String inferDeclaration(const juce::String& whole, const juce::String& name) {
+    const juce::String fragment(glslnames::activeCode(whole.toStdString()));
     if (!isAssignedTo(fragment, name)) {
         if (name == "PI") return "#define PI 3.14159265358979\n";
         if (name == "TAU") return "#define TAU 6.28318530718\n";
@@ -47,17 +54,15 @@ inline juce::String inferDeclaration(const juce::String& fragment, const juce::S
         if (name == "iResolution") return "#define iResolution vec3(RENDERSIZE, 1.0)\n";
     }
     if (fragment.contains(name + "(")) return {};
-    for (const char* kw : {"float ", "int ", "bool ", "vec2 ", "vec3 ", "vec4 "}) {
-        const juce::String decl = juce::String(kw) + name;
-        for (int at = fragment.indexOf(decl); at >= 0;
-             at = fragment.indexOf(at + decl.length(), decl)) {
-            const int nl = fragment.substring(0, at).lastIndexOfChar('\n');
-            if (!fragment.substring(nl + 1, at).contains("//")) return {};
-        }
-    }
+    if (glslnames::declaresName(fragment.toStdString(), name.toStdString())) return {};
     if (fragment.contains("texture(" + name) || fragment.contains("texture2D(" + name))
         return "uniform sampler2D " + name + ";\n";
     juce::String type = "float";
+    if (const juce::String elsewhere(glslnames::typeDeclaredAnywhere(whole.toStdString(), name.toStdString()));
+        elsewhere.isNotEmpty() && !isAssignedTo(fragment, name))
+        return "uniform " + elsewhere + " " + name + ";\n";
+    if (const int width = glslnames::swizzleWidth(fragment.toStdString(), name.toStdString()); width > 1)
+        type = "vec" + juce::String(width);
     auto identCh = [](juce::juce_wchar c) {
         return juce::CharacterFunctions::isLetterOrDigit(c) || c == '_';
     };
@@ -139,8 +144,8 @@ compileScene(juce::OpenGLContext& ctx, const juce::String& fragment,
     for (int attempt = 0; attempt < 4; ++attempt) {
         if (finalSrc != nullptr) *finalSrc = src;
         auto p = std::make_unique<juce::OpenGLShaderProgram>(ctx);
-        if (p->addVertexShader(sceneVertexSrc())
-            && p->addFragmentShader(src.toRawUTF8()) && p->link()) {
+        if (p->addVertexShader(forThisContext(sceneVertexSrc(), false))
+            && p->addFragmentShader(forThisContext(src, true)) && p->link()) {
             if (err != nullptr) err->clear();
             return p;
         }

@@ -9,13 +9,13 @@
 #include "core/app/WindowGeometry.h"
 #include "core/plugins/BridgeClient.h"
 #include "core/plugins/BridgeWorker.h"
+#include "gui/common/Dialogs.h"
 #include "gui/plugins/clap/ClapFormat.h"
 #include "core/plugins/HelperLaunch.h"
 #include "gui/plugins/BridgeWorkerEditor.h"
 #include "core/plugins/PluginHost.h"
 #include "core/app/UiWatchdog.h"
 #include "io/AutosaveStore.h"
-#include "gui/assistant/AiClient.h"
 #include "gui/app/AppSettings.h"
 #include "gui/plugins/PluginGraveyard.h"
 #include "gui/plugins/PluginQuarantine.h"
@@ -29,6 +29,8 @@
 #include "gui/app/SplashWindow.h"
 #include "gui/common/Languages.h"
 #include "gui/common/Localisation.h"
+#include "gui/integrations/IntegrationsStore.h"
+#include "gui/integrations/OldAiSettings.h"
 #include "gui/app/NativeMac.h"
 #include "gui/app/StartWindow.h"
 #include "gui/app/WhatsNew.h"
@@ -107,7 +109,19 @@ public:
             juce::File::getSpecialLocation(juce::File::userMusicDirectory),
             juce::File::getSpecialLocation(juce::File::userDocumentsDirectory),
             appDataDir());
+        integrations::carryOverOldAiSettings();
+        integrations::IntegrationsStore::load();
 
+        if (const int bi = args.indexOf("--build-demo"); bi >= 0 && bi + 1 < args.size()) {
+            bootRouted_ = true;
+            showMainWindow();
+            const int si = args.indexOf("--demo-speed");
+            const double speed = si >= 0 && si + 1 < args.size() ? args[si + 1].getDoubleValue() : 1.0;
+            if (auto* mc = mainComponent())
+                mc->runBuildDemo(juce::File::getCurrentWorkingDirectory().getChildFile(args[bi + 1]),
+                                 speed > 0.0 ? speed : 1.0);
+            return;
+        }
         if (const int oi = args.indexOf("--open"); oi >= 0 && oi + 1 < args.size()) {
             bootRouted_ = true;
             showMainWindow();
@@ -222,13 +236,13 @@ public:
         if (!rep || rep->pluginClassRaw.isEmpty()) return;
         const juce::String display =
             rep->pluginClassRaw.upToFirstOccurrenceOf("?", false, false);
-        auto* aw = new juce::AlertWindow(
+        auto* aw = dialogs::alert(
             tr("main.humus-hung-last-time", "Humus hung last time"),
             tr("main.interface-active-when-hung",
                "{plugin}'s interface was active when Humus stopped responding.\n"
                "Quarantine its UI? (You can still open it explicitly.)",
                {{"plugin", display}}),
-            juce::MessageBoxIconType::WarningIcon);
+            juce::MessageBoxIconType::WarningIcon, nullptr);
         aw->addButton(tr("main.quarantine", "Quarantine"), 1, juce::KeyPress(juce::KeyPress::returnKey));
         aw->addButton(tr("main.ignore", "Ignore"), 0, juce::KeyPress(juce::KeyPress::escapeKey));
         aw->enterModalState(true, juce::ModalCallbackFunction::create(

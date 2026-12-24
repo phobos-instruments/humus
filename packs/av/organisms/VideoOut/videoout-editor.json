@@ -1,6 +1,6 @@
 {
   "width": 293,
-  "height": 224,
+  "height": 250,
   "controls": [
     {
       "type": "video-preview",
@@ -64,6 +64,39 @@
       "y": 191,
       "w": 269,
       "h": 24
+    },
+    {
+      "type": "combo",
+      "param": "Resolution",
+      "label": "",
+      "x": 12,
+      "y": 221,
+      "w": 130,
+      "h": 22,
+      "tooltip": "How many lines the picture is drawn with. Native draws it pixel for pixel at the size of the window or screen it is on; the others keep that shape and draw that many lines, fewer to spare the graphics card, more for a finer picture.",
+      "options": [
+        "Native",
+        "2160p",
+        "1440p",
+        "1080p",
+        "720p",
+        "540p"
+      ]
+    },
+    {
+      "type": "combo",
+      "param": "Scaling",
+      "label": "",
+      "x": 151,
+      "y": 221,
+      "w": 130,
+      "h": 22,
+      "tooltip": "How a picture of another shape meets the screen: stretched to it, whole inside it with black bars, or filling it with its edges cut off.",
+      "options": [
+        "Stretch",
+        "Fit",
+        "Fill"
+      ]
     }
   ]
 }

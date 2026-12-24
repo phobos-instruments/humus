@@ -10,27 +10,95 @@
           "min": 0.0,
           "max": 1.0,
           "def": 0.0,
-          "bool": true
+          "bool": true,
+          "hidden": true
         },
         {
           "name": "Hold",
           "min": 0.0,
           "max": 1.0,
           "def": 0.0,
-          "bool": true
+          "bool": true,
+          "hidden": true
         },
         {
           "name": "Length",
           "min": 0.0,
           "max": 6.0,
           "def": 4.0,
-          "enum": true
+          "enum": true,
+          "hidden": true
         },
         {
           "name": "Mix",
           "min": 0.0,
           "max": 1.0,
           "def": 1.0
+        },
+        {
+          "name": "Roll_1_8",
+          "min": 0.0,
+          "max": 1.0,
+          "def": 0.0,
+          "bool": true
+        },
+        {
+          "name": "Roll_1_4",
+          "min": 0.0,
+          "max": 1.0,
+          "def": 0.0,
+          "bool": true
+        },
+        {
+          "name": "Roll_1_2",
+          "min": 0.0,
+          "max": 1.0,
+          "def": 0.0,
+          "bool": true
+        },
+        {
+          "name": "Roll_1",
+          "min": 0.0,
+          "max": 1.0,
+          "def": 0.0,
+          "bool": true
+        },
+        {
+          "name": "Roll_2",
+          "min": 0.0,
+          "max": 1.0,
+          "def": 0.0,
+          "bool": true
+        },
+        {
+          "name": "Roll_4",
+          "min": 0.0,
+          "max": 1.0,
+          "def": 0.0,
+          "bool": true
+        },
+        {
+          "name": "RollLatch",
+          "min": 0.0,
+          "max": 1.0,
+          "def": 0.0,
+          "bool": true
+        },
+        {
+          "name": "Mode",
+          "min": 0.0,
+          "max": 1.0,
+          "def": 0.0,
+          "int": true,
+          "enum": true
+        },
+        {
+          "name": "Feel",
+          "min": 0.0,
+          "max": 2.0,
+          "def": 0.0,
+          "int": true,
+          "enum": true
         }
       ]
     }

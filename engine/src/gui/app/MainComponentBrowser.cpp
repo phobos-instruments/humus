@@ -17,6 +17,7 @@
 #include "gui/browser/SoundProbe.h"
 #include "gui/common/Localisation.h"
 #include "gui/editor/juce/JuceFilePicker.h"
+#include "gui/editor/files/BankFavourites.h"
 #include "gui/patcher/PatcherCanvas.h"
 #include "gui/properties/PropertiesPane.h"
 
@@ -64,7 +65,8 @@ void MainComponent::noteOpened(const juce::File& f) {
 
 browser::PlaceRoots MainComponent::browserRoots() const {
     browser::PlaceRoots roots{pathOf(userContentRoot()), pathOf(userPatchesDir()), pathOf(userRecordingsDir()),
-                              pathOf(userPresetsDir()), {}, pathOf(juce::File::getSpecialLocation(juce::File::userHomeDirectory))};
+                              pathOf(userPresetsDir()), {}, pathOf(juce::File::getSpecialLocation(juce::File::userHomeDirectory)),
+                              pathOf(userDownloadsDir())};
     auto add = [&](const juce::String& label, const juce::File& dir) {
         if (dir.isDirectory()) roots.computer.push_back({label.toStdString(), pathOf(dir)});
     };
@@ -176,6 +178,16 @@ void MainComponent::routeFilePicksToBrowser() {
         req.patterns = request.patterns;
         pickWithBrowser(req, [done](const std::vector<std::string>& paths) { if (done) done(paths); }, std::move(other));
         return true;
+    };
+    files::bankFavourites().has = [this](const std::string& path) {
+        return browserIndex().read([&path](const browser::FileIndex& i) {
+            const auto* e = i.find(path);
+            return e != nullptr && e->favourite;
+        });
+    };
+    files::bankFavourites().set = [this](const std::string& path, bool on) {
+        auto& index = browserIndex();
+        index.edit([&](browser::FileIndex& i) { i.setFavourite(path, on, index.now()); });
     };
 }
 

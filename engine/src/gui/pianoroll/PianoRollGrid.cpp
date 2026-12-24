@@ -99,8 +99,8 @@ void PianoRollEditor::paintGrid(juce::Graphics& g) {
     const int snap = snapTicks();
     for (int t = 0; t <= dur; t += snap) {
         const float x = geo.tickToX(t);
-        const bool bar = t % (4 * Pattern::kTicksPerBeat) == 0;
-        const bool beat = t % Pattern::kTicksPerBeat == 0;
+        const bool bar = t % geo.barTicks == 0;
+        const bool beat = t % geo.barTicks % geo.beatTicks == 0;
         g.setColour(bar ? Palette::border : beat ? Palette::border.withAlpha(alpha::mid)
                                                  : Palette::border.withAlpha(alpha::scrim));
         g.drawVerticalLine((int) x, (float) gridTop(), (float) bottom);

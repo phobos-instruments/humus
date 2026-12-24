@@ -127,6 +127,15 @@
       "h": 88
     },
     {
+      "type": "number-field",
+      "param": "Length",
+      "label": "Length",
+      "x": 427,
+      "y": 90,
+      "w": 110,
+      "h": 20
+    },
+    {
       "type": "swing",
       "x": 437,
       "y": 6,

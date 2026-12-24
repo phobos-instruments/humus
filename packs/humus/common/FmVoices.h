@@ -34,6 +34,7 @@ public:
 
     int sounding() const;
     int voiceCapacity() const { return chips_ * FmChip::kChannels; }
+    int chipsAwake() const;
 
 private:
     struct Slot {
@@ -48,6 +49,7 @@ private:
     void stop(int voice);
 
     std::array<FmChip, kMaxChips> chip_{};
+    std::array<bool, kMaxChips> resting_{};
     std::array<Slot, kMaxChips * FmChip::kChannels> slots_{};
     std::array<int, kMidiChannels> program_{};
     std::array<double, kMidiChannels> bendSemis_{};

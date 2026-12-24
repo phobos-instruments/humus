@@ -9,6 +9,13 @@
 
 namespace hum {
 
+int noteLaneCount(const std::string& className) {
+    int lanes = 0;
+    for (const auto& d : schemaFor(className))
+        if (d.name.rfind("Note_", 0) == 0) ++lanes;
+    return lanes;
+}
+
 const std::vector<ParamDesc>& schemaFor(const std::string& className) {
     static const std::vector<ParamDesc> empty;
     auto& packs = PackRegistry::instance();

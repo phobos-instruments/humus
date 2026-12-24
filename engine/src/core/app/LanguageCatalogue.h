@@ -20,6 +20,7 @@ std::vector<LanguageChoice> languageChoices(const std::vector<std::pair<std::str
 std::string packStringsPath(const std::string& packDir, const std::string& code);
 
 void addPackStrings(Catalogue& into, const std::vector<std::string>& packDirs, const std::string& code);
+void addIntegrationStrings(Catalogue& into, const std::vector<std::string>& integrationDirs, const std::string& code);
 
 std::vector<std::string> loadedPackDirs();
 

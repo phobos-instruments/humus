@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<humus-document version="1">
+  <patch>
+    <clock tempo="128.0" loop-start="0.0" loop-end="0.0" loop-enabled="0"/>
+    <contraption class="SoundOut" name="SoundOut">
+      <properties>
+        <property index="0" name="Channel">
+          <int>1</int>
+        </property>
+        <property index="1" name="Gain">
+          <double>1</double>
+        </property>
+        <property index="2" name="DcGuard">
+          <bool>1</bool>
+        </property>
+      </properties>
+      <presets current-preset-dirty="0"/>
+      <modulation-sources/>
+    </contraption>
+    <contraption class="ClockPseudoSP" name="Clock">
+      <properties/>
+      <presets current-preset-dirty="0"/>
+      <modulation-sources/>
+    </contraption>
+    <contraption class="Acid" name="Acid">
+      <properties>
+        <property index="0" name="Wave">
+          <enum>0</enum>
+        </property>
+        <property index="1" name="Cutoff">
+          <double>520</double>
+        </property>
+        <property index="2" name="Resonance">
+          <double>9.12</double>
+        </property>
+        <property index="3" name="EnvMod">
+          <double>0.7</double>
+        </property>
+        <property index="4" name="Decay">
+          <double>400</double>
+        </property>
+        <property index="5" name="Accent">
+          <double>0.8</double>
+        </property>
+        <property index="6" name="Glide">
+          <double>60</double>
+        </property>
+        <property index="7" name="Attack">
+          <double>3</double>
+        </property>
+        <property index="8" name="AmpDecay">
+          <double>1230</double>
+        </property>
+        <property index="9" name="AccentDecay">
+          <double>200</double>
+        </property>
+        <property index="10" name="FilterFM">
+          <double>0</double>
+        </property>
+        <property index="11" name="Track">
+          <double>0</double>
+        </property>
+        <property index="12" name="Sustain">
+          <double>0</double>
+        </property>
+        <property index="13" name="Squelch">
+          <double>0.8</double>
+        </property>
+        <property index="14" name="Velocity">
+          <double>0</double>
+        </property>
+        <property index="15" name="Punch">
+          <double>0.5</double>
+        </property>
+        <property index="16" name="Muffler">
+          <double>0</double>
+        </property>
+        <property index="17" name="Drive">
+          <double>0.2</double>
+        </property>
+        <property index="18" name="LfoWave">
+          <enum>0</enum>
+        </property>
+        <property index="19" name="LfoRate">
+          <double>2</double>
+        </property>
+        <property index="20" name="LfoDepth">
+          <double>0</double>
+        </property>
+        <property index="21" name="LfoSync">
+          <bool>0</bool>
+        </property>
+        <property index="22" name="LfoBeats">
+          <double>1</double>
+        </property>
+        <property index="23" name="Level">
+          <double>0.45</double>
+        </property>
+        <property index="24" name="BendRange">
+          <int>2</int>
+        </property>
+        <property index="-1" name="Pattern">
+          <pattern duration="768" matrix-resolution="1/16">
+            <pattern-channel channel-type="time-signatures">
+              <time-signature-timepoints>0&#9;4&#9;|&#9;4
+</time-signature-timepoints>
+            </pattern-channel>
+            <pattern-channel channel-type="note-events" start="0" length="384" loop="1" clip-id="1">0 33 10 127
+24 33 10 90
+36 45 10 90
+48 33 10 90
+72 36 10 127
+84 33 10 90
+108 31 14 90
+120 33 10 90
+144 40 10 127
+168 38 14 90
+180 36 10 90
+192 33 10 127
+216 45 10 90
+228 33 10 90
+252 36 10 90
+264 38 14 127
+276 40 10 90
+300 33 10 90
+312 43 10 127
+336 33 10 90
+348 33 10 90
+360 48 14 127
+372 45 10 90
+</pattern-channel>
+          </pattern>
+        </property>
+      </properties>
+      <presets current-preset-dirty="1" current-preset-name="Classic Squelch"
+               current-preset-source="shipped"/>
+      <modulation-sources/>
+    </contraption>
+    <audio-connection from="Acid" from-outlet="0" to="SoundOut" to-inlet="0"/>
+    <audio-connection from="Acid" from-outlet="0" to="SoundOut" to-inlet="1"/>
+  </patch>
+  <contraption-views>
+    <contraption-view contraption-name="SoundOut" patcher-x="310" patcher-y="126"/>
+    <contraption-view contraption-name="Clock" patcher-x="40" patcher-y="40"/>
+    <contraption-view contraption-name="Acid" patcher-x="310" patcher-y="40"/>
+  </contraption-views>
+  <automation-views/>
+  <performance-boxes/>
+  <annotations>
+    <note id="note-1" x="500" y="30" w="300" size="title">Acid line</note>
+    <note id="note-2" x="500" y="90" w="340" card="1">Press play, then open Acid.
+Try: turn Cutoff up slowly while it plays, then raise Resonance for more squelch.
+Try: Decay short for tight plucks, long for rubbery notes.
+Loud notes are accents and overlapping notes slide: edit the clip on the timeline to change the line.</note>
+  </annotations>
+</humus-document>

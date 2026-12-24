@@ -1,0 +1,62 @@
+{
+  "about": "Prompts this skill should handle: each one routes to it (assistant-skill-turn) and hum_assistant_eval --skill-prompts runs them on the suite's fixtures.",
+  "prompts": [
+    {
+      "id": "lost",
+      "split": "dev",
+      "fixture": "loud",
+      "ask": "the kick gets lost, balance the mix",
+      "checks": [
+        {
+          "no_clip": true
+        },
+        {
+          "kept": [
+            "Kick",
+            "Cicada",
+            "Acid"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "muddy",
+      "split": "dev",
+      "fixture": "loud",
+      "ask": "it sounds muddy, fix the mix",
+      "checks": [
+        {
+          "no_clip": true
+        },
+        {
+          "kept": [
+            "Kick",
+            "Cicada",
+            "Acid"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "headroom",
+      "split": "held",
+      "fixture": "loud",
+      "ask": "rebalance everything and leave some headroom",
+      "checks": [
+        {
+          "peak": [
+            0.2,
+            0.9
+          ]
+        },
+        {
+          "kept": [
+            "Kick",
+            "Cicada",
+            "Acid"
+          ]
+        }
+      ]
+    }
+  ]
+}

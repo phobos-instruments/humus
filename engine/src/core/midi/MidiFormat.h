@@ -4,14 +4,9 @@
 #include <string>
 
 #include "hum/dsp/DspMath.h"
+#include "hum/dsp/KeyEstimate.h"
 
 namespace hum {
-
-inline const char* pitchClassName(int note) {
-    static const char* kNames[12] = {"C",  "C#", "D",  "D#", "E",  "F",
-                                     "F#", "G",  "G#", "A",  "A#", "B"};
-    return kNames[((note % 12) + 12) % 12];
-}
 
 inline bool isBlackKey(int note) {
     switch (((note % 12) + 12) % 12) {

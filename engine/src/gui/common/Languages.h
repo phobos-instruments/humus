@@ -3,6 +3,7 @@
 #pragma once
 #include <memory>
 #include <string>
+#include <vector>
 
 #include <BinaryData.h>
 #include <juce_core/juce_core.h>
@@ -62,9 +63,17 @@ inline juce::Array<Language> available() {
     return out;
 }
 
+inline std::vector<std::string> installedIntegrationDirs() {
+    std::vector<std::string> out;
+    for (const auto& dir : integrationsDir().findChildFiles(juce::File::findDirectories, false))
+        out.push_back(pathOf(dir));
+    return out;
+}
+
 inline Catalogue catalogueFor(const juce::String& code) {
     auto catalogue = Catalogue::fromPo(interfaceText(code));
     addPackStrings(catalogue, loadedPackDirs(), code.toStdString());
+    addIntegrationStrings(catalogue, installedIntegrationDirs(), code.toStdString());
     return catalogue;
 }
 

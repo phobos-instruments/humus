@@ -1,0 +1,56 @@
+{
+  "about": "Prompts this skill should handle: each one routes to it (assistant-skill-turn) and hum_assistant_eval --skill-prompts runs them on the suite's fixtures.",
+  "prompts": [
+    {
+      "id": "knob",
+      "split": "dev",
+      "fixture": "beat",
+      "ask": "what does the resonance knob do on the bass",
+      "checks": [
+        {
+          "unchanged": true
+        },
+        {
+          "reply_any": [
+            "resonance",
+            "peak",
+            "filter"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "controls",
+      "split": "dev",
+      "fixture": "beat",
+      "ask": "which controls of the Acid box matter most",
+      "checks": [
+        {
+          "unchanged": true
+        },
+        {
+          "reply_any": [
+            "cutoff",
+            "resonance"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dial",
+      "split": "held",
+      "fixture": "beat",
+      "ask": "explain the decay setting on the kick",
+      "checks": [
+        {
+          "unchanged": true
+        },
+        {
+          "reply_any": [
+            "decay"
+          ]
+        }
+      ]
+    }
+  ]
+}

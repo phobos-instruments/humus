@@ -32,6 +32,12 @@ std::vector<const Entry*> under(const FileIndex& index, const std::string& dir) 
     return out;
 }
 
+bool holdsDownloads(const FileIndex& index, const std::string& dir) {
+    if (dir.empty()) return false;
+    if (std::error_code ec; std::filesystem::is_directory(utf8Path(dir), ec)) return true;
+    return !under(index, dir).empty();
+}
+
 Place placeOf(Place::Type type, std::string path = {}, std::string name = {}) {
     Place p;
     p.type = type;
@@ -80,7 +86,8 @@ const char* shelfFor(Kind kind) {
 std::vector<Kind> kindsHeldBy(const Place& place) {
     switch (place.type) {
         case Place::Type::Projects: return {Kind::Project, Kind::Patch};
-        case Place::Type::Recordings: return {Kind::Sound, Kind::Video};
+        case Place::Type::Recordings:
+        case Place::Type::Downloads: return {Kind::Sound, Kind::Video};
         case Place::Type::Presets: return {Kind::Preset};
         case Place::Type::Shelf:
             for (const auto& s : libraryShelves())
@@ -115,6 +122,8 @@ std::vector<SidebarItem> sidebarFor(const FileIndex& index, const PlaceRoots& ro
     for (const auto& s : libraryShelves())
         add(S::Library, placeOf(Place::Type::Shelf, join(roots.library, s.folder), s.folder), s.folder);
     add(S::Yours, placeOf(Place::Type::Recordings, roots.recordings), "Recordings");
+    if (holdsDownloads(index, roots.downloads))
+        add(S::Yours, placeOf(Place::Type::Downloads, roots.downloads), "Downloads");
     add(S::Yours, placeOf(Place::Type::Presets, roots.presets), "Presets");
     for (const auto& f : roots.computer) add(S::Computer, placeOf(Place::Type::Folder, f.path, f.label), f.label);
     for (const auto& dir : index.pinned())

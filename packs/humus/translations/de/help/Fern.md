@@ -8,7 +8,7 @@ Body, Damp und Drive sitzen in der Feedback-Schleife, also wirken sie bei jedem 
 
 **Mode** Stereo hält jede Seite für sich. Ping-pong kreuzt das Feedback, sodass jede Wiederholung auf der jeweils anderen Seite landet.
 
-**Time** Delay-Zeit in Millisekunden. Wird ignoriert, solange Sync an ist.
+**Time** Delay-Zeit in Millisekunden. Wird ignoriert, solange Sync an ist. Tippe Tap im Takt der Musik, und Time übernimmt den Abstand zwischen deinen Tipps und schaltet Sync aus.
 
 **Sync** Koppelt die Zeit an den Transport statt an Millisekunden.
 

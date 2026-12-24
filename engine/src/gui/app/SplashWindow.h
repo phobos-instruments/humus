@@ -24,9 +24,6 @@ class SplashWindow : public juce::Component, private juce::Timer {
 public:
     explicit SplashWindow(std::function<void()> onDone) : onDone_(std::move(onDone)) {
         PluginHost::instance().restoreKnownListFromXml(pluginListStore::load());
-        pruneMissing();
-        baseCount_ = PluginHost::instance().knownPlugins().getNumTypes();
-
         scanner_ = std::make_unique<PluginScanner>(PluginHost::instance());
         scanner_->setSubprocessExe(
             juce::File::getSpecialLocation(juce::File::currentExecutableFile));
@@ -34,6 +31,8 @@ public:
         extra.addLines(AppSettings::instance().getString("plugins.searchPaths"));
         extra.removeEmptyStrings(true);
         scanner_->start(extra, {});
+        scanner_->dropVanished();
+        baseCount_ = PluginHost::instance().knownPlugins().getNumTypes();
         if (AppSettings::instance().getInt("plugins.skipVersion", 1) < 2) {
             juce::StringArray keep, cur;
             cur.addLines(AppSettings::instance().getString("plugins.scanSkip", ""));
@@ -107,14 +106,6 @@ private:
 
     juce::Rectangle<int> skipBounds() const {
         return {getWidth() - 64, getHeight() - 28, 44, 20};
-    }
-
-    static void pruneMissing() {
-        auto& kp = PluginHost::instance().knownPlugins();
-        for (const auto& d : kp.getTypes())
-            if (d.fileOrIdentifier.startsWithChar('/')
-                && !juce::File(d.fileOrIdentifier).exists())
-                kp.removeType(d);
     }
 
     void finishScan() {

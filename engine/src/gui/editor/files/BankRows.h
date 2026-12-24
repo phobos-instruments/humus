@@ -18,24 +18,28 @@ struct BankRow {
     bool recent = false;
     bool missing = false;
     std::string detail;
+    std::string file;
+    bool favourite = false;
 };
 
 inline bool bankRowForgettable(const BankRow& row) {
     return row.missing || row.source == BankSource::Imported;
 }
 
-enum class BankBucket { All, Recent, Yours, Imported, Bundled, Pack, Factory, Missing };
+enum class BankBucket { All, Favourites, Recent, Yours, Imported, Bundled, Pack, Factory, Missing };
 
 inline const std::vector<BankBucket>& bankBucketOrder() {
     static const std::vector<BankBucket> all = {
-        BankBucket::All,     BankBucket::Recent,  BankBucket::Yours,   BankBucket::Imported,
-        BankBucket::Bundled, BankBucket::Pack,    BankBucket::Factory, BankBucket::Missing};
+        BankBucket::All,      BankBucket::Favourites, BankBucket::Recent,  BankBucket::Yours,
+        BankBucket::Imported, BankBucket::Bundled,    BankBucket::Pack,    BankBucket::Factory,
+        BankBucket::Missing};
     return all;
 }
 
 inline bool bankRowIn(const BankRow& row, BankBucket bucket) {
     switch (bucket) {
         case BankBucket::All:      return true;
+        case BankBucket::Favourites: return row.favourite && !row.missing;
         case BankBucket::Recent:   return row.recent && !row.missing;
         case BankBucket::Missing:  return row.missing;
         case BankBucket::Yours:    return !row.missing && row.source == BankSource::Yours;
@@ -50,6 +54,7 @@ inline bool bankRowIn(const BankRow& row, BankBucket bucket) {
 inline std::string bankBucketName(BankBucket bucket) {
     switch (bucket) {
         case BankBucket::All:      return "All";
+        case BankBucket::Favourites: return "Favourites";
         case BankBucket::Recent:   return "Recent";
         case BankBucket::Yours:    return "Yours";
         case BankBucket::Imported: return "Imported";

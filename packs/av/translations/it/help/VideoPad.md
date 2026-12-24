@@ -13,7 +13,7 @@ La riga superiore sotto ogni immagine è l'intero nastro, con il tratto da In a 
 
 ## Parametri
 
-**File1** La clip del pad 1, e così via da 2 a 8.
+**File1** La clip del pad 1, e così via da 2 a 8. Anche una GIF animata si riproduce come una clip, per ora non su Windows.
 
 **Launch1** Lancia il pad 1. Momentaneo; fai clic destro su un pad e scegli Controllo lancio per mapparlo, e così via da 2 a 8.
 

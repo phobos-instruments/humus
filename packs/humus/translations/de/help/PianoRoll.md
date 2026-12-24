@@ -10,7 +10,9 @@ Zeiger wählt aus und verschiebt, Zeichnen erstellt, Schere teilt, Radierer wisc
 
 ## Parameter
 
-**Bars** Die Clip-Länge in Takten.
+**Bars** Die Clip-Länge in Takten, von 1 bis 64, in Takten der Meter-Einstellung der Rolle.
+
+**Meter** Die Taktart eines Takts in dieser Rolle, das Feld neben Bars: Song folgt der Taktart des Songs, oder wähl eine eigene, von 2/4 bis 15/8, für Figuren in 5/4, 7/8 oder 11/8 über einem Song in 4/4. Ein Wechsel behält die Zahl der Takte, sodass vier Takte 4/4 zu vier Takten 7/8 werden; Raster und Taktnummern folgen.
 
 **Channel** Der MIDI-Kanal, auf dem die Noten hinausgehen.
 

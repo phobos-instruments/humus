@@ -12,6 +12,9 @@ struct ParamDesc {
     double min = 0.0;
     double max = 1.0;
     double def = 0.0;
+    bool hasAbsent = false;
+    double absent = 0.0;
+    bool freshOnReclass = false;
     bool isBool = false;
     bool isEnum = false;
     bool isInt = false;
@@ -40,9 +43,12 @@ struct ParamDesc {
     double rollLow() const { return rollSpanned ? std::clamp(rollMin, min, max) : min; }
     double rollHigh() const { return rollSpanned ? std::clamp(rollMax, rollLow(), max) : max; }
     bool offered() const { return !namedInlet && !handOverInlet && !hidden; }
+    bool isNoteValue() const { return !isText && !isRange && !text.empty(); }
     std::string unit;
+    std::string gridTemplate;
 };
 
 const std::vector<ParamDesc>& schemaFor(const std::string& className);
+int noteLaneCount(const std::string& className);
 
 }

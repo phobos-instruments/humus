@@ -7,6 +7,7 @@
 #include "core/params/ParamSchema.h"
 #include "core/params/ParamUnit.h"
 #include "core/plugins/PluginNode.h"
+#include "core/plugins/PluginParamLabel.h"
 
 namespace hum {
 
@@ -222,6 +223,22 @@ void ParameterControlView::followPluginTouch() {
     const auto& schema = schemaFor(cm->classRaw);
     if (index < (int) schema.size() && schema[(size_t) index].name != selectedParam())
         selectParam(organism, schema[(size_t) index].name);
+}
+
+std::string ParameterControlView::shownParam(const std::string& param) {
+    const auto organism = selectedOrganism();
+    const auto* cm = host_.model().byName(organism);
+    if (cm == nullptr) return param;
+    return shownParamName(host_.pluginNodeFor(organism), schemaFor(cm->classRaw), param);
+}
+
+void ParameterControlView::followPluginLabels() {
+    const auto organism = selectedOrganism();
+    auto* node = organism.empty() ? nullptr : host_.pluginNodeFor(organism);
+    const unsigned stamp = node != nullptr ? node->labelStamp() : 0;
+    if (stamp == labelsSeen_) return;
+    labelsSeen_ = stamp;
+    params_.repaint();
 }
 
 }

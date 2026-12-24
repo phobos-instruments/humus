@@ -7,34 +7,57 @@
 
 #include <cstdlib>
 
+#import <objc/message.h>
+#import <objc/runtime.h>
+
+#define JUCE_CORE_INCLUDE_OBJC_HELPERS 1
 #include <juce_gui_basics/juce_gui_basics.h>
 #include <juce_gui_extra/juce_gui_extra.h>
 
-@interface HumusEmbeddedClipView : NSView
-@end
+namespace {
 
-@implementation HumusEmbeddedClipView
-- (BOOL)isFlipped { return YES; }
-- (NSView*)hitTest:(NSPoint)point {
-    NSView* v = [super hitTest:point];
-    return v == self ? nil : v;
-}
-@end
+struct ClipViewClass : juce::ObjCClass<NSView> {
+    ClipViewClass() : ObjCClass("HumusEmbeddedClipView_") {
+        addMethod(@selector(isFlipped), [](id, SEL) -> BOOL { return YES; });
+        addMethod(@selector(hitTest:), [](id self, SEL sel, NSPoint point) -> NSView* {
+            NSView* v = sendSuperclassMessage<NSView*>(self, sel, point);
+            return v == self ? nil : v;
+        });
+        registerClass();
+    }
+};
 
 // Under the plugin view only: a whole-container background blanked every JUCE-painted box around the editor.
-@interface HumusEmbedBackplate : NSView
-@end
+struct BackplateClass : juce::ObjCClass<NSView> {
+    BackplateClass() : ObjCClass("HumusEmbedBackplate_") {
+        addMethod(@selector(hitTest:), [](id, SEL, NSPoint) -> NSView* { return nil; });
+        registerClass();
+    }
+};
 
-@implementation HumusEmbedBackplate
-- (NSView*)hitTest:(NSPoint)point { (void) point; return nil; }
-@end
+struct ProbeViewClass : juce::ObjCClass<NSView> {
+    ProbeViewClass() : ObjCClass("HumusEmbedProbeView_") {
+        addMethod(@selector(isFlipped), [](id, SEL) -> BOOL { return YES; });
+        registerClass();
+    }
+};
 
-@interface HumusEmbedProbeView : NSView
-@end
+Class clipViewClass() {
+    static ClipViewClass made;
+    return made.cls;
+}
 
-@implementation HumusEmbedProbeView
-- (BOOL)isFlipped { return YES; }
-@end
+Class backplateClass() {
+    static BackplateClass made;
+    return made.cls;
+}
+
+Class probeViewClass() {
+    static ProbeViewClass made;
+    return made.cls;
+}
+
+}
 
 namespace hum {
 
@@ -75,7 +98,7 @@ bool embeddedClipUpdate(juce::Component& editor, juce::ComponentPeer& peer,
     NSView* peerView = (__bridge NSView*) peer.getNativeHandle();
     if (!peerView) return true;
 
-    auto* clip = (HumusEmbeddedClipView*) handle;
+    auto* clip = (NSView*) handle;
     if (clip && plugin.superview != clip) {
         [clip removeFromSuperview];
         [clip release];
@@ -86,7 +109,7 @@ bool embeddedClipUpdate(juce::Component& editor, juce::ComponentPeer& peer,
     if (!clip && (peerView.window == nil || plugin.window != peerView.window))
         return true;
     if (!clip) {
-        clip = [[HumusEmbeddedClipView alloc] initWithFrame:NSZeroRect];
+        clip = [[clipViewClass() alloc] initWithFrame:NSZeroRect];
         clip.wantsLayer = YES;
         // macOS 14+ re-syncs masksToBounds from clipsToBounds on every layout pass, clobbering a bare masksToBounds=YES.
         if (@available(macOS 14.0, *)) clip.clipsToBounds = YES;
@@ -97,14 +120,14 @@ bool embeddedClipUpdate(juce::Component& editor, juce::ComponentPeer& peer,
     }
     if (clip.hidden) [clip setHidden:NO];
     {
-        HumusEmbedBackplate* plate = nil;
+        NSView* plate = nil;
         for (NSView* s in clip.subviews)
-            if ([s isKindOfClass:[HumusEmbedBackplate class]]) {
-                plate = (HumusEmbedBackplate*) s;
+            if ([s isKindOfClass:backplateClass()]) {
+                plate = s;
                 break;
             }
         if (!plate) {
-            plate = [[HumusEmbedBackplate alloc] initWithFrame:NSZeroRect];
+            plate = [[backplateClass() alloc] initWithFrame:NSZeroRect];
             plate.wantsLayer = YES;
             CGColorRef bg = CGColorCreateSRGB(background.getFloatRed(),
                                               background.getFloatGreen(),
@@ -149,7 +172,7 @@ bool embeddedHitLocal(juce::Component& editor, juce::ComponentPeer& peer,
 }
 
 void* embeddedProbeViewMake(int w, int h) {
-    return (void*) [[HumusEmbedProbeView alloc] initWithFrame:NSMakeRect(0, 0, w, h)];
+    return (void*) [[probeViewClass() alloc] initWithFrame:NSMakeRect(0, 0, w, h)];
 }
 
 void embeddedProbeViewRelease(void* view) {
@@ -157,7 +180,7 @@ void embeddedProbeViewRelease(void* view) {
 }
 
 bool embeddedClipHide(void*& handle) {
-    auto* clip = (HumusEmbeddedClipView*) handle;
+    auto* clip = (NSView*) handle;
     if (!clip) return false;
     if (!clip.hidden) [clip setHidden:YES];
     return true;
@@ -165,7 +188,7 @@ bool embeddedClipHide(void*& handle) {
 
 // JUCE teardown expects the plugin view as a direct peer child; across windows it stays in the container.
 void embeddedClipRemove(juce::Component& editor, juce::ComponentPeer* peer, void*& handle) {
-    auto* clip = (HumusEmbeddedClipView*) handle;
+    auto* clip = (NSView*) handle;
     if (!clip) return;
     NSView* plugin = findPluginNSView(editor);
     NSView* peerView = peer ? (__bridge NSView*) peer->getNativeHandle() : nil;
@@ -225,7 +248,7 @@ juce::String embeddedDebugViewTree(juce::Component& editor) {
 juce::Rectangle<int> embeddedEffectiveFrame(juce::Component& editor) {
     NSView* v = findPluginNSView(editor);
     if (!v) return {};
-    NSView* painted = [v.superview isKindOfClass:[HumusEmbeddedClipView class]]
+    NSView* painted = [v.superview isKindOfClass:clipViewClass()]
                           ? v.superview : v;
     if (painted.hiddenOrHasHiddenAncestor) return {};
     const NSRect f = painted.frame;
@@ -236,7 +259,7 @@ juce::Rectangle<int> embeddedEffectiveFrame(juce::Component& editor) {
 // Probe only after the run loop has spun: AppKit re-syncs masksToBounds on layout passes.
 bool embeddedClipIsMasking(juce::Component& editor) {
     NSView* v = findPluginNSView(editor);
-    if (!v || ![v.superview isKindOfClass:[HumusEmbeddedClipView class]]) return false;
+    if (!v || ![v.superview isKindOfClass:clipViewClass()]) return false;
     return v.superview.layer != nil && v.superview.layer.masksToBounds;
 }
 

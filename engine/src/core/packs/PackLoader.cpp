@@ -156,10 +156,9 @@ bool PackLoader::installHumpack(const juce::File& bundle, std::string& error) {
 
     PackManifest pm;
     {
-        const int idx = zip.getIndexOfFileName("pack.json");
-        if (idx < 0) { error = "bundle has no pack.json"; return false; }
-        std::unique_ptr<juce::InputStream> in(zip.createStreamForEntry(idx));
-        if (!in || !parsePackManifest(in->readEntireStreamAsString().toStdString(), pm)) {
+        std::string text;
+        if (zip.getIndexOfFileName("pack.json") < 0) { error = "bundle has no pack.json"; return false; }
+        if (!readZipText(zip, "pack.json", text) || !parsePackManifest(text, pm)) {
             error = "bundle pack.json is malformed";
             return false;
         }
@@ -173,8 +172,22 @@ bool PackLoader::installHumpack(const juce::File& bundle, std::string& error) {
     }
 
     const auto dest = userPacksDir().getChildFile(juce::String(pm.id));
-    const auto stage = userPacksDir().getChildFile("." + juce::String(pm.id) + ".staging");
-    const auto retired = userPacksDir().getChildFile("." + juce::String(pm.id) + ".old");
+    return swapInZip(zip, dest, [&](std::string& e) { return loadPackDir(pathOf(dest), e); }, error);
+}
+
+bool PackLoader::readZipText(juce::ZipFile& zip, const juce::String& entry, std::string& text) {
+    const int idx = zip.getIndexOfFileName(entry);
+    if (idx < 0) return false;
+    std::unique_ptr<juce::InputStream> in(zip.createStreamForEntry(idx));
+    if (!in) return false;
+    text = in->readEntireStreamAsString().toStdString();
+    return true;
+}
+
+bool PackLoader::swapInZip(juce::ZipFile& zip, const juce::File& dest,
+                           const std::function<bool(std::string&)>& activate, std::string& error) {
+    const auto stage = dest.getSiblingFile("." + dest.getFileName() + ".staging");
+    const auto retired = dest.getSiblingFile("." + dest.getFileName() + ".old");
     stage.deleteRecursively();
     retired.deleteRecursively();
     if (!stage.createDirectory()) { error = "cannot create the staging directory"; return false; }
@@ -194,8 +207,7 @@ bool PackLoader::installHumpack(const juce::File& bundle, std::string& error) {
         error = "cannot move the new install into place";
         return false;
     }
-
-    if (!loadPackDir(dest.getFullPathName().toStdString(), error)) {
+    if (!activate(error)) {
         dest.deleteRecursively();
         retired.moveFileTo(dest);
         return false;

@@ -38,6 +38,7 @@ void Helix::runStrand(int t, float inL, float inR, int n, int numSamples, bool f
         if (s.recCount < maxLoopSamples_) {
             s.buf[0][(size_t) s.recCount] = inL;
             s.buf[1][(size_t) s.recCount] = inR;
+            touch(s);
             markPeak(s, s.recCount, inL, inR);
             if (++s.recCount >= maxLoopSamples_) closeLoop(s, 0, true);
         }
@@ -110,6 +111,7 @@ void Helix::writeDub(Strand& s, std::int64_t index, float l, float r) {
         snapshotAhead(s, s.dubWritten + 1);
         s.buf[0][j] = (float) (s.buf[0][j] * decay_) + l;
         s.buf[1][j] = (float) (s.buf[1][j] * decay_) + r;
+        touch(s);
         markPeak(s, (std::int64_t) j, s.buf[0][j], s.buf[1][j]);
         ++s.dubWritten;
     }

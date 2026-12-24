@@ -78,4 +78,10 @@ Groove resolve(const Params& params, const Xport& transport, int ownGridTicks) {
     return {params.get("Swing", 0.0), ownGridTicks};
 }
 
+template <class Params, class Xport>
+Groove resolveForSteps(const Params& params, const Xport& transport, int stepTicks) {
+    if (tripletStep(stepTicks) && params.get("SwingTriplets", 0.0) < 0.5) return {0.0, stepTicks};
+    return resolve(params, transport, stepTicks);
+}
+
 }

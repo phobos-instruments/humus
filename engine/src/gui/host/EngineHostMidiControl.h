@@ -56,6 +56,10 @@ public:
     int portForDevice(const std::string& device) const override;
     std::vector<std::string> inputDevices() const override;
     void clearLastCC() override;
+    void setLearning(bool on) override;
+    bool learning() const override;
+    std::shared_ptr<const MidiHold> holdTargets(const std::string& organism,
+                                                std::vector<std::string> params) override;
     int  sourceValue(int source) const override;
     std::vector<int> heldNotes(int except) const override;
     std::vector<int> recentValues(int source, double sinceMs) const override;

@@ -7,6 +7,8 @@
 #include "gui/app/AppSettings.h"
 #include "gui/common/Languages.h"
 #include "gui/common/Localisation.h"
+#include "gui/common/ScrollDirection.h"
+#include "gui/host/NewCords.h"
 #include "gui/patcher/PickerLauncher.h"
 #include "gui/settings/ThemeStore.h"
 
@@ -30,10 +32,16 @@ const RoleName kRoleNames[9] = {{"settings.role-background", "Background"},
 AppearanceSettingsView::AppearanceSettingsView(std::function<void()> onAppearanceChanged)
     : onAppearanceChanged_(std::move(onAppearanceChanged)) {
     title_.setText(tr("settings.graphics-and-ui", "Graphics & UI"), juce::dontSendNotification);
-    title_.setFont(juce::FontOptions(16.0f).withStyle("Bold"));
+    sheet::styleTitle(title_);
     addAndMakeVisible(title_);
+    about_.setText(tr("settings.graphics-about", "How Humus looks: its colours, its language and how you add boxes."),
+                   juce::dontSendNotification);
+    sheet::styleNote(about_);
+    about_.setJustificationType(juce::Justification::topLeft);
+    addAndMakeVisible(about_);
 
     themeLabel_.setText(tr("settings.theme", "Theme"), juce::dontSendNotification);
+    sheet::styleLabel(themeLabel_);
     addAndMakeVisible(themeLabel_);
     rebuildThemeCombo();
     addAndMakeVisible(themeCombo_);
@@ -68,7 +76,7 @@ AppearanceSettingsView::AppearanceSettingsView(std::function<void()> onAppearanc
         swatchLabels_[(size_t) r] = std::make_unique<juce::Label>();
         swatchLabels_[(size_t) r]->setText(tr(kRoleNames[r].key, kRoleNames[r].name),
                                           juce::dontSendNotification);
-        swatchLabels_[(size_t) r]->setFont(juce::FontOptions(12.0f));
+        sheet::styleNote(*swatchLabels_[(size_t) r]);
         addAndMakeVisible(*swatchLabels_[(size_t) r]);
 
         swatches_[(size_t) r] = std::make_unique<ColourSwatch>();
@@ -113,6 +121,7 @@ AppearanceSettingsView::AppearanceSettingsView(std::function<void()> onAppearanc
 
     auto setupAdj = [this](juce::Slider& sl, juce::Label& lab, const juce::String& name) {
         lab.setText(name, juce::dontSendNotification);
+        sheet::styleLabel(lab);
         addAndMakeVisible(lab);
         sl.setRange(-1.0, 1.0, 0.01);
         sl.setSliderStyle(juce::Slider::LinearHorizontal);
@@ -132,6 +141,7 @@ AppearanceSettingsView::AppearanceSettingsView(std::function<void()> onAppearanc
         pushAppearance();
     };
     languageLabel_.setText(tr("settings.language", "Language"), juce::dontSendNotification);
+    sheet::styleLabel(languageLabel_);
     addAndMakeVisible(languageLabel_);
     languageCombo_.addItem(tr("settings.english", "English"), 1);
     {
@@ -161,7 +171,10 @@ AppearanceSettingsView::AppearanceSettingsView(std::function<void()> onAppearanc
         AppSettings::instance().set("ui.flowLights", flowLights_.getToggleState() ? 1 : 0);
     };
 
+    buildScrollChoice();
+
     menuStyleLabel_.setText(tr("settings.creation-menus", "Creation menus"), juce::dontSendNotification);
+    sheet::styleHead(menuStyleLabel_);
     addAndMakeVisible(menuStyleLabel_);
     modernCard_.modern = true;
     classicCard_.selected = !modernMenusEnabled();
@@ -170,6 +183,7 @@ AppearanceSettingsView::AppearanceSettingsView(std::function<void()> onAppearanc
     modernCard_.onSelect = [this] { applyMenuStyle(true); };
     addAndMakeVisible(classicCard_);
     addAndMakeVisible(modernCard_);
+    buildCordStyle();
 
     brightness_.onDragStart = contrast_.onDragStart = [] { AppSettings::instance().beginBatch(); };
     brightness_.onDragEnd   = contrast_.onDragEnd   = [] { AppSettings::instance().endBatch(); };
@@ -182,6 +196,27 @@ void AppearanceSettingsView::applyMenuStyle(bool modern) {
     modernCard_.selected = modern;
     classicCard_.repaint();
     modernCard_.repaint();
+}
+
+void AppearanceSettingsView::buildCordStyle() {
+    cordStyleLabel_.setText(tr("settings.new-cords", "New cords"), juce::dontSendNotification);
+    sheet::styleHead(cordStyleLabel_);
+    addAndMakeVisible(cordStyleLabel_);
+    for (auto& card : cordCards_) {
+        card.onSelect = [this, style = card.style()] {
+            chooseCordStyle(style);
+            showCordStyle();
+        };
+        addAndMakeVisible(card);
+    }
+    showCordStyle();
+}
+
+void AppearanceSettingsView::showCordStyle() {
+    for (auto& card : cordCards_) {
+        card.selected = card.style() == chosenCordStyle();
+        card.repaint();
+    }
 }
 
 void AppearanceSettingsView::rebuildThemeCombo() {
@@ -239,58 +274,21 @@ void AppearanceSettingsView::setSwatches(const ThemeColours& c) {
     }
 }
 
-void AppearanceSettingsView::resized() {
-    auto panel = getLocalBounds().reduced(16, 12);
-    title_.setBounds(panel.removeFromTop(26));
-    panel.removeFromTop(8);
-
-    auto themeRow = panel.removeFromTop(26);
-    themeLabel_.setBounds(themeRow.removeFromLeft(70));
-    themeCombo_.setBounds(themeRow.removeFromLeft(220));
-    themeRow.removeFromLeft(8);
-    rollThemeBtn_.setBounds(themeRow.removeFromLeft(90));
-    panel.removeFromTop(12);
-
-    constexpr int cols = 3, cellW = 124, labelH = 16, swatchH = 22, cellH = labelH + swatchH + 8;
-    auto gridTop = panel.removeFromTop((kNumRoles + cols - 1) / cols * cellH);
-    for (int r = 0; r < kNumRoles; ++r) {
-        int col = r % cols, rowIdx = r / cols;
-        juce::Rectangle<int> cell(gridTop.getX() + col * cellW, gridTop.getY() + rowIdx * cellH,
-                                  cellW - 10, cellH - 6);
-        swatchLabels_[(size_t) r]->setBounds(cell.removeFromTop(labelH));
-        swatches_[(size_t) r]->setBounds(cell.removeFromTop(swatchH));
-    }
-    panel.removeFromTop(6);
-    auto btnRow = panel.removeFromTop(26);
-    saveCustomBtn_.setBounds(btnRow.removeFromLeft(140));
-    btnRow.removeFromLeft(8);
-    deleteThemeBtn_.setBounds(btnRow.removeFromLeft(120));
-    btnRow.removeFromLeft(8);
-    exportThemeBtn_.setBounds(btnRow.removeFromLeft(90));
-    btnRow.removeFromLeft(8);
-    importThemeBtn_.setBounds(btnRow.removeFromLeft(90));
-    panel.removeFromTop(14);
-
-    auto brightRow = panel.removeFromTop(26);
-    brightnessLabel_.setBounds(brightRow.removeFromLeft(80));
-    brightness_.setBounds(brightRow.removeFromLeft(360));
-    panel.removeFromTop(8);
-    auto contrastRow = panel.removeFromTop(26);
-    contrastLabel_.setBounds(contrastRow.removeFromLeft(80));
-    contrast_.setBounds(contrastRow.removeFromLeft(360));
-    panel.removeFromTop(8);
-    auto langRow = panel.removeFromTop(26);
-    languageLabel_.setBounds(langRow.removeFromLeft(80));
-    languageCombo_.setBounds(langRow.removeFromLeft(220));
-    panel.removeFromTop(10);
-    flowLights_.setBounds(panel.removeFromTop(24).removeFromLeft(kA4Hz));
-    panel.removeFromTop(10);
-    menuStyleLabel_.setBounds(panel.removeFromTop(18));
-    panel.removeFromTop(4);
-    auto cardRow = panel.removeFromTop(juce::jmax(84, panel.getHeight()));
-    classicCard_.setBounds(cardRow.removeFromLeft(240));
-    cardRow.removeFromLeft(10);
-    modernCard_.setBounds(cardRow.removeFromLeft(240));
+void AppearanceSettingsView::buildScrollChoice() {
+    scrollLabel_.setText(tr("settings.scrolling", "Scrolling"), juce::dontSendNotification);
+    sheet::styleLabel(scrollLabel_);
+    addAndMakeVisible(scrollLabel_);
+    scrollCombo_.addItem(tr("settings.scroll-follow-system", "Follow the system"), 1);
+    scrollCombo_.addItem(tr("settings.scroll-natural", "Natural"), 2);
+    scrollCombo_.addItem(tr("settings.scroll-standard", "Standard"), 3);
+    scrollCombo_.setSelectedId((int) scrolling::chosen() + 1, juce::dontSendNotification);
+    scrollCombo_.setTooltip(tr("settings.scrolling-tip",
+                               "Which way a swipe or the wheel moves the Patcher, the Properties pane and the Timeline. "
+                               "Natural moves the page with your fingers, Standard moves it the other way."));
+    scrollCombo_.onChange = [this] {
+        scrolling::choose((scrolling::Direction) (scrollCombo_.getSelectedId() - 1));
+    };
+    addAndMakeVisible(scrollCombo_);
 }
 
 }

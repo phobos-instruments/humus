@@ -19,7 +19,7 @@ namespace hum {
 void Faceplate::buildControl(const LayoutSpec::Control& s, Control& c, int family) {
     using CT = LayoutSpec::ControlType;
     switch (s.type) {
-        case CT::Momentary: buildMomentary(s, c); return;
+        case CT::Momentary: buildMomentary(s, c, family); return;
         case CT::Knob: case CT::VSlider: case CT::HSlider: buildKnob(s, c, family); return;
         case CT::RotarySwitch: buildRotarySwitch(s, c, family); return;
         case CT::Toggle: case CT::MiniToggle: case CT::LitButton: buildToggle(s, c, family); return;
@@ -30,9 +30,10 @@ void Faceplate::buildControl(const LayoutSpec::Control& s, Control& c, int famil
     }
 }
 
-void Faceplate::buildMomentary(const LayoutSpec::Control& s, Control& c) {
+void Faceplate::buildMomentary(const LayoutSpec::Control& s, Control& c, int family) {
     auto setup = momentary::setupFor(s, name_);
     setup.art = art::forControl(s, spec_.dir);
+    setup.family = family;
     auto view = views_.momentary(setup);
     view->onMenu = [this, param = s.param](Point at) { openMenu(param, at); };
     view->onWrite = [this, setup](double value) { host_.setParam(setup.organism, setup.param, value); };
@@ -43,6 +44,7 @@ void Faceplate::buildMomentary(const LayoutSpec::Control& s, Control& c) {
         const auto st = momentary::stateOf(host_, setup);
         if (!setup.lamp.active()) {
             w->showHeld(st.held);
+            if (st.locks) w->showLocked(st.lit);
             return;
         }
         const unsigned now = owner_.nowMs();
@@ -116,7 +118,7 @@ void Faceplate::buildEnumButtons(const LayoutSpec::Control& s, Control& c, int f
     view->showIndex(choice::indexForValue(setup, control::paramValue(host_, name_, s.param)));
     auto* vp = view.get();
     vp->onChoose = [this, vp, setup](int index) {
-        choice::choose(host_, setup, index);
+        pickChoice(setup.param, choice::valueForIndex(setup, index));
         vp->showIndex(index);
         applyDims();
     };

@@ -83,12 +83,18 @@ struct LayoutSpec {
         ScreenButton,
         TakeLane,
         StepNudge,
+        StepLength,
         BasslineImport,
         NumberBox,
         Led,
         PitchField,
         TapeLabel,
         KeyedTape,
+        LaunchGrid,
+        SceneControls,
+        LiveValues,
+        ItemList,
+        ItemNext,
     };
 
     struct Control {
@@ -173,11 +179,16 @@ inline const std::vector<ControlTypeName>& controlTypeNames() {
         {"threshold-meter", CT::ThresholdMeter},
         {"strands", CT::Strands},
         {"clip-grid", CT::ClipGrid},
+        {"launch-grid", CT::LaunchGrid},
+        {"scene-controls", CT::SceneControls},
         {"screen-button", CT::ScreenButton},
         {"take-lane", CT::TakeLane},
         {"step-nudge", CT::StepNudge},
+        {"step-length", CT::StepLength},
         {"bassline-import", CT::BasslineImport},
-        {"number-box", CT::NumberBox},
+        {"number-box", CT::NumberBox}, {"live-values", CT::LiveValues},
+        {"item-list", CT::ItemList},
+        {"item-next", CT::ItemNext},
         {"led", CT::Led},
     };
     return t;

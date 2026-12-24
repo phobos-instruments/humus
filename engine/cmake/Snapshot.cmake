@@ -7,6 +7,8 @@ if(HUM_GUI AND HUM_TESTS AND EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/src/gui/snapshot
     src/gui/snapshot/BoardsBrowser.cpp
     src/gui/snapshot/ChecksBrowser.cpp
     src/gui/snapshot/BoardsCards.cpp
+    src/gui/snapshot/BoardsCommands.cpp
+    src/gui/snapshot/BoardsReadMe.cpp
     src/gui/snapshot/BoardsPorts.cpp
     src/gui/snapshot/BoardsPanes.cpp
     src/gui/snapshot/BoardsScenes.cpp
@@ -17,6 +19,7 @@ if(HUM_GUI AND HUM_TESTS AND EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/src/gui/snapshot
     src/gui/snapshot/ChecksBounceVideo.cpp
     src/gui/snapshot/VideoBoxProbe.cpp
     src/gui/snapshot/ChecksAssistant.cpp
+    src/gui/snapshot/ChecksAssistantChat.cpp
     src/gui/snapshot/ChecksAssistantTalk.cpp
     src/gui/snapshot/ChecksWizard.cpp
     src/gui/snapshot/ChecksPointOps.cpp
@@ -25,15 +28,41 @@ if(HUM_GUI AND HUM_TESTS AND EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/src/gui/snapshot
     src/gui/snapshot/ChecksScope.cpp
     src/gui/snapshot/ChecksAtom.cpp
     src/gui/snapshot/ChecksLitPad.cpp
+    src/gui/snapshot/ChecksRollLamp.cpp
     src/gui/snapshot/ChecksEmbedHit.cpp
     src/gui/snapshot/ChecksBox.cpp
     src/gui/snapshot/ChecksMeters.cpp
     src/gui/snapshot/ChecksPresetStack.cpp
     src/gui/snapshot/ChecksSampler.cpp
     src/gui/snapshot/ChecksRack.cpp
+    src/gui/snapshot/ChecksRackColumns.cpp
+    src/gui/snapshot/ChecksBoxMap.cpp
+    src/gui/snapshot/ChecksMatrix.cpp
+    src/gui/snapshot/ChecksSizePanel.cpp
+    src/gui/snapshot/ChecksTap.cpp
+    src/gui/snapshot/ChecksStepLength.cpp
+    src/gui/snapshot/ChecksFavourites.cpp
+    src/gui/snapshot/ChecksCanvasMenu.cpp
+    src/gui/snapshot/ChecksFitView.cpp
+    src/gui/snapshot/ChecksDetach.cpp
+    src/gui/snapshot/ChecksVideoBackdrop.cpp
+    src/gui/snapshot/ChecksBuildDemo.cpp
+    src/gui/snapshot/ChecksCanvasNotes.cpp
+    src/gui/snapshot/ChecksCanvasNotesEdit.cpp
+    src/gui/snapshot/ChecksBoxDrag.cpp
+    src/gui/snapshot/ChecksTrackMeter.cpp
     src/gui/snapshot/ChecksBoxBench.cpp
     src/gui/snapshot/ChecksSettingsBench.cpp
     src/gui/snapshot/ChecksOrganismTree.cpp
+    src/gui/snapshot/ChecksViewKeys.cpp
+    src/gui/snapshot/ChecksKeyLearn.cpp
+    src/gui/snapshot/ChecksRenameProps.cpp
+    src/gui/snapshot/ChecksFreeLayout.cpp
+    src/gui/snapshot/ChecksKindIcons.cpp
+    src/gui/snapshot/ChecksVideoScaling.cpp
+    src/gui/snapshot/ChecksVideoGif.cpp
+    src/gui/snapshot/ChecksSceneError.cpp
+    src/gui/snapshot/ChecksSceneControls.cpp
     src/gui/snapshot/ChecksBlockLane.cpp
     src/gui/snapshot/ChecksEdit.cpp
     src/gui/snapshot/ChecksSaves.cpp
@@ -51,9 +80,15 @@ if(HUM_GUI AND HUM_TESTS AND EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/src/gui/snapshot
     src/gui/snapshot/ChecksAudioStress.cpp
     src/gui/snapshot/ChecksCordGrab.cpp
     src/gui/snapshot/ChecksCordSelect.cpp
+    src/gui/snapshot/ChecksCordBend.cpp
     src/gui/snapshot/ChecksDropBadge.cpp
     src/gui/snapshot/ChecksAutosave.cpp
+    src/gui/snapshot/ChecksAiMenu.cpp
     src/gui/snapshot/ChecksBrowserTrash.cpp
+    src/gui/snapshot/ChecksCollectWindow.cpp
+    src/gui/snapshot/ChecksClientSave.cpp
+    src/gui/snapshot/ChecksFindBox.cpp
+    src/gui/snapshot/ChecksDialogPlace.cpp
     src/gui/snapshot/ChecksLfoFunction.cpp
     src/gui/snapshot/AllocationTally.cpp
     src/gui/snapshot/ChecksText.cpp
@@ -65,10 +100,21 @@ if(HUM_GUI AND HUM_TESTS AND EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/src/gui/snapshot
     src/gui/snapshot/ChecksTrackRoll.cpp
     src/gui/snapshot/ChecksTracksBench.cpp
     src/gui/snapshot/ChecksTrackEdit.cpp
+    src/gui/snapshot/ChecksClipGhosts.cpp
     src/gui/snapshot/ChecksTrackAdd.cpp
     src/gui/snapshot/ChecksTrackKeys.cpp
     src/gui/snapshot/ChecksCardTimer.cpp
-    src/gui/snapshot/ChecksAiModels.cpp
+    src/gui/snapshot/ChecksIntegrationGet.cpp
+    src/gui/snapshot/ChecksIntegrationManifest.cpp
+    src/gui/snapshot/ChecksIntegrationSettingsWindow.cpp
+    src/gui/snapshot/IntegrationInfoChecks.cpp
+    src/gui/snapshot/ChecksIntegrationPictures.cpp
+    src/gui/snapshot/ChecksIntegrationSounds.cpp
+    src/gui/snapshot/ChecksSoundAceStep.cpp
+    src/gui/snapshot/ChecksSoundStableAudio.cpp
+    src/gui/snapshot/ChecksSoundStableAudioMac.cpp
+    src/gui/snapshot/ChecksSoundHeartMuLa.cpp
+    src/gui/snapshot/ChecksMcp.cpp
     src/gui/snapshot/ChecksNoticeCard.cpp
     src/gui/snapshot/ChecksHistory.cpp
     src/gui/snapshot/ChecksHostSeams.cpp
@@ -108,6 +154,7 @@ if(HUM_GUI AND HUM_TESTS AND EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/src/gui/snapshot
     src/gui/snapshot/ChecksSession.cpp
     src/gui/snapshot/ChecksMidiInput.cpp
     src/gui/snapshot/ChecksShader.cpp
+    src/gui/snapshot/ChecksShaderRender.cpp
     src/gui/snapshot/ChecksUnits.cpp
     src/gui/snapshot/ChecksWelcome.cpp
     src/gui/snapshot/ChecksLanguageSwitch.cpp
@@ -122,7 +169,8 @@ if(HUM_GUI AND HUM_TESTS AND EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/src/gui/snapshot
   )
   target_include_directories(hum_snapshot PRIVATE src ${HUM_GENERATED_DIR}
                              ../packs/humus/organisms tests)
-  add_dependencies(hum_snapshot hum_build_id hum_face_probe)
+  # engine_check.py drives hum_face_probe and the hum CLI found beside it.
+  add_dependencies(hum_snapshot hum_build_id hum_face_probe hum)
   # First, so every JUCE module is taken from the modal archive (cmake/JuceShared.cmake).
   target_link_libraries(hum_snapshot PRIVATE
     hum_juce_modal
@@ -132,6 +180,8 @@ if(HUM_GUI AND HUM_TESTS AND EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/src/gui/snapshot
     hum_assets
   )
   hum_link_video(hum_snapshot)
+  # integration-get-check installs the recipe under integrations/ as shipped.
+  target_compile_definitions(hum_snapshot PRIVATE HUM_REPO_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/..")
   if(HUM_DYN_PACKS)
     # Add-ons arrive as this build's .humpack through the ordinary pack path.
     target_compile_definitions(hum_snapshot PRIVATE
@@ -154,4 +204,10 @@ if(HUM_GUI AND HUM_TESTS AND EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/src/gui/snapshot
     COMMAND ${CMAKE_COMMAND} -DDIR=$<TARGET_FILE_DIR:hum_snapshot>/assets
             -P "${CMAKE_CURRENT_SOURCE_DIR}/../tools/strip_junk.cmake"
     COMMENT "Staging assets beside hum_snapshot")
+  # The test CLAP plug-in, so --mcp-check can add a plug-in over HTTP without
+  # touching anything the person has installed.
+  if(TARGET hum_testclap)
+    target_compile_definitions(hum_snapshot PRIVATE HUM_TESTCLAP_PATH="${HUM_TESTCLAP_PATH}")
+    add_dependencies(hum_snapshot hum_testclap)
+  endif()
 endif()

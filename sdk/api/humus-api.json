@@ -1,0 +1,3876 @@
+{
+  "name": "Humus API",
+  "version": "1.20",
+  "about": "The operations Humus offers to its in-app assistant, to AI clients over MCP and to integrations. Each has an input and an output, both JSON Schema, the permission a caller needs and the API version it appeared in. An output of type string is a plain text answer; an output of type object is an answer whose text is JSON of that shape.",
+  "errors": "An answer that starts with 'error' is a refusal: it says what was wrong and how to put it right.",
+  "instructions": "Humus is a modular music patcher: boxes (nodes) joined by audio and MIDI cords, and a timeline of rows holding clips. Changes are heard at once, while the song plays. Call list_patch and song before changing things. Song positions are bars counted from 1 (3.5 is halfway through bar 3). Notes are placed in beats (quarter notes) from their clip's start. Pitch is a MIDI number or a name with middle C as C4. Parameter values are in the parameter's own units; describe gives each range. A box whose size is a choice, such as a Mixer, Bus or Matrix, lists its sizes in describe: give add the sizes it should start with, and resize changes them later. Every tool call that changes the patch is one undo step, and undo takes back the last one. To make many edits at once, such as building a section, wiring a chain or setting a mix, send them together with batch: one call and one undo step. A patch played live may have no song: song shows no rows and the playhead far along. There, write notes at song's next_bar with loop true, so the clip plays from the next bar and keeps playing. A box with a step grid, such as a drum sequencer, keeps its own pattern: read it with steps and change it with set_steps; read_notes only reads timeline clips. A box that plays a scene shader lists the scene's own controls under scene_controls in describe: set and automate them by those names and in those units, never by the Control slots that store them. A pod groups boxes under one name, as in Drums/Kick: make_pod groups boxes that sit beside each other, ungroup_pod takes one apart, add with pod puts a new box inside one, and rename and remove take a pod's name as they take a box's. When you have added or rewired several boxes, call auto_arrange once at the end so the canvas reads cleanly; it is one undo step like any other. Give a song the life of a played one: vary fills, endings and sections, and use write_notes' repeat_at only where a part truly repeats. When a script makes the notes, have it write them to a JSON file and pass notes_file, rather than printing them and typing them again. To check levels and balance, call measure, which renders the song offline in one call; levels and spectrum only hear the moment playing now. To check each part's level, give measure the parts instead of soloing them one by one, and measure again after your last change to the mix. To bring a mix toward a song or a style, analyse or compare against a reference file and fix each difference on the part or bus that makes it, not only on the master. transcribe writes a file's line and chords down as notes to build parts from. A box's presets are a quick way to a sound that already works: list them with presets, load one, then shape it. To move the tempo over bars, as in a transition from one song's tempo to another's, draw it with automate, name \"tempo\"; song shows the lane as tempo_lane. Pictures travel on video cords: connect with video true joins a scene (Lumen) or a video effect to the next box and on to VideoOut, and look shows you the picture, so look after each change you make to it. Modulators such as an LFO, a follower or hand tracking drive other boxes' parameters through control cords: connect with param makes one, list_patch lists them as control_connections and describe gives a box's drives and driven_by, so a modulator that drives nothing can go and one that drives something stays. The person's own plug-ins (VST3, AU, CLAP) are found with plugins and added with add by the class it gives. Prefer Humus's own boxes: ask the person once before using their plug-ins, unless they asked for them, and say which you chose, since a patch that uses them does not sound the same on a computer without them. describe on a plug-in box gives its named controls 40 at a time, valued 0 to 1 with shows giving the plug-in's own reading; pass filter words to find the others. Integrations the person has switched on offer commands of their own, such as making a picture: list them with commands and run one with run_command, which gives back the file it made for you to put in a box with set_param_text.",
+  "permissions": {
+    "read": {
+      "changes": false,
+      "description": "Read the patch, the song, the boxes Humus offers and their presets"
+    },
+    "listen": {
+      "changes": false,
+      "description": "Hear or see what plays now, or render the song offline to measure it"
+    },
+    "files": {
+      "changes": false,
+      "description": "Find and read sound, picture and video files in the folders the person shares with Humus"
+    },
+    "edit": {
+      "changes": true,
+      "description": "Change the patch or the song; every call is one undo step"
+    },
+    "transport": {
+      "changes": true,
+      "description": "Start and stop playback"
+    },
+    "network": {
+      "changes": true,
+      "description": "Fetch from the web through an integration switched on for it"
+    },
+    "commands": {
+      "changes": true,
+      "description": "Run the commands of integrations the person has switched on, and make sounds with the maker they chose"
+    },
+    "save": {
+      "changes": true,
+      "description": "Save the open patch, or save it under a new name in the person's Patches folder"
+    }
+  },
+  "operations": [
+    {
+      "name": "list_patch",
+      "since": "1.0",
+      "permission": "read",
+      "description": "The current patch: every organism (name, class, position) and all its audio, MIDI, video and control connections; a control connection is a modulator (an LFO, a follower, hand tracking) driving another box's parameter over a range in that parameter's units. Call this before editing anything. It also lists the notes and pictures placed on the canvas, with their id, so annotate can change or remove them.",
+      "brief": "Every box in the patch with its class and place, and every audio, MIDI, video and control cord. The Patch now summary usually says enough.",
+      "group": "patch",
+      "keywords": "patch boxes cords connections list what is there",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "tempo": {
+            "type": "number",
+            "description": "Beats per minute"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "class": {
+                  "type": "string"
+                },
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "name",
+                "class",
+                "x",
+                "y"
+              ]
+            }
+          },
+          "connections": {
+            "type": "array",
+            "description": "Audio cords",
+            "items": {
+              "type": "object",
+              "properties": {
+                "src": {
+                  "type": "string"
+                },
+                "outlet": {
+                  "type": "integer",
+                  "description": "0-based"
+                },
+                "dst": {
+                  "type": "string"
+                },
+                "inlet": {
+                  "type": "integer",
+                  "description": "0-based"
+                }
+              },
+              "required": [
+                "src",
+                "outlet",
+                "dst",
+                "inlet"
+              ]
+            }
+          },
+          "midi_connections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "src": {
+                  "type": "string"
+                },
+                "outlet": {
+                  "type": "integer",
+                  "description": "0-based"
+                },
+                "dst": {
+                  "type": "string"
+                },
+                "inlet": {
+                  "type": "integer",
+                  "description": "0-based"
+                }
+              },
+              "required": [
+                "src",
+                "outlet",
+                "dst",
+                "inlet"
+              ]
+            }
+          },
+          "video_connections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "src": {
+                  "type": "string"
+                },
+                "outlet": {
+                  "type": "integer",
+                  "description": "0-based"
+                },
+                "dst": {
+                  "type": "string"
+                },
+                "inlet": {
+                  "type": "integer",
+                  "description": "0-based"
+                }
+              },
+              "required": [
+                "src",
+                "outlet",
+                "dst",
+                "inlet"
+              ]
+            }
+          },
+          "control_connections": {
+            "type": "array",
+            "description": "Modulators driving another box's parameter",
+            "items": {
+              "type": "object",
+              "properties": {
+                "src": {
+                  "type": "string"
+                },
+                "output": {
+                  "type": "string",
+                  "description": "The modulator's control output"
+                },
+                "dst": {
+                  "type": "string"
+                },
+                "param": {
+                  "type": "string"
+                },
+                "range": {
+                  "type": "array",
+                  "description": "[from, to] in the parameter's own units",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "required": [
+                "src",
+                "output",
+                "dst",
+                "param",
+                "range"
+              ]
+            }
+          },
+          "annotations": {
+            "type": "array",
+            "description": "Notes, pictures and video backdrops on the canvas beside the boxes; they make no sound",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "description": "note, picture or video"
+                },
+                "pod": {
+                  "type": "string",
+                  "description": "The pod it sits in; absent on the top canvas"
+                },
+                "x": {
+                  "type": "number",
+                  "description": "0 for a video, which fills the view"
+                },
+                "y": {
+                  "type": "number",
+                  "description": "0 for a video, which fills the view"
+                },
+                "width": {
+                  "type": "number",
+                  "description": "0 for a video, which fills the view"
+                },
+                "height": {
+                  "type": "number",
+                  "description": "A note is never shorter than its text and grows with it; 0 for a video"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "size": {
+                  "type": "string",
+                  "description": "body, heading or title"
+                },
+                "align": {
+                  "type": "string",
+                  "description": "left, centre or right"
+                },
+                "colour": {
+                  "type": "string"
+                },
+                "card": {
+                  "type": "boolean",
+                  "description": "Drawn on a coloured card; false when it is transparent"
+                },
+                "opacity": {
+                  "type": "number",
+                  "description": "A picture's or a video's opacity, 0.05 to 1"
+                },
+                "blur": {
+                  "type": "string",
+                  "description": "soft, medium or strong; absent when it is not blurred"
+                },
+                "source": {
+                  "type": "string",
+                  "description": "For a video: the box whose live picture it shows"
+                },
+                "locked": {
+                  "type": "boolean",
+                  "description": "Clicks pass through it to the canvas"
+                },
+                "layer": {
+                  "type": "string",
+                  "description": "front when it is drawn above the boxes and cords; absent when it sits behind them"
+                },
+                "fill": {
+                  "type": "string",
+                  "description": "window when a picture or a video fills the whole patcher view as a backdrop; absent when it sits at its place"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "x",
+                "y",
+                "width",
+                "height"
+              ]
+            }
+          }
+        },
+        "required": [
+          "tempo",
+          "nodes",
+          "connections",
+          "midi_connections",
+          "video_connections"
+        ]
+      }
+    },
+    {
+      "name": "list_classes",
+      "since": "1.0",
+      "permission": "read",
+      "description": "Every organism class that can be added, grouped by category. With about true, each comes with a line on what it is and what it is for: read that to choose boxes that suit the music, not only the ones whose names you know. Each family is listed once, as the patcher's picker shows it: its sized, mono and stereo forms and the audio interface's channels are left out and can still be added by name; a family whose size is a choice is better added once with add's sizes.",
+      "brief": "Every kind of box that can be added, by category, each with a line on what it is. Pick by that line: names are often not plain words.",
+      "group": "patch",
+      "core": true,
+      "keywords": "add new box kind class instrument effect synth drum reverb which",
+      "input": {
+        "type": "object",
+        "properties": {
+          "about": {
+            "type": "boolean",
+            "description": "Add a line on each class (default false)"
+          }
+        },
+        "required": []
+      },
+      "output": {
+        "type": "object",
+        "description": "Class names grouped by category; with about true each name carries a line on what it is",
+        "properties": {},
+        "required": [],
+        "additionalProperties": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "describe",
+      "since": "1.0",
+      "permission": "read",
+      "description": "An organism's parameters: schema (name, range, default) and - when `name` is a node in the patch - the current values. A choice lists its options as value: name; a text parameter such as a file shows what it holds, and the empty ones are named together in empty_text_params. A box that sends control values gives control_outputs and what it drives; a box under control gives driven_by. A box whose size is a choice, such as how many inputs a Mixer has, lists it under sizes. A note value, such as an echo's sync unit, has type 'note value': its options are the note values it takes, and set_param_text sets one.",
+      "brief": "A box's parameters with ranges and current values, its sizes and what drives it. Call it before setting parameters you have not seen.",
+      "group": "params",
+      "core": true,
+      "keywords": "parameters settings knobs controls values range what does",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "A node name from list_patch, or a class name from list_classes"
+          },
+          "filter": {
+            "type": "string",
+            "description": "Words: only parameters whose name holds one of them"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "class": {
+            "type": "string"
+          },
+          "about": {
+            "type": "string",
+            "description": "What the box is and what it is for"
+          },
+          "audio_inputs": {
+            "type": "integer"
+          },
+          "audio_outputs": {
+            "type": "integer"
+          },
+          "video_inputs": {
+            "type": "integer"
+          },
+          "video_outputs": {
+            "type": "integer"
+          },
+          "takes_midi": {
+            "type": "boolean"
+          },
+          "sends_midi": {
+            "type": "boolean"
+          },
+          "plugin": {
+            "type": "string",
+            "description": "A plug-in box's plug-in"
+          },
+          "maker": {
+            "type": "string"
+          },
+          "sizes": {
+            "type": "array",
+            "description": "Present when the box's size is a choice: each size's name, its current choice and the choices it offers. Change them with resize, or give add the ones to start with",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "current": {
+                  "type": "string"
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "name",
+                "current",
+                "options"
+              ]
+            }
+          },
+          "params": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Present for a parameter that is not a plain number, such as text or a choice"
+                },
+                "current": {
+                  "type": [
+                    "number",
+                    "string"
+                  ],
+                  "description": "The value now, when describing a box in the patch"
+                },
+                "automated": {
+                  "type": "boolean",
+                  "description": "Present when an automation lane drives the parameter while the song plays, so set_param does not hold against it: change the lane with automate"
+                },
+                "min": {
+                  "type": "number"
+                },
+                "max": {
+                  "type": "number"
+                },
+                "default": {
+                  "type": [
+                    "number",
+                    "string"
+                  ],
+                  "description": "The value a new box starts with; text for a note value, such as 1/8"
+                },
+                "options": {
+                  "type": "object",
+                  "description": "A choice's options as value: name; a note value's as the note value: its name, such as 1/16: sixteenth note",
+                  "properties": {},
+                  "required": [],
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                "shows": {
+                  "type": "string",
+                  "description": "What a text parameter holds"
+                }
+              },
+              "required": [
+                "name"
+              ]
+            }
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The names of the box's actions, things it does beyond its parameters; the actions operation gives each one's input"
+          },
+          "empty_text_params": {
+            "type": "string",
+            "description": "The text parameters that hold nothing, named together"
+          },
+          "scene_controls": {
+            "type": "object",
+            "description": "A scene box's own controls, by the names to set and automate",
+            "properties": {
+              "scene": {
+                "type": "string"
+              },
+              "controls": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "how": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "scene",
+              "controls",
+              "how"
+            ]
+          },
+          "control_outputs": {
+            "type": "array",
+            "description": "A box that sends control values: its outputs",
+            "items": {
+              "type": "object"
+            }
+          },
+          "drives": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "output": {
+                  "type": "string"
+                },
+                "dst": {
+                  "type": "string"
+                },
+                "param": {
+                  "type": "string"
+                },
+                "range": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "required": [
+                "output",
+                "dst",
+                "param",
+                "range"
+              ]
+            }
+          },
+          "driven_by": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "src": {
+                  "type": "string"
+                },
+                "output": {
+                  "type": "string"
+                },
+                "param": {
+                  "type": "string"
+                },
+                "range": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "required": [
+                "src",
+                "output",
+                "param",
+                "range"
+              ]
+            }
+          },
+          "values": {
+            "type": "string",
+            "description": "How to read the values when a box has many controls"
+          },
+          "controls_named": {
+            "type": "integer"
+          },
+          "controls_matching": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "class",
+          "params"
+        ]
+      }
+    },
+    {
+      "name": "levels",
+      "since": "1.0",
+      "permission": "listen",
+      "description": "Listen for ~0.6s while the transport plays and report every node's output peak (linear, 1.0 = full scale) with dBFS. THE way to judge a mix - never guess levels. The node feeding SoundOut at or above 1.0 is clipping; a healthy master peaks around 0.5-0.7.",
+      "brief": "Every box's output peak while playing (1.0 is full scale, with dBFS). The way to judge levels and clipping: never guess.",
+      "group": "measure",
+      "keywords": "level levels loud quiet clipping clip peak volume headroom meter",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "window_ms": {
+            "type": "integer",
+            "description": "How long Humus listened"
+          },
+          "note": {
+            "type": "string"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "peak": {
+                  "type": "number",
+                  "description": "Linear, 1.0 = full scale"
+                },
+                "db": {
+                  "type": "number",
+                  "description": "dBFS"
+                }
+              },
+              "required": [
+                "name",
+                "peak",
+                "db"
+              ]
+            }
+          }
+        },
+        "required": [
+          "window_ms",
+          "note",
+          "nodes"
+        ]
+      }
+    },
+    {
+      "name": "spectrum",
+      "since": "1.0",
+      "permission": "listen",
+      "description": "Listen for ~0.7s while the transport plays and report each node's energy in 8 named bands (sub/bass/low_mid/mid/high_mid/presence/brilliance/air, dB, -80 = silent). Use it to find masking: two nodes loud in the same band are fighting - carve one with a filter, duck it, or narrow its width.",
+      "brief": "Every box's energy in 8 bands while playing. Two boxes loud in the same band mask each other.",
+      "group": "measure",
+      "keywords": "spectrum frequency bands muddy masking low end bass mids highs eq",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "bands": {
+                  "type": "object",
+                  "description": "dB per band, -80 = silent",
+                  "properties": {},
+                  "required": [],
+                  "additionalProperties": {
+                    "type": "number"
+                  }
+                }
+              },
+              "required": [
+                "name",
+                "bands"
+              ]
+            }
+          }
+        },
+        "required": [
+          "note",
+          "nodes"
+        ]
+      }
+    },
+    {
+      "name": "automix",
+      "since": "1.0",
+      "permission": "edit",
+      "description": "Deterministic gain staging: measures every source's peak and sets its level param so the anchor (a Kick if present, else the loudest source) peaks at 0.5, other sources at 0.35, then stages the master to 0.6. Run this FIRST for mix/balance requests, then refine with spectrum and verify with levels.",
+      "brief": "Balance the mix by measurement: sets each source's level so the anchor peaks at 0.5, the rest at 0.35, the master at 0.6.",
+      "group": "mix",
+      "keywords": "mix balance levels gain staging automix even out",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "anchor": {
+            "type": "string",
+            "description": "The source the others were staged against"
+          },
+          "moves": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "node": {
+                  "type": "string"
+                },
+                "param": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "number"
+                },
+                "to": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "node",
+                "param",
+                "from",
+                "to"
+              ]
+            }
+          },
+          "master": {
+            "type": "string",
+            "description": "What happened to the master"
+          },
+          "skipped": {
+            "type": "string",
+            "description": "Sources left alone, and why"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "anchor",
+          "moves",
+          "master",
+          "note"
+        ]
+      }
+    },
+    {
+      "name": "add",
+      "since": "1.0",
+      "permission": "edit",
+      "description": "Add an organism to the patch. Returns the ASSIGNED node name - read it from the result before connecting and never guess it - then what the box is for, its audio inputs and outputs and the names of its parameters; describe gives their ranges and values.",
+      "brief": "Add a box of a class. Answers its real name, what plays it and its parameters: use that name later, never a guess.",
+      "group": "patch",
+      "core": true,
+      "keywords": "add new box create insert put instrument effect synth drum",
+      "input": {
+        "type": "object",
+        "properties": {
+          "class": {
+            "type": "string",
+            "description": "Class name from list_classes"
+          },
+          "name": {
+            "type": "string",
+            "description": "A name for the box, such as 'Bass' (default: one made from its class)"
+          },
+          "pod": {
+            "type": "string",
+            "description": "Only for a patch that already has pods: create inside this one, the part before the slash in the names of the nodes it should live beside. Omit for the top canvas."
+          },
+          "x": {
+            "type": "number",
+            "description": "Canvas x (default: an empty spot)"
+          },
+          "y": {
+            "type": "number",
+            "description": "Canvas y"
+          },
+          "mix": {
+            "type": "boolean",
+            "description": "Also cord its audio into a free mixer channel (default false); with no mixer in the patch it goes to the master, so add a Mixer first when you want channels"
+          },
+          "sizes": {
+            "type": "object",
+            "description": "For a box whose size is a choice, such as a Mixer, Bus, Matrix or FileRecorder: the sizes it starts with, by the names describe gives under sizes, such as {\"Inputs\": 3, \"Outputs\": 5} or {\"Inputs\": 6, \"Mode\": \"Mono\"}. Omit for its usual size",
+            "properties": {},
+            "required": [],
+            "additionalProperties": {
+              "type": [
+                "integer",
+                "string"
+              ]
+            }
+          }
+        },
+        "required": [
+          "class"
+        ]
+      },
+      "output": {
+        "type": "string",
+        "description": "A line naming the box Humus added (read the name from it), the mixer channel when mix is true, and what plays it: notes, its own step grid, or sound files, with those that come with Humus; then, on the following lines, the box as JSON: what it is for, its inputs and outputs, its sizes and the names of its parameters"
+      }
+    },
+    {
+      "name": "remove",
+      "since": "1.0",
+      "permission": "edit",
+      "description": "Delete a node and its connections. Given a pod's name, delete the pod and every box inside it, as Delete does in the patcher.",
+      "brief": "Delete a box (or a pod) and its cords.",
+      "group": "patch",
+      "keywords": "remove delete get rid take out drop",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Node name, or a pod's name"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "output": {
+        "type": "string",
+        "description": "'removed', and for a pod how many boxes went with it"
+      }
+    },
+    {
+      "name": "rename",
+      "since": "1.0",
+      "permission": "edit",
+      "description": "Rename a node (references update). Given a pod's name, rename the pod: every box inside takes the new prefix. A pod stays on its canvas, so give its new name as one word or with the same prefix it had.",
+      "brief": "Rename a box or a pod.",
+      "group": "patch",
+      "keywords": "rename name call",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Current node name, or a pod's name"
+          },
+          "new_name": {
+            "type": "string",
+            "description": "New name"
+          }
+        },
+        "required": [
+          "name",
+          "new_name"
+        ]
+      },
+      "output": {
+        "type": "string",
+        "description": "'renamed', and for a pod the prefix its boxes' names now start with"
+      }
+    },
+    {
+      "name": "replace",
+      "since": "1.0",
+      "permission": "edit",
+      "description": "Swap a node's class in place: keeps name, position and compatible connections/params. Returns the (unchanged) node name.",
+      "brief": "Swap a box's class in place, keeping its name, place and the cords that fit.",
+      "group": "patch",
+      "keywords": "replace swap change into turn into different",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Node name"
+          },
+          "class": {
+            "type": "string",
+            "description": "New class"
+          }
+        },
+        "required": [
+          "name",
+          "class"
+        ]
+      },
+      "output": {
+        "type": "string",
+        "description": "'replaced'"
+      }
+    },
+    {
+      "name": "resize",
+      "since": "1.4",
+      "permission": "edit",
+      "description": "Change the size of a box whose size is a choice, such as how many inputs a Mixer or Bus takes, a Matrix's inputs and outputs, or a Mixer's Mode, as its panel's size menus do. describe lists the sizes and their choices. The box keeps its name, its place and the cords and settings that still fit; a cord on an inlet or outlet that goes is moved to a free one where there is one. One undo step.",
+      "brief": "Change a box's size choice, such as how many inputs a mixer has.",
+      "group": "patch",
+      "keywords": "resize size inputs outputs channels bigger",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Node name"
+          },
+          "sizes": {
+            "type": "object",
+            "description": "The sizes to change, by the names describe gives, such as {\"Inputs\": 3, \"Outputs\": 5}; sizes left out stay as they are",
+            "properties": {},
+            "required": [],
+            "additionalProperties": {
+              "type": [
+                "integer",
+                "string"
+              ]
+            }
+          }
+        },
+        "required": [
+          "name",
+          "sizes"
+        ]
+      },
+      "output": {
+        "type": "string",
+        "description": "A line giving the box's sizes and its audio inputs and outputs now"
+      }
+    },
+    {
+      "name": "make_pod",
+      "since": "1.3",
+      "permission": "edit",
+      "description": "Group boxes into a pod, as Make Pod in the patcher does. They move inside it and take its name as a prefix ('Kick' becomes 'Drums/Kick'), and a cord that crossed the group's edge now runs through one of the pod's inlet or outlet boxes, so the sound does not change. The boxes must sit on the same canvas. Use the new names from the answer from then on.",
+      "brief": "Group boxes into a pod; they take its name as a prefix.",
+      "group": "mix",
+      "keywords": "group pod together bundle",
+      "input": {
+        "type": "object",
+        "properties": {
+          "names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The boxes to group, by node name; a pod's name groups that whole pod inside the new one"
+          },
+          "name": {
+            "type": "string",
+            "description": "A name for the pod, such as 'Drums' (default: Pod_1, Pod_2 and so on)"
+          }
+        },
+        "required": [
+          "names"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "pod": {
+            "type": "string",
+            "description": "The pod's name, the prefix of its boxes' names"
+          },
+          "boxes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The grouped boxes' new names, in the order given"
+          },
+          "inlets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The pod's inlet boxes, which bring in the cords that came from outside"
+          },
+          "outlets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The pod's outlet boxes, which take out the cords that went outside"
+          }
+        },
+        "required": [
+          "pod",
+          "boxes",
+          "inlets",
+          "outlets"
+        ]
+      }
+    },
+    {
+      "name": "ungroup_pod",
+      "since": "1.3",
+      "permission": "edit",
+      "description": "Take a pod apart, as Ungroup in the patcher does: its boxes go back onto the canvas it was on, keeping their cords, and its inlet and outlet boxes go, the cords through them joined straight. A box whose name is taken there gets a number.",
+      "brief": "Take a pod apart, keeping its boxes and cords.",
+      "group": "mix",
+      "keywords": "ungroup pod apart split",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The pod's name, the prefix in node names like 'Pod_1/Kick'"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "boxes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The boxes' names now, on the canvas the pod was on"
+          }
+        },
+        "required": [
+          "boxes"
+        ]
+      }
+    },
+    {
+      "name": "connect",
+      "since": "1.0",
+      "permission": "edit",
+      "description": "Patch a cord from src outlet to dst inlet (channels are mono; a stereo link is two cords: outlet 0->inlet 0 and 1->1). midi=true patches the dotted MIDI ports instead, video=true the picture ports (describe gives a box's video_inputs and video_outputs). With param it is a control cord instead: a modulator (an LFO, a Follower, an RNG, Hands) drives that parameter of dst over range, and connecting the same two again changes the range.",
+      "brief": "Patch a cord: audio from an outlet to an inlet (one channel each), midi true for notes, video true for pictures, param for a control cord.",
+      "group": "patch",
+      "core": true,
+      "keywords": "connect cord patch wire route send into through chain",
+      "input": {
+        "type": "object",
+        "properties": {
+          "src": {
+            "type": "string",
+            "description": "Source node"
+          },
+          "outlet": {
+            "type": "integer",
+            "description": "Source outlet, 0-based"
+          },
+          "dst": {
+            "type": "string",
+            "description": "Destination node"
+          },
+          "inlet": {
+            "type": "integer",
+            "description": "Destination inlet, 0-based"
+          },
+          "midi": {
+            "type": "boolean",
+            "description": "MIDI cord instead of audio (default false)"
+          },
+          "video": {
+            "type": "boolean",
+            "description": "Video cord, carrying pictures, instead of audio (default false)"
+          },
+          "param": {
+            "type": "string",
+            "description": "For a control cord: the parameter of dst to drive, by its name from describe"
+          },
+          "output": {
+            "type": "string",
+            "description": "For a control cord: which control output of src drives it, by name (describe gives control_outputs; default its first)"
+          },
+          "range": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "description": "A value in the parameter's units"
+            },
+            "description": "For a control cord: [from, to], the values the parameter moves between, in its own units (default its whole range); from above to turns it upside down"
+          }
+        },
+        "required": [
+          "src",
+          "dst"
+        ]
+      },
+      "output": {
+        "type": "string",
+        "description": "'connected', or for a control cord 'connected: ' and what drives what over which range"
+      }
+    },
+    {
+      "name": "disconnect",
+      "since": "1.0",
+      "permission": "edit",
+      "description": "Remove one cord (same arguments as connect; for a control cord src, dst, param and output if it is not the first).",
+      "brief": "Remove one cord; same arguments as connect.",
+      "group": "patch",
+      "keywords": "disconnect unplug remove cord unpatch",
+      "input": {
+        "type": "object",
+        "properties": {
+          "src": {
+            "type": "string",
+            "description": "Source node"
+          },
+          "outlet": {
+            "type": "integer",
+            "description": "Source outlet, 0-based"
+          },
+          "dst": {
+            "type": "string",
+            "description": "Destination node"
+          },
+          "inlet": {
+            "type": "integer",
+            "description": "Destination inlet, 0-based"
+          },
+          "midi": {
+            "type": "boolean",
+            "description": "MIDI cord instead of audio"
+          },
+          "video": {
+            "type": "boolean",
+            "description": "Video cord instead of audio"
+          },
+          "param": {
+            "type": "string",
+            "description": "For a control cord: the parameter of dst to drive, by its name from describe"
+          },
+          "output": {
+            "type": "string",
+            "description": "For a control cord: which control output of src drives it, by name (describe gives control_outputs; default its first)"
+          }
+        },
+        "required": [
+          "src",
+          "dst"
+        ]
+      },
+      "output": {
+        "type": "string",
+        "description": "'disconnected'"
+      }
+    },
+    {
+      "name": "set_param",
+      "since": "1.0",
+      "permission": "edit",
+      "description": "Set a numeric parameter (see describe for ranges). Booleans are 0/1, enums their index. A note value (describe type 'note value') is text: set it with set_param_text.",
+      "brief": "Set a number parameter of a box (describe gives ranges). Switches are 0 or 1, choices their index.",
+      "group": "params",
+      "core": true,
+      "keywords": "set change turn up down raise lower louder quieter more less knob value cutoff",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Node name"
+          },
+          "param": {
+            "type": "string",
+            "description": "Parameter name"
+          },
+          "value": {
+            "type": "number",
+            "description": "New value (clamped to the range)"
+          }
+        },
+        "required": [
+          "name",
+          "param",
+          "value"
+        ]
+      },
+      "output": {
+        "type": "string",
+        "description": "The value set, in the parameter's own units, after clamping to its range; when an automation lane drives the parameter the answer says so, because the lane overrides the value while the song plays"
+      }
+    },
+    {
+      "name": "set_param_text",
+      "since": "1.0",
+      "permission": "edit",
+      "description": "Set a text parameter, such as a box's File: the absolute path of a file from find_files or one the person gave you. A path outside the folders the person shares with Humus is refused. It also sets a note value, such as 1/16: one of the options describe lists for it.",
+      "brief": "Set a text parameter: a file path from find_files, or a note value such as 1/16.",
+      "group": "params",
+      "keywords": "file load sample path note value text",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Node name"
+          },
+          "param": {
+            "type": "string",
+            "description": "Parameter name"
+          },
+          "text": {
+            "type": "string",
+            "description": "New text"
+          }
+        },
+        "required": [
+          "name",
+          "param",
+          "text"
+        ]
+      },
+      "output": {
+        "type": "string",
+        "description": "'set'"
+      }
+    },
+    {
+      "name": "set_tempo",
+      "since": "1.0",
+      "permission": "edit",
+      "description": "Set the transport tempo.",
+      "brief": "Set the tempo in BPM.",
+      "group": "song",
+      "core": true,
+      "keywords": "tempo bpm faster slower speed",
+      "input": {
+        "type": "object",
+        "properties": {
+          "bpm": {
+            "type": "number",
+            "description": "Beats per minute"
+          }
+        },
+        "required": [
+          "bpm"
+        ]
+      },
+      "output": {
+        "type": "string",
+        "description": "'tempo set', with a warning when the song's tempo lane decides the tempo while it plays"
+      }
+    },
+    {
+      "name": "transport",
+      "since": "1.0",
+      "permission": "transport",
+      "description": "Start or stop the clock. After play it checks the clock moves and says so when no audio is running.",
+      "brief": "Play from the start, play, or stop.",
+      "group": "song",
+      "core": true,
+      "keywords": "play start stop playback run listen",
+      "input": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "'play' | 'stop' | 'play_from_start'"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "output": {
+        "type": "string",
+        "description": "What the transport did, and a warning when the clock does not move"
+      }
+    },
+    {
+      "name": "song",
+      "since": "1.0",
+      "permission": "read",
+      "description": "The song: tempo, meter, length in bars, loop, whether it plays and where. Every timeline row with its clips (bar, bars), its automation lanes and whether each runs, whether it is muted or soloed, and the mixer channel it feeds. A sound file's clip also gives its file, the tempo Humus read in it (file_tempo) and its warp: with warp on, the clip keeps time with the song's tempo. Call this before arranging.",
+      "brief": "The song: tempo, meter, length, loop, and each timeline row with its clips and automation.",
+      "group": "song",
+      "keywords": "song arrangement timeline rows clips bars sections structure",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "output": {
+        "type": "object",
+        "description": "The song as song gives it",
+        "properties": {
+          "tempo": {
+            "type": "number",
+            "description": "Beats per minute"
+          },
+          "meter": {
+            "type": "string",
+            "description": "Such as '4/4'"
+          },
+          "bars": {
+            "type": "number",
+            "description": "Song length in bars"
+          },
+          "playing": {
+            "type": "boolean"
+          },
+          "position_bar": {
+            "type": "number",
+            "description": "Where the playhead is, in bars from 1"
+          },
+          "next_bar": {
+            "type": "number",
+            "description": "The next bar to start, for a clip that should play soon"
+          },
+          "loop": {
+            "type": "object",
+            "properties": {
+              "on": {
+                "type": "boolean"
+              },
+              "from_bar": {
+                "type": "number"
+              },
+              "bars": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "on",
+              "from_bar",
+              "bars"
+            ]
+          },
+          "rows": {
+            "type": "array",
+            "description": "Every timeline row",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "class": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "description": "What the row holds: notes, audio, video, or automation for a box whose row has only automation lanes"
+                },
+                "clips": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "bar": {
+                        "type": "number"
+                      },
+                      "bars": {
+                        "type": "number"
+                      },
+                      "file": {
+                        "type": "string",
+                        "description": "A sound clip's file"
+                      },
+                      "file_tempo": {
+                        "type": "number",
+                        "description": "The tempo Humus read in the file"
+                      },
+                      "warp": {
+                        "type": "string",
+                        "description": "A sound clip's warp; with it on, the clip keeps time with the song"
+                      }
+                    },
+                    "required": [
+                      "bar",
+                      "bars"
+                    ]
+                  }
+                },
+                "automation": {
+                  "type": "array",
+                  "description": "The box's automation lanes, each with whether it runs; switch_automation turns them off and on",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "param": {
+                        "type": "string"
+                      },
+                      "on": {
+                        "type": "boolean",
+                        "description": "false when the lane is switched off and leaves its parameter alone"
+                      }
+                    },
+                    "required": [
+                      "param",
+                      "on"
+                    ]
+                  }
+                },
+                "muted": {
+                  "type": "boolean"
+                },
+                "soloed": {
+                  "type": "boolean"
+                },
+                "mixer": {
+                  "type": "string",
+                  "description": "The mixer the row's box feeds"
+                },
+                "channel": {
+                  "type": "integer",
+                  "description": "Its channel on that mixer"
+                }
+              },
+              "required": [
+                "name",
+                "class",
+                "kind",
+                "clips",
+                "muted",
+                "soloed"
+              ]
+            }
+          },
+          "tempo_lane": {
+            "type": "array",
+            "description": "Present when the song's tempo is drawn over bars",
+            "items": {
+              "type": "object",
+              "properties": {
+                "bar": {
+                  "type": "number"
+                },
+                "bpm": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "bar",
+                "bpm"
+              ]
+            }
+          }
+        },
+        "required": [
+          "tempo",
+          "meter",
+          "bars",
+          "playing",
+          "position_bar",
+          "next_bar",
+          "loop",
+          "rows"
+        ]
+      }
+    },
+    {
+      "name": "set_song",
+      "since": "1.0",
+      "permission": "edit",
+      "description": "Change the song's length (in bars), its loop and its meter. Give only what changes.",
+      "brief": "Change the song's length in bars, its loop or its meter.",
+      "group": "song",
+      "keywords": "length bars loop meter time signature",
+      "input": {
+        "type": "object",
+        "properties": {
+          "bars": {
+            "type": "number",
+            "description": "Song length in bars"
+          },
+          "loop": {
+            "type": "boolean",
+            "description": "Loop on or off"
+          },
+          "loop_from_bar": {
+            "type": "number",
+            "description": "First bar of the loop"
+          },
+          "loop_bars": {
+            "type": "number",
+            "description": "Loop length in bars"
+          },
+          "meter": {
+            "type": "string",
+            "description": "Time signature, e.g. '4/4' or '6/8'"
+          }
+        },
+        "required": []
+      },
+      "output": {
+        "type": "object",
+        "description": "The song as song gives it",
+        "properties": {
+          "tempo": {
+            "type": "number",
+            "description": "Beats per minute"
+          },
+          "meter": {
+            "type": "string",
+            "description": "Such as '4/4'"
+          },
+          "bars": {
+            "type": "number",
+            "description": "Song length in bars"
+          },
+          "playing": {
+            "type": "boolean"
+          },
+          "position_bar": {
+            "type": "number",
+            "description": "Where the playhead is, in bars from 1"
+          },
+          "next_bar": {
+            "type": "number",
+            "description": "The next bar to start, for a clip that should play soon"
+          },
+          "loop": {
+            "type": "object",
+            "properties": {
+              "on": {
+                "type": "boolean"
+              },
+              "from_bar": {
+                "type": "number"
+              },
+              "bars": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "on",
+              "from_bar",
+              "bars"
+            ]
+          },
+          "rows": {
+            "type": "array",
+            "description": "Every timeline row",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "class": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "description": "What the row holds, such as notes or audio"
+                },
+                "clips": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "bar": {
+                        "type": "number"
+                      },
+                      "bars": {
+                        "type": "number"
+                      },
+                      "file": {
+                        "type": "string",
+                        "description": "A sound clip's file"
+                      },
+                      "file_tempo": {
+                        "type": "number",
+                        "description": "The tempo Humus read in the file"
+                      },
+                      "warp": {
+                        "type": "string",
+                        "description": "A sound clip's warp; with it on, the clip keeps time with the song"
+                      }
+                    },
+                    "required": [
+                      "bar",
+                      "bars"
+                    ]
+                  }
+                },
+                "muted": {
+                  "type": "boolean"
+                },
+                "soloed": {
+                  "type": "boolean"
+                },
+                "mixer": {
+                  "type": "string",
+                  "description": "The mixer the row's box feeds"
+                },
+                "channel": {
+                  "type": "integer",
+                  "description": "Its channel on that mixer"
+                }
+              },
+              "required": [
+                "name",
+                "class",
+                "kind",
+                "clips",
+                "muted",
+                "soloed"
+              ]
+            }
+          },
+          "tempo_lane": {
+            "type": "array",
+            "description": "Present when the song's tempo is drawn over bars",
+            "items": {
+              "type": "object",
+              "properties": {
+                "bar": {
+                  "type": "number"
+                },
+                "bpm": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "bar",
+                "bpm"
+              ]
+            }
+          }
+        },
+        "required": [
+          "tempo",
+          "meter",
+          "bars",
+          "playing",
+          "position_bar",
+          "next_bar",
+          "loop",
+          "rows"
+        ]
+      }
+    },
+    {
+      "name": "insert_bars",
+      "since": "1.0",
+      "permission": "edit",
+      "description": "Open empty bars at a bar: every clip from there on moves later, a clip crossing the point is split, and automation, the loop and the song length follow.",
+      "brief": "Open empty bars at a bar; later clips move along.",
+      "group": "song",
+      "keywords": "insert bars gap space make room",
+      "input": {
+        "type": "object",
+        "properties": {
+          "at_bar": {
+            "type": "number",
+            "description": "Where the new bars start"
+          },
+          "bars": {
+            "type": "number",
+            "description": "How many bars to open"
+          }
+        },
+        "required": [
+          "at_bar",
+          "bars"
+        ]
+      },
+      "output": {
+        "type": "string",
+        "description": "How many bars opened where, and what about the song moved with them"
+      }
+    },
+    {
+      "name": "auto_arrange",
+      "since": "1.0",
+      "permission": "edit",
+      "description": "Lay out every box on the canvas along its cords, top to bottom, as the patcher's Auto-arrange does: the canvas the patcher shows, or with pod the boxes inside that pod. It only moves boxes: nothing sounds different and the song is untouched.",
+      "brief": "Tidy the boxes on the canvas along their cords. Sound is unchanged.",
+      "group": "song",
+      "keywords": "tidy arrange layout canvas messy neat",
+      "input": {
+        "type": "object",
+        "properties": {
+          "pod": {
+            "type": "string",
+            "description": "Arrange the boxes inside this pod, by its name as in Drums for Drums/Kick, whichever canvas the patcher shows; an empty name arranges the top canvas (default: the canvas the patcher shows)"
+          }
+        },
+        "required": []
+      },
+      "output": {
+        "type": "string",
+        "description": "What was arranged"
+      }
+    },
+    {
+      "name": "look",
+      "since": "1.0",
+      "permission": "listen",
+      "description": "See the picture a box makes right now, as an image. With no name it is the patch's video output (VideoOut), what the audience sees; name a scene, effect or mixer box to see its own picture. Look after changing a scene, its controls or a cord to judge the result.",
+      "brief": "See the picture a box makes now, or the video output.",
+      "group": "session",
+      "keywords": "look see picture video visual image screen",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The box to look at (default: the video output)"
+          }
+        },
+        "required": []
+      },
+      "output": {
+        "type": "string",
+        "description": "Which picture was taken and its size in pixels; over MCP the answer also carries the picture as a PNG image"
+      }
+    },
+    {
+      "name": "presets",
+      "since": "1.0",
+      "permission": "read",
+      "description": "List a box's presets: the ones it ships with, the person's library and the patch's own, each with its group in brackets, and the one loaded now.",
+      "brief": "List a box's presets and the one loaded.",
+      "group": "params",
+      "keywords": "presets sounds patches list preset",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The box"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "box": {
+            "type": "string"
+          },
+          "current": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The preset loaded now, if any"
+          },
+          "shipped": {
+            "type": "array",
+            "description": "Presets that come with Humus",
+            "items": {
+              "type": "string"
+            }
+          },
+          "library": {
+            "type": "array",
+            "description": "The person's own presets",
+            "items": {
+              "type": "string"
+            }
+          },
+          "patch": {
+            "type": "array",
+            "description": "Presets stored in this patch",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "box",
+          "current",
+          "shipped",
+          "library",
+          "patch"
+        ]
+      }
+    },
+    {
+      "name": "load_preset",
+      "since": "1.0",
+      "permission": "edit",
+      "description": "Load one of a box's presets, as clicking it in the Properties pane does, as one undo step. When names repeat, the patch's own preset wins, then the library's, then the shipped one; give from to choose.",
+      "brief": "Load one of a box's presets, a quick way to a sound that works.",
+      "group": "params",
+      "keywords": "preset load sound patch use",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The box"
+          },
+          "preset": {
+            "type": "string",
+            "description": "The preset's name, as presets lists it, without the group"
+          },
+          "from": {
+            "type": "string",
+            "description": "shipped, library or patch (optional)"
+          }
+        },
+        "required": [
+          "name",
+          "preset"
+        ]
+      },
+      "output": {
+        "type": "string",
+        "description": "Which preset loaded on which box, and where it came from"
+      }
+    },
+    {
+      "name": "measure",
+      "since": "1.0",
+      "permission": "listen",
+      "description": "Render the song, or a span of it, offline and measure the master section by section: peak and average level and the low, mid and high balance, in dB. It is faster than playing the song, changes nothing and does not touch what is heard. Use it to check a mix after every change instead of playing the song through and polling levels. Give parts to also measure each of those boxes or pods alone in the same call: a box on a mixer channel or a timeline row as solo would play it, any other box or a pod at its own outlets, before any mixer it feeds. Never solo parts one by one to measure them.",
+      "brief": "Render the song offline and measure the master (and parts) per section: peak, level, low/mid/high.",
+      "group": "measure",
+      "keywords": "measure render loudness check mix sections",
+      "input": {
+        "type": "object",
+        "properties": {
+          "from_bar": {
+            "type": "number",
+            "description": "First bar (default 1)"
+          },
+          "bars": {
+            "type": "number",
+            "description": "How many bars (default: to the end of the song)"
+          },
+          "every": {
+            "type": "number",
+            "description": "Bars in each section (default 8)"
+          },
+          "starts": {
+            "type": "array",
+            "description": "Bars where sections start, such as [1, 9, 17, 49], to measure the song's own sections instead of every few bars",
+            "items": {
+              "type": "number",
+              "description": "A bar"
+            }
+          },
+          "parts": {
+            "type": "array",
+            "description": "Up to 16 box or pod names to measure alone as well; the patch is not changed",
+            "items": {
+              "type": "string",
+              "description": "A box or pod name"
+            }
+          }
+        },
+        "required": []
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "from_bar": {
+            "type": "number"
+          },
+          "bars": {
+            "type": "number"
+          },
+          "tempo": {
+            "type": "number"
+          },
+          "seconds_of_song": {
+            "type": "number"
+          },
+          "rendered_in_seconds": {
+            "type": "number"
+          },
+          "whole": {
+            "type": "object",
+            "properties": {
+              "peak_db": {
+                "type": "number"
+              },
+              "rms_db": {
+                "type": "number"
+              },
+              "low_db": {
+                "type": "number"
+              },
+              "mid_db": {
+                "type": "number"
+              },
+              "high_db": {
+                "type": "number"
+              },
+              "over_0db": {
+                "type": "integer",
+                "description": "Samples over full scale"
+              }
+            },
+            "required": [
+              "peak_db",
+              "rms_db",
+              "low_db",
+              "mid_db",
+              "high_db",
+              "over_0db"
+            ]
+          },
+          "sections": {
+            "type": "array",
+            "description": "One reading per section, each with its from_bar and bars",
+            "items": {
+              "type": "object",
+              "properties": {
+                "peak_db": {
+                  "type": "number"
+                },
+                "rms_db": {
+                  "type": "number"
+                },
+                "low_db": {
+                  "type": "number"
+                },
+                "mid_db": {
+                  "type": "number"
+                },
+                "high_db": {
+                  "type": "number"
+                },
+                "over_0db": {
+                  "type": "integer",
+                  "description": "Samples over full scale"
+                }
+              },
+              "required": [
+                "peak_db",
+                "rms_db",
+                "low_db",
+                "mid_db",
+                "high_db",
+                "over_0db"
+              ]
+            }
+          },
+          "legend": {
+            "type": "string",
+            "description": "What each number means"
+          },
+          "parts": {
+            "type": "array",
+            "description": "One entry per part asked for, in that order",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "whole": {
+                  "type": "object",
+                  "properties": {
+                    "peak_db": {
+                      "type": "number"
+                    },
+                    "rms_db": {
+                      "type": "number"
+                    },
+                    "low_db": {
+                      "type": "number"
+                    },
+                    "mid_db": {
+                      "type": "number"
+                    },
+                    "high_db": {
+                      "type": "number"
+                    },
+                    "over_0db": {
+                      "type": "integer",
+                      "description": "Samples over full scale"
+                    }
+                  },
+                  "required": [
+                    "peak_db",
+                    "rms_db",
+                    "low_db",
+                    "mid_db",
+                    "high_db",
+                    "over_0db"
+                  ]
+                },
+                "sections": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "from_bar": {
+                        "type": "number"
+                      },
+                      "peak_db": {
+                        "type": "number"
+                      },
+                      "rms_db": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "from_bar",
+                      "peak_db",
+                      "rms_db"
+                    ]
+                  }
+                },
+                "measured": {
+                  "type": "string",
+                  "description": "Where the part was measured: alone on the master, or at its own outlets before any mixer it feeds"
+                }
+              },
+              "required": [
+                "name",
+                "measured",
+                "whole",
+                "sections"
+              ]
+            }
+          },
+          "parts_note": {
+            "type": "string",
+            "description": "How the parts were measured"
+          }
+        },
+        "required": [
+          "from_bar",
+          "bars",
+          "tempo",
+          "whole",
+          "legend"
+        ]
+      }
+    },
+    {
+      "name": "compare",
+      "since": "1.0",
+      "permission": "files",
+      "description": "Render the song, or a span of it, offline and compare its master with a reference sound file: loudness, loudness range, peak, crest (how far peaks stand above the level), width and tone by octave, side by side, then the biggest differences in words and a fitted master chain as a starting point. Use it to bring a mix toward a song or a style the person names: act on the differences with real boxes where they come from, then compare again. It changes nothing and does not touch what is heard.",
+      "brief": "Compare the song's master with a reference sound file and suggest a master chain.",
+      "group": "measure",
+      "keywords": "compare reference match like track sound like",
+      "input": {
+        "type": "object",
+        "properties": {
+          "reference": {
+            "type": "string",
+            "description": "Absolute path of the reference sound file. It must be in a folder the person shares with Humus: find_files lists them."
+          },
+          "reference_from": {
+            "type": "number",
+            "description": "Seconds into the reference where the part to match starts (default: the whole file)"
+          },
+          "reference_to": {
+            "type": "number",
+            "description": "Seconds into the reference where that part ends"
+          },
+          "from_bar": {
+            "type": "number",
+            "description": "First bar of the song (default 1)"
+          },
+          "bars": {
+            "type": "number",
+            "description": "How many bars (default: to the end of the song)"
+          },
+          "ceiling_lufs": {
+            "type": "number",
+            "description": "Loudest the fitted limiter aims for (default -14)"
+          }
+        },
+        "required": [
+          "reference"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "loudness_lufs": {
+            "type": "object",
+            "properties": {
+              "reference": {
+                "type": "number"
+              },
+              "mix": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "reference",
+              "mix"
+            ]
+          },
+          "loudness_range_lu": {
+            "type": "object",
+            "properties": {
+              "reference": {
+                "type": "number"
+              },
+              "mix": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "reference",
+              "mix"
+            ]
+          },
+          "peak_db": {
+            "type": "object",
+            "properties": {
+              "reference": {
+                "type": "number"
+              },
+              "mix": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "reference",
+              "mix"
+            ]
+          },
+          "crest_db": {
+            "type": "object",
+            "properties": {
+              "reference": {
+                "type": "number"
+              },
+              "mix": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "reference",
+              "mix"
+            ]
+          },
+          "width_db": {
+            "type": "object",
+            "properties": {
+              "reference": {
+                "type": "number"
+              },
+              "mix": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "reference",
+              "mix"
+            ]
+          },
+          "low_width_db": {
+            "type": "object",
+            "properties": {
+              "reference": {
+                "type": "number"
+              },
+              "mix": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "reference",
+              "mix"
+            ]
+          },
+          "tone_gap_db": {
+            "type": "object",
+            "description": "dB per octave band, keyed by its centre (31 to 16k)",
+            "properties": {},
+            "required": [],
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "reference": {
+            "type": "string",
+            "description": "The reference file"
+          },
+          "song": {
+            "type": "object",
+            "properties": {
+              "from_bar": {
+                "type": "number"
+              },
+              "bars": {
+                "type": "number"
+              },
+              "tempo": {
+                "type": "number"
+              },
+              "rendered_in_seconds": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "from_bar",
+              "bars",
+              "tempo",
+              "rendered_in_seconds"
+            ]
+          },
+          "biggest": {
+            "type": "array",
+            "description": "The three biggest differences, in words",
+            "items": {
+              "type": "string"
+            }
+          },
+          "starting_point": {
+            "type": "object",
+            "description": "A fitted master chain to start from",
+            "properties": {
+              "eq": {
+                "type": "object"
+              },
+              "compressor": {
+                "type": [
+                  "string",
+                  "object"
+                ]
+              },
+              "limiter": {
+                "type": "object"
+              },
+              "width": {
+                "type": "object"
+              }
+            },
+            "required": []
+          },
+          "legend": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "loudness_lufs",
+          "peak_db",
+          "tone_gap_db",
+          "reference",
+          "biggest",
+          "legend"
+        ]
+      }
+    },
+    {
+      "name": "transcribe",
+      "since": "1.0",
+      "permission": "files",
+      "description": "Write down the notes of a sound file: its tempo and key, its strongest single line as notes in the rows write_notes takes, and its chords by name, one row per change, so a part heard in a recording can be played, reharmonised or answered. It works best on one instrument or a stem; give low_note and high_note to hear only a bass or a lead. At most 120 seconds a call.",
+      "brief": "Write down the notes, key and chords of a sound file.",
+      "group": "measure",
+      "keywords": "transcribe notes chords key melody from audio",
+      "input": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "description": "Absolute path of the sound file. It must be in a folder the person shares with Humus: find_files lists them."
+          },
+          "from": {
+            "type": "number",
+            "description": "Seconds into the file to start (default 0)"
+          },
+          "to": {
+            "type": "number",
+            "description": "Seconds into the file to stop (default: the end, at most 120 seconds on)"
+          },
+          "tempo": {
+            "type": "number",
+            "description": "Beats per minute to count in (default: heard from the file)"
+          },
+          "low_note": {
+            "description": "Lowest note to hear, a name such as E1 or a MIDI number (default C1)"
+          },
+          "high_note": {
+            "description": "Highest note to hear (default C7)"
+          },
+          "grid": {
+            "type": "number",
+            "description": "Beats to snap the melody to (default 0.25, a sixteenth; 0 for none)"
+          },
+          "voices": {
+            "type": "number",
+            "description": "Most notes in a chord, 2 to 6 (default 4)"
+          }
+        },
+        "required": [
+          "file"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "from": {
+            "type": "number",
+            "description": "Seconds"
+          },
+          "to": {
+            "type": "number",
+            "description": "Seconds"
+          },
+          "tempo": {
+            "type": "number"
+          },
+          "tempo_from": {
+            "type": "string",
+            "description": "Where the tempo came from"
+          },
+          "beat_zero_at": {
+            "type": "number",
+            "description": "Seconds into the file where beat 0 falls"
+          },
+          "key": {
+            "type": "string"
+          },
+          "melody": {
+            "type": "array",
+            "description": "Notes as [beat, pitch, length, velocity], ready for write_notes",
+            "items": {
+              "type": "array",
+              "items": {}
+            }
+          },
+          "chords": {
+            "type": "array",
+            "description": "Chords, as legend explains",
+            "items": {
+              "type": "array",
+              "items": {}
+            }
+          },
+          "legend": {
+            "type": "string"
+          },
+          "left_out": {
+            "type": "string",
+            "description": "What was left out, and why"
+          },
+          "cut": {
+            "type": "string",
+            "description": "Where the file was cut short"
+          }
+        },
+        "required": [
+          "file",
+          "from",
+          "to",
+          "tempo",
+          "key",
+          "melody",
+          "chords",
+          "legend"
+        ]
+      }
+    },
+    {
+      "name": "analyse",
+      "since": "1.0",
+      "permission": "files",
+      "description": "Describe a sound file's mix in numbers: loudness, loudness range, peak, crest, width, low-end width and tone by octave. Use it to learn what a reference track or a style sounds like before composing or mixing toward it; hear gives its tempo and key.",
+      "brief": "Describe a sound file's mix in numbers: loudness, width, tone.",
+      "group": "measure",
+      "keywords": "analyse analyze reference file loudness",
+      "input": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "description": "Absolute path of the sound file. It must be in a folder the person shares with Humus: find_files lists them."
+          },
+          "from": {
+            "type": "number",
+            "description": "Seconds into the file to start (default: the whole file)"
+          },
+          "to": {
+            "type": "number",
+            "description": "Seconds into the file to stop"
+          }
+        },
+        "required": [
+          "file"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "loudness_lufs": {
+            "type": "number"
+          },
+          "loudness_range_lu": {
+            "type": "number"
+          },
+          "loudest_moment_lufs": {
+            "type": "number"
+          },
+          "peak_db": {
+            "type": "number"
+          },
+          "crest_db": {
+            "type": "number"
+          },
+          "width_db": {
+            "type": "number"
+          },
+          "low_width_db": {
+            "type": "number"
+          },
+          "tone_db": {
+            "type": "object",
+            "description": "dB per octave band, keyed by its centre (31 to 16k)",
+            "properties": {},
+            "required": [],
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "file": {
+            "type": "string"
+          },
+          "seconds_of_file": {
+            "type": "number"
+          },
+          "legend": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "loudness_lufs",
+          "peak_db",
+          "tone_db",
+          "file",
+          "legend"
+        ]
+      }
+    },
+    {
+      "name": "batch",
+      "since": "1.9",
+      "permission": "edit",
+      "description": "Make many edits in one call: a list of calls to edit tools (add, connect, set_param, write_notes, automate and the other edits that answer at once), run in order as one undo step. Each call is checked by its own tool exactly as if it came alone. A call that cannot go in a batch (one that reads, listens, renders, asks the person, saves, undoes, or another batch) or an unknown tool refuses the whole batch before anything runs. When a call is refused while the batch runs, the batch stops there: the calls before it stay made, and undo takes them all back.",
+      "brief": "Run many edit calls as one undo step.",
+      "group": "session",
+      "keywords": "batch many several at once",
+      "input": {
+        "type": "object",
+        "properties": {
+          "calls": {
+            "type": "array",
+            "description": "The calls, in order, at most 200",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "The tool to call, such as set_param"
+                },
+                "input": {
+                  "type": "object",
+                  "description": "Its input, exactly as the tool takes it alone"
+                }
+              },
+              "required": [
+                "name"
+              ]
+            }
+          }
+        },
+        "required": [
+          "calls"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "ran": {
+            "type": "number",
+            "description": "How many calls ran, the refused one included"
+          },
+          "answers": {
+            "type": "array",
+            "description": "Each call's answer in order, as the tool gives it alone",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "The tool called"
+                },
+                "answer": {
+                  "type": "string",
+                  "description": "Its answer: plain text, or JSON text for a tool that answers with an object"
+                }
+              },
+              "required": [
+                "name",
+                "answer"
+              ]
+            }
+          },
+          "refused": {
+            "type": "number",
+            "description": "Present when a call was refused: its place in the list, counted from 1. The batch stopped there and the answer says why"
+          }
+        },
+        "required": [
+          "ran",
+          "answers"
+        ]
+      }
+    },
+    {
+      "name": "undo",
+      "since": "1.0",
+      "permission": "edit",
+      "description": "Undo the last change, as Edit > Undo does. Each tool call that changes the patch is one step; soloing a timeline row is a listening choice, not a change, and takes none. It takes back the last change whoever made it, so while the person edits the patch too it may take back their change instead of yours: the answer says what it took back, so read it before undoing again.",
+      "brief": "Undo the last change.",
+      "group": "session",
+      "keywords": "undo take back revert go back",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "output": {
+        "type": "string",
+        "description": "'undone: ' and what the step took back, such as boxes added or removed, cords, parameters by box and name, automation, clips, control cords and boxes moved on the canvas; or that it changed none of those"
+      }
+    },
+    {
+      "name": "write_notes",
+      "since": "1.0",
+      "permission": "edit",
+      "description": "Write a clip of notes for an instrument. Its row is made if it has none; the clip starts at `bar` and lasts `bars`, and a clip already starting there is rewritten. The instrument plays it whenever the song passes those bars.",
+      "brief": "Write a clip of notes for an instrument at a bar (loop true repeats it). The way to make an instrument without a step grid play.",
+      "group": "notes",
+      "keywords": "notes melody bassline chords play pattern riff write clip",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The instrument (a node name from list_patch)"
+          },
+          "bar": {
+            "type": "number",
+            "description": "First bar of the clip"
+          },
+          "bars": {
+            "type": "number",
+            "description": "Clip length in bars"
+          },
+          "notes": {
+            "type": "array",
+            "description": "The notes",
+            "items": {
+              "description": "One note as [beat, pitch, length, velocity], e.g. [0, \"C2\", 0.5, 110]: beat from the clip's start, pitch a MIDI number or a name with middle C as C4, length in beats (default 0.25), velocity 1-127 (default 100); length and velocity may be left off. An object {beat, pitch, length, velocity} works too."
+            }
+          },
+          "notes_file": {
+            "type": "string",
+            "description": "Instead of notes: the full path of a JSON file holding the same list, written by a script, so long or generated parts are not typed twice"
+          },
+          "repeat_at": {
+            "type": "array",
+            "description": "More bars where the very same clip is placed; write a part that changes (a fill, a new ending) as a clip of its own",
+            "items": {
+              "type": "number",
+              "description": "A bar"
+            }
+          },
+          "loop": {
+            "type": "boolean",
+            "description": "Play the clip over and over until the next clip on its row (default false); for a patch played live with no song"
+          }
+        },
+        "required": [
+          "name",
+          "bar",
+          "bars"
+        ]
+      },
+      "output": {
+        "type": "string",
+        "description": "How many notes went into which clip, and where it repeats"
+      }
+    },
+    {
+      "name": "read_notes",
+      "since": "1.0",
+      "permission": "read",
+      "description": "The notes of a row's clip at a bar, or of every clip on the row, in the shape write_notes takes.",
+      "brief": "The notes of a row's clips, in write_notes' shape.",
+      "group": "notes",
+      "keywords": "read notes what plays clip",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The row's node name"
+          },
+          "bar": {
+            "type": "number",
+            "description": "A bar inside the clip (omit for every clip)"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "clips": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "bar": {
+                  "type": "number"
+                },
+                "bars": {
+                  "type": "number"
+                },
+                "notes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "beat": {
+                        "type": "number",
+                        "description": "From the clip's start"
+                      },
+                      "length": {
+                        "type": "number",
+                        "description": "In beats"
+                      },
+                      "pitch": {
+                        "type": "integer",
+                        "description": "MIDI number"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "The pitch as a name, middle C as C4"
+                      },
+                      "velocity": {
+                        "type": "integer",
+                        "description": "1-127"
+                      }
+                    },
+                    "required": [
+                      "beat",
+                      "length",
+                      "pitch",
+                      "name",
+                      "velocity"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "bar",
+                "bars",
+                "notes"
+              ]
+            }
+          }
+        },
+        "required": [
+          "name",
+          "clips"
+        ]
+      }
+    },
+    {
+      "name": "steps",
+      "since": "1.0",
+      "permission": "read",
+      "description": "The step grid of a box that keeps one, such as a drum sequencer: each lane of the bank playing now as a string, x a hit and . a rest, one character a step, with the note the lane plays when it has one. Read this, not read_notes, for a step sequencer. A melodic step grid, such as an acid line's, answers notes instead of lanes: one entry a step, a note name with ! for an accent and - for a slide into the next step, or . for a rest. A box with one row of hits answers one lane, where ^ is a hit an octave up and - holds the hit before it.",
+      "brief": "A box's step grid: lanes as x (hit) and . (rest), or notes for a melodic grid.",
+      "group": "notes",
+      "keywords": "steps grid pattern sequencer drum beat read",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The box's node name"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "steps_per_beat": {
+            "type": "integer"
+          },
+          "rate": {
+            "type": "string",
+            "description": "How long each step lasts, such as 1/16, or 1/16T for a triplet"
+          },
+          "length_steps": {
+            "type": "integer"
+          },
+          "bank": {
+            "type": "integer"
+          },
+          "lanes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lane": {
+                  "type": "integer",
+                  "description": "From 1"
+                },
+                "steps": {
+                  "type": "string",
+                  "description": "One character per step, as legend explains"
+                },
+                "note": {
+                  "type": "integer",
+                  "description": "The MIDI note the lane plays"
+                },
+                "note_name": {
+                  "type": "string"
+                },
+                "midi_outlet": {
+                  "type": "integer",
+                  "description": "For a sequencer that plays other boxes: the MIDI outlet, from 0, that sends this lane's hits"
+                }
+              },
+              "required": [
+                "lane",
+                "steps"
+              ]
+            },
+            "description": "A drum grid's lanes"
+          },
+          "legend": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "array",
+            "description": "A melodic grid's steps from the loop's start, as legend explains, such as C2!, D#2- or .",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "legend"
+        ]
+      }
+    },
+    {
+      "name": "set_steps",
+      "since": "1.0",
+      "permission": "edit",
+      "description": "Set one lane of a box's step grid, heard from its next pass. Give a string as long as steps shows, x for a hit and . for a rest; a box with one row of hits needs no lane, and takes ^ for a hit an octave up and - to hold the hit before it. For a melodic step grid give notes instead of lane and steps: a list as long as steps shows, each a note name (with ! to accent it and - to slide into the next step) or . for a rest; the whole line is one undo step.",
+      "brief": "Set one lane of a step grid (x hit, . rest) or a melodic grid's notes.",
+      "group": "notes",
+      "keywords": "steps grid pattern sequencer drums beat hits kick snare hat",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The box's node name"
+          },
+          "lane": {
+            "type": "integer",
+            "description": "For a drum grid: the lane, from 1"
+          },
+          "steps": {
+            "type": "string",
+            "description": "For a drum grid: e.g. 'x...x...x...x...'"
+          },
+          "notes": {
+            "type": "array",
+            "description": "For a melodic grid: one entry a step, such as [\"C2!\", \"D#2-\", \"D#2\", \".\"]",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "output": {
+        "type": "string",
+        "description": "How many steps the lane now hits, or for a melodic grid how many play, are accented and slide"
+      }
+    },
+    {
+      "name": "set_step_length",
+      "since": "1.5",
+      "permission": "edit",
+      "description": "Set how many steps a step grid plays before it loops, 1 to 32, and how long each step lasts, as the Steps and Rate row on its panel does: a grid of 12 sixteenth-triplets loops every two beats against the bar. A drum sequencer's length covers all its lanes and banks, and another box's covers the bank playing now; hits keep their steps when the rate changes, and steps past a shorter end are dropped. One undo step.",
+      "brief": "Set how many steps a grid plays (1-32) and their rate.",
+      "group": "notes",
+      "keywords": "step length steps rate triplets loop",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The box's node name"
+          },
+          "steps": {
+            "type": "integer",
+            "description": "Steps before the loop, 1 to 32"
+          },
+          "rate": {
+            "type": "string",
+            "description": "One of 1/8, 1/8T, 1/16, 1/16T, 1/32; T is a triplet, three in the time of two"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "output": {
+        "type": "string",
+        "description": "The steps and rate the grid now plays"
+      }
+    },
+    {
+      "name": "annotate",
+      "since": "1.6",
+      "permission": "edit",
+      "description": "Add, change or remove a note, a picture or a video backdrop on the patcher canvas: text written beside the boxes to label sections, explain a cord or title the patch, a picture placed behind them, or a backdrop that fills the patcher view with the live picture of a box that makes video. These are not MIDI notes and not video organisms, and they make no sound. A new note sits on a coloured card unless card is false, which leaves it transparent; a picture is read once from a PNG, JPEG or GIF file on this computer and kept inside the patch, shrunk to at most 1600 pixels a side. Positions are canvas pixels, the same as list_patch gives the boxes. Each call is one undo step.",
+      "brief": "Add, change or remove a note, picture or video backdrop on the canvas.",
+      "group": "session",
+      "keywords": "note label comment picture text canvas backdrop",
+      "input": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "add, edit or remove"
+          },
+          "id": {
+            "type": "string",
+            "description": "The note, picture or video to edit or remove, as list_patch names it"
+          },
+          "kind": {
+            "type": "string",
+            "description": "For add: note, picture or video. A video is the backdrop of its view, showing the live picture of the box named by source; it always fills the patcher view, has no place or size, and replaces the backdrop that view had"
+          },
+          "pod": {
+            "type": "string",
+            "description": "For add: the pod to place it in; leave out for the top canvas"
+          },
+          "text": {
+            "type": "string",
+            "description": "A note's text, up to 4000 characters"
+          },
+          "size": {
+            "type": "string",
+            "description": "body, heading or title"
+          },
+          "align": {
+            "type": "string",
+            "description": "left, centre or right"
+          },
+          "colour": {
+            "type": "string",
+            "description": "plain, accent, muted, time, motion or sense, from the theme"
+          },
+          "card": {
+            "type": "boolean",
+            "description": "Draw the note on a coloured card, the default for a new note; false leaves it transparent"
+          },
+          "file": {
+            "type": "string",
+            "description": "For a picture: the absolute path of a PNG, JPEG or GIF file. It must be in a folder the person shares with Humus: find_files lists them."
+          },
+          "source": {
+            "type": "string",
+            "description": "For a video: the full name of the box whose live picture it shows, as list_patch names it; any box with a video outlet, or a video output"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "width": {
+            "type": "number",
+            "description": "A note wraps at this width; a picture is drawn this wide"
+          },
+          "height": {
+            "type": "number",
+            "description": "A picture's height, kept in proportion when left out; a note's least height, as a note grows with its text"
+          },
+          "opacity": {
+            "type": "number",
+            "description": "A picture's or a video's opacity, 0.05 to 1"
+          },
+          "blur": {
+            "type": "string",
+            "description": "A picture's or a video's blur: none, soft, medium or strong"
+          },
+          "locked": {
+            "type": "boolean",
+            "description": "Let clicks pass through it to the canvas"
+          },
+          "layer": {
+            "type": "string",
+            "description": "front draws it above the boxes and cords, on top of every other note and picture; back draws it behind them, under every other note and picture. A new one goes behind the boxes unless this says front"
+          },
+          "fill": {
+            "type": "string",
+            "description": "For a picture: window makes it fill the whole patcher view as a backdrop behind everything, keeping its proportions and cropped at the edges, fixed while the view scrolls and zooms, and letting every click through; none puts it back at its place and size"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "output": {
+        "type": "string",
+        "description": "The id that was added, changed or removed"
+      }
+    },
+    {
+      "name": "save",
+      "since": "1.7",
+      "permission": "save",
+      "description": "Save the open patch where it is, as File > Save does. With a name, save it under that name in the person's Patches folder instead, in a project folder of its own as File > Save As does; the open patch is that copy from then on. Save only when the person asks you to. It never replaces another patch: a name the Patches folder already has is refused. A patch that has never been saved needs a name.",
+      "brief": "Save the patch, or save it under a new name. Only when the person asks.",
+      "group": "files",
+      "keywords": "save store keep file",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "A new name for the patch, without a folder or an extension, such as Night Drive. Leave it out to save the open patch where it is."
+          }
+        },
+        "required": []
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "description": "Absolute path of the saved patch"
+          },
+          "name": {
+            "type": "string",
+            "description": "The patch's name"
+          }
+        },
+        "required": [
+          "file",
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "remove_clips",
+      "since": "1.0",
+      "permission": "edit",
+      "description": "Remove the clips that start inside a span of bars on a row.",
+      "brief": "Remove the clips that start in a span of bars on a row.",
+      "group": "song",
+      "keywords": "remove clips delete notes bars",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The row's node name"
+          },
+          "from_bar": {
+            "type": "number",
+            "description": "First bar of the span"
+          },
+          "bars": {
+            "type": "number",
+            "description": "Span length in bars"
+          }
+        },
+        "required": [
+          "name",
+          "from_bar",
+          "bars"
+        ]
+      },
+      "output": {
+        "type": "string",
+        "description": "How many clips were removed"
+      }
+    },
+    {
+      "name": "add_to_mix",
+      "since": "1.0",
+      "permission": "edit",
+      "description": "Cord a node's audio into the first free channel of the mixer that feeds the master. A full mixer grows to the next size; a mixer that leads nowhere yet is corded to the master too; with no mixer the node goes to the master.",
+      "brief": "Cord a box into the next free channel of the mixer that feeds the output.",
+      "group": "mix",
+      "core": true,
+      "keywords": "mix mixer channel heard route output",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Node name"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "output": {
+        "type": "string",
+        "description": "Which mixer channel the box now plays on"
+      }
+    },
+    {
+      "name": "mute",
+      "since": "1.0",
+      "permission": "edit",
+      "description": "Mute or unmute a node. A node feeding a mixer channel is muted there, at once; otherwise its own Mute, or its timeline row is silenced, with the song playing or stopped. A box with only automation has a timeline row too.",
+      "brief": "Mute or unmute a box.",
+      "group": "mix",
+      "keywords": "mute silence unmute off",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Node name"
+          },
+          "on": {
+            "type": "boolean",
+            "description": "true mutes"
+          }
+        },
+        "required": [
+          "name",
+          "on"
+        ]
+      },
+      "output": {
+        "type": "string",
+        "description": "Where the mute was applied: a mixer channel or the timeline row"
+      }
+    },
+    {
+      "name": "solo",
+      "since": "1.0",
+      "permission": "edit",
+      "description": "Solo or unsolo a node. A node feeding a mixer channel is soloed on that mixer; a timeline row is heard alone, with what plays it and what it plays through. A box with only automation has a timeline row too.",
+      "brief": "Solo or unsolo a box.",
+      "group": "mix",
+      "keywords": "solo alone isolate",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Node name"
+          },
+          "on": {
+            "type": "boolean",
+            "description": "true solos"
+          }
+        },
+        "required": [
+          "name",
+          "on"
+        ]
+      },
+      "output": {
+        "type": "string",
+        "description": "Where the solo was applied: a mixer channel or the timeline row"
+      }
+    },
+    {
+      "name": "automate",
+      "since": "1.0",
+      "permission": "edit",
+      "description": "Draw an automation lane for a parameter: the points replace the lane's points between the first and the last bar given. Values are in the parameter's own units. Name \"tempo\" (no param) draws the song's tempo in BPM: the song follows it while it plays, and so does every sound file on the timeline with warp on, so a ramp from one tempo to another carries the music with it; set_tempo only jumps.",
+      "brief": "Draw an automation lane for a parameter, or the tempo, in bars.",
+      "group": "automation",
+      "keywords": "automate automation over time ramp sweep build rise fade",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Node name, or \"tempo\" for the song's tempo"
+          },
+          "param": {
+            "type": "string",
+            "description": "Parameter name (see describe); none for the tempo"
+          },
+          "points": {
+            "type": "array",
+            "description": "The points, in song order",
+            "items": {
+              "type": "object",
+              "properties": {
+                "bar": {
+                  "type": "number",
+                  "description": "Song position in bars from 1; 3.5 is halfway through bar 3"
+                },
+                "value": {
+                  "type": "number",
+                  "description": "In the parameter's own units (describe gives the range)"
+                },
+                "curve": {
+                  "type": "number",
+                  "description": "Shape towards the next point, -1..1 (default 0, straight)"
+                }
+              },
+              "required": [
+                "bar",
+                "value"
+              ]
+            }
+          }
+        },
+        "required": [
+          "name",
+          "points"
+        ]
+      },
+      "output": {
+        "type": "string",
+        "description": "How many points were drawn on which lane"
+      }
+    },
+    {
+      "name": "clear_automation",
+      "since": "1.0",
+      "permission": "edit",
+      "description": "Clear a parameter's automation, all of it or a span of bars. Name \"tempo\" clears the song's tempo lane.",
+      "brief": "Clear a parameter's automation, or a span of it.",
+      "group": "automation",
+      "keywords": "clear automation remove",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Node name, or \"tempo\" for the song's tempo"
+          },
+          "param": {
+            "type": "string",
+            "description": "Parameter name; none for the tempo"
+          },
+          "from_bar": {
+            "type": "number",
+            "description": "First bar to clear (omit for the whole lane)"
+          },
+          "bars": {
+            "type": "number",
+            "description": "How many bars to clear"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "output": {
+        "type": "string",
+        "description": "'cleared', and what the song does now"
+      }
+    },
+    {
+      "name": "switch_automation",
+      "since": "1.20",
+      "permission": "edit",
+      "description": "Switch automation off or back on without deleting it, as the switch on a timeline row and the M on each lane do. With no param it switches every lane of the box; with a param, that lane alone, so the rest can stay off while one runs. A lane that is off leaves its parameter where it is, for set_param to move. Name \"tempo\" switches the song's tempo lane. song gives each row's lanes and whether they run.",
+      "brief": "Switch a box's automation, or one lane, off or on without deleting it.",
+      "group": "automation",
+      "keywords": "switch automation on off lane",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Node name, or \"tempo\" for the song's tempo"
+          },
+          "param": {
+            "type": "string",
+            "description": "One lane's parameter name (see song); omit for every lane of the box"
+          },
+          "on": {
+            "type": "boolean",
+            "description": "true lets the automation run, false switches it off"
+          }
+        },
+        "required": [
+          "name",
+          "on"
+        ]
+      },
+      "output": {
+        "type": "string",
+        "description": "Which lanes are now on or off, and what the parameter does"
+      }
+    },
+    {
+      "name": "get",
+      "since": "1.0",
+      "permission": "network",
+      "description": "Get the sound or the video behind a web link into a box that plays a file (a Deck, a FilePlayer), through the integration switched on for it. It runs in the background: the box points at the file when it lands.",
+      "brief": "Get the sound or video behind a web link into a box that plays a file, through an integration.",
+      "group": "makers",
+      "keywords": "download link url web get",
+      "input": {
+        "type": "object",
+        "properties": {
+          "link": {
+            "type": "string",
+            "description": "An http or https link"
+          },
+          "name": {
+            "type": "string",
+            "description": "The box to load it into"
+          },
+          "want": {
+            "type": "string",
+            "description": "'sound' (default) or 'video'"
+          }
+        },
+        "required": [
+          "link",
+          "name"
+        ]
+      },
+      "output": {
+        "type": "string",
+        "description": "'started': the box points at the file once it lands"
+      }
+    },
+    {
+      "name": "make_sound",
+      "since": "1.19",
+      "permission": "commands",
+      "description": "Make one sound from words with the maker and model the person chose in Sample Lab (Built in, or an installed integration that makes sound). The song's tempo goes with the words. The person sees it on a card and can stop it; it may take minutes, and other calls go on meanwhile. The file is kept in the Library's Samples folder and its path comes back with who made it; with name, it is also loaded into that box's file as one undo step. It refuses, saying why, when that maker is switched off or its model is not downloaded yet: it never starts a first download and never asks another maker instead.",
+      "brief": "Make a sound from words with the maker chosen in Sample Lab; optionally load it into a box.",
+      "group": "makers",
+      "keywords": "generate make sound sample create audio from words",
+      "input": {
+        "type": "object",
+        "properties": {
+          "words": {
+            "type": "string",
+            "description": "What the sound is, such as 'dusty vinyl kick, short and round'"
+          },
+          "seconds": {
+            "type": "number",
+            "description": "How long it should be, for a maker that honours a length; otherwise said in the words"
+          },
+          "name": {
+            "type": "string",
+            "description": "A box that plays a sound file (a Deck, a FilePlayer, a Sampler) to load it into"
+          }
+        },
+        "required": [
+          "words"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "description": "The sound file it made"
+          },
+          "said": {
+            "type": "string",
+            "description": "Whether it was loaded into the box"
+          },
+          "made_by": {
+            "type": "string",
+            "description": "The maker that made it"
+          },
+          "model": {
+            "type": "string",
+            "description": "The maker's model it used, when the maker has a choice of models"
+          }
+        },
+        "required": [
+          "file",
+          "said",
+          "made_by"
+        ]
+      }
+    },
+    {
+      "name": "hear",
+      "since": "1.0",
+      "permission": "files",
+      "description": "Hear a sound file's tempo and key.",
+      "brief": "A sound file's tempo and key.",
+      "group": "measure",
+      "keywords": "tempo key file bpm detect",
+      "input": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "description": "Absolute path of a sound file. It must be in a folder the person shares with Humus: find_files lists them."
+          }
+        },
+        "required": [
+          "file"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "bpm": {
+            "type": "number",
+            "description": "The tempo, when a steady one was heard"
+          },
+          "key": {
+            "type": "string",
+            "description": "Such as 'D# major', when a clear one was heard"
+          },
+          "note": {
+            "type": "string",
+            "description": "Present when neither was heard"
+          }
+        },
+        "required": [
+          "file"
+        ]
+      }
+    },
+    {
+      "name": "find_files",
+      "since": "1.8",
+      "permission": "files",
+      "description": "Find files in the folders the person shares with Humus: their Library, Patches, Recordings and Presets, the folders they added to the Library, their collections and this patch's project folder. It searches the Library's own index, never the whole disk, so it answers at once; best rated and most used first. Load a file with set_param_text. When nothing fits, ask the person where their sounds are with request_folder rather than guessing paths.",
+      "brief": "Files in the Library and shared folders, best rated first. Load one with set_param_text.",
+      "group": "files",
+      "keywords": "find file sample loop library search",
+      "input": {
+        "type": "object",
+        "properties": {
+          "words": {
+            "type": "string",
+            "description": "Words to look for in the name, folder and tags, as typed in the Library's search box, such as 'kick 808' (default: every file)"
+          },
+          "kind": {
+            "description": "Only files of this kind, or of any of a list of them: sample, midi, video, ir, bank, scale, shader, preset, patch, project or other"
+          },
+          "folder": {
+            "type": "string",
+            "description": "Only files inside this shared folder (an absolute path)"
+          },
+          "collection": {
+            "type": "string",
+            "description": "Only files in this collection of the person's"
+          },
+          "limit": {
+            "type": "number",
+            "description": "Most files to list, 1 to 200 (default 25)"
+          }
+        },
+        "required": []
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "files": {
+            "type": "array",
+            "description": "The files found",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "Absolute path of the file"
+                },
+                "kind": {
+                  "type": "string",
+                  "description": "sample, midi, video, ir, bank, scale, shader, preset, patch, project or other"
+                },
+                "seconds": {
+                  "type": "number",
+                  "description": "Length, when the Library has measured it"
+                },
+                "bpm": {
+                  "type": "number",
+                  "description": "Tempo, when the Library knows it"
+                },
+                "key": {
+                  "type": "string",
+                  "description": "Key, when the Library knows it"
+                },
+                "rating": {
+                  "type": "number",
+                  "description": "The person's stars, 1 to 5"
+                },
+                "favourite": {
+                  "type": "boolean",
+                  "description": "Present when the person marked it a favourite"
+                },
+                "tags": {
+                  "type": "array",
+                  "description": "The person's tags",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "offline": {
+                  "type": "boolean",
+                  "description": "Present when it sits on a drive that is unplugged now: ask the person to plug it in before loading it"
+                }
+              },
+              "required": [
+                "path",
+                "kind"
+              ]
+            }
+          },
+          "more": {
+            "type": "number",
+            "description": "How many more files matched than were listed"
+          },
+          "folders": {
+            "type": "array",
+            "description": "The folders shared with Humus",
+            "items": {
+              "type": "string"
+            }
+          },
+          "collections": {
+            "type": "array",
+            "description": "The person's collections",
+            "items": {
+              "type": "string"
+            }
+          },
+          "indexing": {
+            "type": "boolean",
+            "description": "Present while the Library is still reading a folder: files there may be missing, so look again later"
+          }
+        },
+        "required": [
+          "files",
+          "more",
+          "folders",
+          "collections"
+        ]
+      }
+    },
+    {
+      "name": "request_folder",
+      "since": "1.8",
+      "permission": "files",
+      "description": "Ask the person to share another folder with Humus, such as where their sample packs live, when find_files does not find what you need. Humus asks them; they allow the folder you name, choose another, or say no. A folder they share joins their Library's watched folders and find_files searches it once the Library has read it. Ask only when you need to, and say why. If the person has not answered within 45 seconds, the answer says waiting: call request_folder again to wait for theirs; the question is asked once, and an answer given while nobody was waiting comes with the next call.",
+      "brief": "Ask the person to share another folder with Humus.",
+      "group": "files",
+      "keywords": "folder share access samples where",
+      "input": {
+        "type": "object",
+        "properties": {
+          "folder": {
+            "type": "string",
+            "description": "Absolute path of the folder you would like, if you know it; leave it out to let the person choose"
+          },
+          "why": {
+            "type": "string",
+            "description": "One short sentence the person sees, such as 'to find the drum breaks you mentioned'"
+          }
+        },
+        "required": []
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "added": {
+            "type": "string",
+            "description": "The folder the person shared"
+          },
+          "indexing": {
+            "type": "boolean",
+            "description": "Present with added: the Library is reading the folder now"
+          },
+          "already": {
+            "type": "string",
+            "description": "The folder you named is shared already"
+          },
+          "declined": {
+            "type": "boolean",
+            "description": "Present when the person said no"
+          },
+          "waiting": {
+            "type": "boolean",
+            "description": "Present when the person has not answered yet: call request_folder again to wait for their answer"
+          },
+          "note": {
+            "type": "string",
+            "description": "With waiting: what to do next"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "plugins",
+      "since": "1.0",
+      "permission": "read",
+      "description": "Search the person's own plug-ins (VST3, AU, CLAP) that Humus has scanned, by words in their name, maker or category. Gives about 20 matches, each with the class to pass to add.",
+      "brief": "Search the person's installed plug-ins by words; gives the class to add.",
+      "group": "params",
+      "keywords": "plugin plug-in vst au clap installed",
+      "input": {
+        "type": "object",
+        "properties": {
+          "words": {
+            "type": "string",
+            "description": "Words to look for, such as 'reverb' or a maker (default: all)"
+          },
+          "kind": {
+            "type": "string",
+            "description": "'instrument' or 'effect' (default: both)"
+          }
+        },
+        "required": []
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "found": {
+            "type": "integer",
+            "description": "Matches before the list was cut short"
+          },
+          "plugins": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "maker": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "description": "'instrument' or 'effect'"
+                },
+                "formats": {
+                  "type": "string"
+                },
+                "class": {
+                  "type": "string",
+                  "description": "Pass this to add"
+                }
+              },
+              "required": [
+                "name",
+                "maker",
+                "kind",
+                "formats",
+                "class"
+              ]
+            }
+          }
+        },
+        "required": [
+          "found",
+          "plugins"
+        ]
+      }
+    },
+    {
+      "name": "actions",
+      "since": "1.1",
+      "permission": "read",
+      "description": "The actions a box offers beyond its parameters, such as a deck's cue points: each with what it does, the input it takes and the answer it gives, as JSON Schema, and the permission it needs. Run one with run_action.",
+      "brief": "The actions a box offers beyond its parameters.",
+      "group": "params",
+      "keywords": "actions cue commands box",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Node name"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "box": {
+            "type": "string"
+          },
+          "class": {
+            "type": "string"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "permission": {
+                  "type": "string",
+                  "description": "What running it needs: read, edit or transport"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "input": {
+                  "type": "object",
+                  "description": "JSON Schema of the input"
+                },
+                "output": {
+                  "type": "object",
+                  "description": "JSON Schema of the answer"
+                }
+              },
+              "required": [
+                "name",
+                "permission",
+                "description",
+                "input",
+                "output"
+              ]
+            }
+          }
+        },
+        "required": [
+          "box",
+          "class",
+          "actions"
+        ]
+      }
+    },
+    {
+      "name": "run_action",
+      "since": "1.1",
+      "permission": "edit",
+      "description": "Run one of a box's actions, as actions lists them, with its input. An action that changes the patch is one undo step; one that only reads changes nothing.",
+      "brief": "Run one of a box's actions.",
+      "group": "params",
+      "keywords": "run action trigger cue",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Node name"
+          },
+          "action": {
+            "type": "string",
+            "description": "The action's name"
+          },
+          "input": {
+            "type": "object",
+            "description": "The action's input, shaped as actions gives it"
+          }
+        },
+        "required": [
+          "name",
+          "action"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "description": "The action's own answer, shaped as actions gives it; said always says what happened",
+        "properties": {
+          "said": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "said"
+        ],
+        "additionalProperties": {
+          "type": [
+            "number",
+            "string"
+          ]
+        }
+      }
+    },
+    {
+      "name": "commands",
+      "since": "1.2",
+      "permission": "read",
+      "description": "The commands of integrations the person has switched on, such as making a picture: each with what it does, its input as JSON Schema, what it gives back and where it runs. The list is read at each call, so an integration switched on a moment ago shows at once. Run one with run_command.",
+      "brief": "The commands of switched-on integrations, such as making a picture.",
+      "group": "makers",
+      "keywords": "commands integrations picture image generate",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "commands": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "integration": {
+                  "type": "string",
+                  "description": "The integration's id"
+                },
+                "integration_name": {
+                  "type": "string"
+                },
+                "command": {
+                  "type": "string",
+                  "description": "The command's id"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "input": {
+                  "type": "object",
+                  "description": "JSON Schema of the input"
+                },
+                "result": {
+                  "type": "string",
+                  "enum": [
+                    "file",
+                    "text",
+                    "none"
+                  ],
+                  "description": "file: it makes a file and run_command gives its path; text: it answers in words; none: it only does something"
+                },
+                "on": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "slot",
+                      "box",
+                      "canvas"
+                    ]
+                  },
+                  "description": "Where a person finds it: on a file slot, on a box or on the canvas; one that runs on a box only needs that box's name"
+                },
+                "makes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "For a command on a file slot, the kinds of file it is offered for: sound, video or picture"
+                }
+              },
+              "required": [
+                "integration",
+                "integration_name",
+                "command",
+                "title",
+                "description",
+                "input",
+                "result",
+                "on"
+              ]
+            }
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "commands"
+        ]
+      }
+    },
+    {
+      "name": "run_command",
+      "since": "1.2",
+      "permission": "commands",
+      "description": "Run one of the commands commands lists, with its input; a field left out takes its default. The person sees it on a card and can stop it. A file it makes is kept in the integration's Downloads folder and its path comes back: put it in a box with set_param_text. A command that runs only on a box needs that box's name. The program works outside Humus and may take minutes; other calls go on meanwhile, and only one run of each command is under way at a time.",
+      "brief": "Run an integration command; a file it makes comes back as a path.",
+      "group": "makers",
+      "keywords": "run command integration picture generate",
+      "input": {
+        "type": "object",
+        "properties": {
+          "integration": {
+            "type": "string",
+            "description": "The integration's id, as commands lists it"
+          },
+          "command": {
+            "type": "string",
+            "description": "The command's id, as commands lists it"
+          },
+          "input": {
+            "type": "object",
+            "description": "The command's input, shaped by its input schema"
+          },
+          "name": {
+            "type": "string",
+            "description": "Node name, for a command that runs on a box"
+          }
+        },
+        "required": [
+          "integration",
+          "command"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "description": "said always says what happened",
+        "properties": {
+          "said": {
+            "type": "string"
+          },
+          "file": {
+            "type": "string",
+            "description": "The file it made"
+          },
+          "text": {
+            "type": "string",
+            "description": "Its answer in words"
+          }
+        },
+        "required": [
+          "said"
+        ]
+      }
+    }
+  ]
+}

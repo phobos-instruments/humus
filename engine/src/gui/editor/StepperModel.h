@@ -25,6 +25,7 @@ struct Setup {
     std::vector<double> ladder;
     bool isInt = false;
     int decimals = 2;
+    bool precise = false;
     Unit unit = Unit::None;
     Kind kind = Kind::Whole;
 };
@@ -72,6 +73,8 @@ inline Setup setupFor(const LayoutSpec::Control& control, const std::string& org
             break;
         }
     s.decimals = s.isInt || s.kind == Kind::Whole ? 0 : control.decimalPlaces;
+    const auto precise = control.extraOr("precise");
+    s.precise = precise == "1" || precise == "true";
     s.ladder = ladderOf(control);
     if (s.kind == Kind::Fractional) s.step = (s.hi - s.lo) / 100.0;
     return s;
@@ -103,12 +106,14 @@ inline double steppedFrom(const Setup& setup, double value, int dir) {
 }
 
 inline std::string textOf(const Setup& setup, double value) {
-    return setup.unit == Unit::None ? smartValueText(value)
-                                    : unitText(setup.unit, value, setup.lo, setup.hi);
+    if (setup.unit == Unit::None) return smartValueText(value);
+    return setup.precise ? unitTextFixed(setup.unit, value, setup.decimals)
+                         : unitText(setup.unit, value, setup.lo, setup.hi);
 }
 
 inline std::string measureText(const Setup& setup, double value) {
-    return unitText(setup.unit, value, setup.lo, setup.hi);
+    return setup.precise ? unitTextFixed(setup.unit, value, setup.decimals)
+                         : unitText(setup.unit, value, setup.lo, setup.hi);
 }
 
 inline std::vector<double> widthSamples(const Setup& setup) {

@@ -91,8 +91,15 @@ void OscHost::logToMonitors(bool out, const juce::String& address, const juce::S
 
 void OscHost::inject(const std::string& address, double value01) {
     lastAddress_ = juce::String(address);
+    deliver(address, value01);
+}
+
+void OscHost::deliver(const std::string& address, double value01) {
     LiveControlHold live(doc_);
-    for (const auto& u : map_.deliver(address, value01))
+    const auto current = [this](const std::string& organism, const std::string& param) {
+        return currentParamValue(host_, organism, param);
+    };
+    for (const auto& u : map_.deliver(address, value01, current))
         applyControl(host_, u);
 }
 
@@ -139,6 +146,11 @@ void OscHost::clearForOrganism(const std::string& organism) {
 
 void OscHost::renameOrganism(const std::string& oldName, const std::string& newName) {
     map_.renameOrganism(oldName, newName);
+}
+
+void OscHost::retarget(const std::string& organism,
+                       const std::function<std::string(const std::string&)>& renamed) {
+    map_.retarget(organism, renamed);
 }
 
 void OscHost::syncMapFromModel() {

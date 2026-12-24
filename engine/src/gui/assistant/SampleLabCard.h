@@ -12,11 +12,14 @@
 
 #include "core/app/AppPaths.h"
 #include "core/assistant/RecipeSynth.h"
+#include "core/json/Json.h"
 #include "core/midi/MidiFormat.h"
 #include "core/packs/Roles.h"
 #include "io/PatchDocument.h"
 #include "gui/app/TimedCard.h"
-#include "gui/assistant/AiClient.h"
+#include "core/integrations/ServiceRegistry.h"
+#include "gui/integrations/AnswerText.h"
+#include "gui/integrations/BuiltInSound.h"
 #include "gui/common/Localisation.h"
 #include "gui/host/AssistantHost.h"
 #include "gui/style/LookAndFeel.h"
@@ -33,20 +36,22 @@ struct Landing {
     juce::String message;
 };
 
-inline juce::File sampleFolder() {
-    auto dir = userLibraryRoot().getChildFile("Library").getChildFile("Samples");
-    dir.createDirectory();
-    return dir;
-}
-
-inline juce::String sanitize(const std::string& name) {
-    return juce::File::createLegalFileName(juce::String(name)).replaceCharacter(' ', '-');
-}
-
 inline constexpr double kCleanBits = 24.0;
 inline constexpr double kCleanRateKhz = 48.0;
 inline constexpr int kSamplerSlots = 8;
 inline constexpr int kFirstKey = kMiddleC;
+inline constexpr int kKitSize = 4;
+inline constexpr int kCounts[] = {1, 2, 4, 8};
+
+struct Target {
+    std::string sampler;
+    bool track = false;
+};
+
+struct Order {
+    Target onto;
+    int count = kKitSize;
+};
 
 inline std::vector<int> emptySlots(AssistantHost& host, const std::string& sampler) {
     std::vector<int> out;
@@ -81,23 +86,32 @@ inline Landing landSamples(AssistantHost& host, const std::string& targetSampler
                       {{"sampler", juce::String(sampler)}, {"key", key}})};
 }
 
-inline juce::String recipeFileName(const std::string& name, const juce::String& stamp, size_t index) {
-    return sanitize(name) + "-" + stamp + "-" + juce::String((int) index + 1) + ".wav";
+inline Landing landOnTrack(AssistantHost& host, const std::vector<juce::String>& paths) {
+    if (paths.empty())
+        return {false, tr("sample-lab.could-not-write-the-sample", "Could not write the sample files.")};
+    std::vector<std::string> files, names;
+    for (const auto& p : paths) {
+        files.push_back(p.toStdString());
+        names.push_back(fileAt(p.toStdString()).getFileNameWithoutExtension().toStdString());
+    }
+    std::string track;
+    const int placed = host.soundsToTimeline(files, names, track);
+    if (placed == 0) return {false, tr("sample-lab.could-not-place", "Could not put the sounds on the timeline.")};
+    return {true, trn("sample-lab.landed-on-track", "{n} sound on the new track '{track}' at the playhead's bar. Undo takes it back.",
+                      "{n} sounds one after another on the new track '{track}' from the playhead's bar. Undo takes them back.",
+                      (long long) placed, {{"track", juce::String(track)}})};
 }
 
-inline Landing applyRecipes(AssistantHost& host, const std::string& targetSampler,
-                            const std::vector<Recipe>& recipes) {
+inline Landing land(AssistantHost& host, const Target& onto, const std::vector<juce::String>& paths) {
+    return onto.track ? landOnTrack(host, paths) : landSamples(host, onto.sampler, paths);
+}
+
+inline Landing applyRecipes(AssistantHost& host, const Target& onto, const std::vector<Recipe>& recipes) {
     if (recipes.empty())
         return {false, tr("sample-lab.the-reply-contained-no-usable", "The reply contained no usable sounds.")};
-    const auto stamp = juce::Time::getCurrentTime().formatted("%H%M%S");
     std::vector<juce::String> paths;
-    for (size_t i = 0; i < recipes.size(); ++i) {
-        const auto mono = renderRecipe(recipes[i], kDefaultSampleRate);
-        const auto f = sampleFolder().getChildFile(recipeFileName(recipes[i].name, stamp, i));
-        if (writeWav(f.getFullPathName().toStdString(), {mono}, kDefaultSampleRate))
-            paths.push_back(f.getFullPathName());
-    }
-    return landSamples(host, targetSampler, paths);
+    for (const auto& p : integrations::renderRecipes(recipes, integrations::samplesFolder())) paths.push_back(juce::String(p));
+    return land(host, onto, paths);
 }
 
 }
@@ -105,50 +119,53 @@ inline Landing applyRecipes(AssistantHost& host, const std::string& targetSample
 class SampleLabCard : public TimedCard, private juce::Timer {
 public:
     enum class State { Designing, Done, Failed, Stopped };
-    using Reply = std::function<void(juce::String text, juce::String error)>;
-    using Send = std::function<void(AiClient::Request, Reply, AiClient::TicketPtr)>;
+    struct Maker {
+        std::function<integrations::StopAsk(const integrations::Ask&, integrations::AskProgress, integrations::AskDone)> ask;
+        bool honoursCount = true;
+    };
 
     static constexpr double kDoneLingerSeconds = 10.0;
 
-    SampleLabCard(AssistantHost& host, std::string targetSampler, juce::String prompt,
-                  std::function<void()> onChanged, Send send = sendToModel)
-        : host_(host), target_(std::move(targetSampler)), prompt_(std::move(prompt)),
-          onChanged_(std::move(onChanged)), send_(std::move(send)) {
+    static Maker chosenMaker() {
+        auto& registry = integrations::ServiceRegistry::instance();
+        const auto provider = registry.active(integrations::Service::TextToSound, integrations::Want::Any);
+        const auto hints = provider == nullptr ? std::vector<std::string>{} : provider->hints(integrations::Service::TextToSound);
+        return {[](const integrations::Ask& a, integrations::AskProgress p, integrations::AskDone d) {
+                    return integrations::ServiceRegistry::instance().ask(a, std::move(p), std::move(d));
+                },
+                std::find(hints.begin(), hints.end(), integrations::kHintCount) != hints.end()};
+    }
+
+    SampleLabCard(AssistantHost& host, samplelab::Order order, juce::String prompt,
+                  std::function<void()> onChanged, Maker maker = chosenMaker())
+        : host_(host), order_(std::move(order)), prompt_(std::move(prompt)),
+          onChanged_(std::move(onChanged)), maker_(std::move(maker)) {
         action_.onClick = [this] { state_ == State::Designing ? stop() : start(); };
         addAndMakeVisible(action_);
         setSize(kCardWidth, 112);
     }
 
-    ~SampleLabCard() override {
-        if (ticket_ != nullptr) ticket_->cancel();
-    }
+    ~SampleLabCard() override { stopAsking(); }
 
     void start() {
-        ticket_ = std::make_shared<AiClient::Ticket>();
-        AiClient::Request req;
-        req.system = recipeSystemPrompt();
-        req.user = prompt_;
-        req.maxTokens = 2000;
+        stopAsking();
+        made_.clear();
+        asked_ = 0;
         ticks_ = 0;
         enter(State::Designing, {});
-        send_(std::move(req),
-              [safe = juce::Component::SafePointer<SampleLabCard>(this), ticket = ticket_](
-                  juce::String text, juce::String error) {
-                  if (safe == nullptr || ticket->cancelled() || safe->ticket_ != ticket) return;
-                  safe->land(text, error);
-              },
-              ticket_);
+        askNext();
     }
 
     void stop() {
         if (state_ != State::Designing) return;
-        if (ticket_ != nullptr) ticket_->cancel();
+        stopAsking();
         finish(State::Stopped, tr("sample-lab-card.stopped", "Stopped. Nothing was added."));
     }
 
     State state() const { return state_; }
     const juce::String& message() const { return message_; }
     juce::TextButton& actionButton() { return action_; }
+    int askedForTest() const { return asked_; }
 
     void paint(juce::Graphics& g) override {
         paintBody(g, state_ != State::Failed);
@@ -162,9 +179,7 @@ public:
                    juce::Justification::centredLeft, true);
         if (state_ == State::Designing) {
             g.setColour(Palette::text);
-            g.drawText(tr("sample-lab-card.designing", "Designing sounds...") + " "
-                           + juce::String(ticks_ / kTickHz) + " s",
-                       14, 48, getWidth() - 28, 16, juce::Justification::centredLeft);
+            g.drawText(workingLine(), 14, 48, getWidth() - 28, 16, juce::Justification::centredLeft);
             paintWorkingBar(g, {14.0f, 67.0f, (float) getWidth() - 28.0f, 4.0f}, ticks_);
         } else {
             g.setColour(state_ == State::Done ? Palette::text : Palette::textDim);
@@ -179,17 +194,56 @@ public:
     }
 
 private:
-    static void sendToModel(AiClient::Request req, Reply reply, AiClient::TicketPtr ticket) {
-        AiClient::complete(std::move(req), std::move(reply), std::move(ticket));
+    juce::String workingLine() const {
+        const auto seconds = juce::String(ticks_ / kTickHz);
+        if (maker_.honoursCount)
+            return tr("sample-lab-card.designing-for", "Making sounds... {seconds} s", {{"seconds", seconds}});
+        return tr("sample-lab-card.making-one-of", "Making sound {n} of {count}... {seconds} s",
+                  {{"n", juce::String(asked_)}, {"count", juce::String(order_.count)}, {"seconds", seconds}});
     }
 
-    void land(const juce::String& text, const juce::String& error) {
+    void askNext() {
+        integrations::Ask ask;
+        ask.service = integrations::Service::TextToSound;
+        ask.text = prompt_.toStdString();
+        ask.folder = pathOf(integrations::samplesFolder());
+        ask.hints = json::Value::fromMembers({});
+        if (maker_.honoursCount) ask.hints.set(integrations::kHintCount, json::Value::fromInt(order_.count));
+        ++asked_;
+        const int round = ++round_;
+        stop_ = maker_.ask(ask, {}, [safe = juce::Component::SafePointer<SampleLabCard>(this), round](integrations::Answer a) {
+            juce::MessageManager::callAsync([safe, round, a = std::move(a)] {
+                if (safe != nullptr && safe->round_ == round) safe->answered(a);
+            });
+        });
+    }
+
+    void answered(const integrations::Answer& answer) {
         if (state_ != State::Designing) return;
-        if (error.isNotEmpty()) { finish(State::Failed, error); return; }
-        const auto landing = samplelab::applyRecipes(host_, target_, parseRecipes(text));
+        stop_ = nullptr;
+        if (!answer.ok() && made_.empty()) {
+            finish(State::Failed, integrations::answerProblem(integrations::Service::TextToSound, answer));
+            return;
+        }
+        for (const auto& f : answer.files) made_.push_back(juce::String(f));
+        if (answer.ok() && !maker_.honoursCount && asked_ < order_.count) {
+            askNext();
+            return;
+        }
+        land();
+    }
+
+    void land() {
+        const auto landing = samplelab::land(host_, order_.onto, made_);
         if (!landing.ok) { finish(State::Failed, landing.message); return; }
         if (onChanged_) onChanged_();
         finish(State::Done, landing.message);
+    }
+
+    void stopAsking() {
+        ++round_;
+        if (auto stop = std::move(stop_)) stop();
+        stop_ = nullptr;
     }
 
     void enter(State s, juce::String message) {
@@ -215,11 +269,14 @@ private:
     }
 
     AssistantHost& host_;
-    std::string target_;
+    samplelab::Order order_;
     juce::String prompt_;
     std::function<void()> onChanged_;
-    Send send_;
-    AiClient::TicketPtr ticket_;
+    Maker maker_;
+    integrations::StopAsk stop_;
+    std::vector<juce::String> made_;
+    int asked_ = 0;
+    int round_ = 0;
     State state_ = State::Designing;
     juce::String message_;
     int ticks_ = 0;

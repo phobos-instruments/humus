@@ -102,7 +102,7 @@ void SongView::mouseDownBody(const juce::MouseEvent& e, int row, juce::Point<int
             selectClip(row, clip);
             repaintAll();
             showClipMenu(row, clip, e.getScreenPosition(), tick);
-        } else {
+        } else if (!showGhostMenuAt(row, p, e.getScreenPosition())) {
             juce::PopupMenu m;
             const bool audio = host().nodeRecordsAudio(node);
             if (audio) m.addItem(1, tr("tracks-pane-input.import-audio-file", "Import Audio File..."));
@@ -141,6 +141,7 @@ void SongView::mouseDownBody(const juce::MouseEvent& e, int row, juce::Point<int
             beginBoxDrag(row, bx, bl, br, p);
             return;
         }
+    if (clip < 0 && effectiveTool() == Tool::Pointer && selectGhostOwner(row, p)) return;
     selBox_ = -1;
 
     dragRow_ = row;

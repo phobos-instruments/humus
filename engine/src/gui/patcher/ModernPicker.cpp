@@ -8,6 +8,7 @@
 namespace hum {
 
 ModernPicker::ModernPicker(const ClassFilter& keep) {
+    openPickerSeat() = this;
     groups_ = classPickerGroups(keep);
 
     search_.onKey = [this](const juce::KeyPress& k) { return handleKey(k); };
@@ -211,6 +212,7 @@ void ModernPicker::layoutCards() {
 }
 
 void ModernPicker::paintCard(juce::Graphics& g, size_t i) {
+    ++cardsPainted_;
     const auto& c = cells_[i];
     const auto r = c.bounds.toFloat();
     g.setColour(Palette::panel);
@@ -355,6 +357,33 @@ void ModernPicker::showSelected() {
 
 void ModernPicker::dismiss() {
     if (auto* box = findParentComponentOfClass<juce::CallOutBox>()) box->dismiss();
+}
+
+
+void ModernPicker::typeQuery(const juce::String& text) {
+    search_.setText(text, false);
+    rebuild();
+}
+
+int ModernPicker::cellOfClass(const std::string& savedClass) const {
+    for (size_t i = 0; i < cells_.size(); ++i)
+        if (!cells_[i].folder && sameClass(cells_[i].l.cls, savedClass)) return (int) i;
+    return -1;
+}
+
+std::optional<juce::Rectangle<int>> ModernPicker::resultScreenBounds(const std::string& savedClass) {
+    const int i = cellOfClass(savedClass);
+    if (i < 0) return std::nullopt;
+    select(i);
+    showSelected();
+    return grid_.localAreaToGlobal(cells_[(size_t) i].bounds);
+}
+
+bool ModernPicker::pickClass(const std::string& savedClass) {
+    const int i = cellOfClass(savedClass);
+    if (i < 0) return false;
+    activate(i);
+    return true;
 }
 
 }

@@ -34,7 +34,8 @@ roll::Geometry PianoRollEditor::geometry() const {
     g.ppt = (double) juce::jmax(120, getWidth() - kKeyW) / (double) juce::jmax(1, g.duration);
     g.snap = snapTicks();
     g.free = snapFree();
-    g.barTicks = juce::jmax(1, (int) std::lround(host_.automation().timeSig().quarterNotesPerBar() * Pattern::kTicksPerBeat));
+    g.barTicks = barTicks();
+    g.beatTicks = juce::jmax(1, (int) std::lround(rollMeter().quarterNotesPerBeat() * Pattern::kTicksPerBeat));
     return g;
 }
 

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "core/app/AppPaths.h"
 #include "hum/dsp/MelodyTrace.h"
+#include "gui/common/Dialogs.h"
 #include "gui/tracks/MediaInfo.h"
 #include "gui/video/VideoProbe.h"
 #include "gui/tracks/SongView.h"
@@ -53,10 +54,10 @@ public:
         if (!userPressedCancel && pane_ != nullptr && !notes_.empty())
             pane_->placeTracedMelody(clip_, notes_);
         else if (!userPressedCancel && notes_.empty())
-            juce::AlertWindow::showMessageBoxAsync(
+            dialogs::message(
                 juce::MessageBoxIconType::InfoIcon,
                 tr("tracks-pane-menu.convert-to-midi-track-2", "Convert to MIDI Track"),
-                tr("tracks-pane-menu.no-melody-came-out", "No melody came out of that clip - it may be percussive, noisy or silent."));
+                tr("tracks-pane-menu.no-melody-came-out", "No melody came out of that clip - it may be percussive, noisy or silent."), nullptr);
         delete this;
     }
 
@@ -102,8 +103,8 @@ void SongView::consolidateRow(int row) {
     juce::MouseCursor::hideWaitCursor();
 
     if (track.empty()) {
-        juce::AlertWindow::showMessageBoxAsync(juce::MessageBoxIconType::WarningIcon,
-                                               tr("tracks-pane-menu.consolidate", "Consolidate"), juce::String(error));
+        dialogs::message(juce::MessageBoxIconType::WarningIcon,
+                         tr("tracks-pane-menu.consolidate", "Consolidate"), juce::String(error), this);
         return;
     }
     placeRowBelow(track, node);

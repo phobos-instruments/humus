@@ -67,12 +67,12 @@ void ClipPadsModel::take(int i, const PadRange& r) {
     host_.setParam(organism_, p_.loop + suffix(i), r.looped ? 1.0 : 0.0);
 }
 
-files::FilePick ClipPadsModel::request(int i, const std::string& videosDir) const {
+files::FilePick ClipPadsModel::request(int i, const std::string& videosDir, const std::string& patterns) const {
     files::FilePick pick;
     pick.title = say(host_, kLoadAClip);
     const auto cur = file(i);
     pick.startDir = !cur.empty() ? files::parentOf(cur) : videosDir;
-    pick.patterns = "*.mov;*.mp4;*.m4v;*.avi";
+    pick.patterns = patterns;
     pick.current = cur;
     return pick;
 }

@@ -10,9 +10,12 @@ class PaneRefresher {
 public:
     void tick(PropertiesPane& pane, const PropertiesHost& host) {
         const unsigned generation = host.liveControlGeneration();
-        if (host.isPlaying() || host.routesAlive() || generation != lastGeneration_ || dawControlsMapped(host))
+        const unsigned learn = host.learnGeneration();
+        if (host.isPlaying() || host.routesAlive() || generation != lastGeneration_ || learn != lastLearn_
+            || dawControlsMapped(host))
             pane.refreshLiveValues();
         lastGeneration_ = generation;
+        lastLearn_ = learn;
         pane.prune();
         pane.refreshPresetState();
         pane.refreshTextEdits();
@@ -26,6 +29,7 @@ private:
     }
 
     unsigned lastGeneration_ = 0;
+    unsigned lastLearn_ = 0;
 };
 
 }

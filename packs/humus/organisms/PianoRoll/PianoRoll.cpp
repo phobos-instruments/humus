@@ -56,7 +56,8 @@ void PianoRoll::refreshClips() {
 int PianoRoll::durationTicks() const {
     if (pattern_.present && pattern_.duration > 0) return pattern_.duration;
     const int bars = std::max(1, (int) params.get("Bars", 4.0));
-    return bars * 4 * Pattern::kTicksPerBeat;
+    const int choice = (int) std::lround(params.get("Meter", 0.0));
+    return bars * meter::barTicks(meter::chosen(choice, songMeter_), Pattern::kTicksPerBeat);
 }
 
 void PianoRoll::emit(int offset, bool on, int pitch, int velocity) {
@@ -96,6 +97,10 @@ void PianoRoll::process(const float* const*, int, float* const*, int,
         bank_ = bank;
         clipsDirty_ = true;
         patternEdited_ = true;
+    }
+    if (const Meter song = transport.meterAt(0.0); song != songMeter_) {
+        songMeter_ = song;
+        clipsDirty_ = true;
     }
     refreshClips();
 

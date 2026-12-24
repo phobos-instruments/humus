@@ -27,7 +27,7 @@ public:
     virtual bool renameOrganism(const std::string& oldName, const std::string& newName) = 0;
     virtual void setSoloed(const std::string& name, bool on) = 0;
     virtual bool soloed(const std::string& name) const = 0;
-    virtual void setSoloable(std::vector<std::string> rows) = 0;
+    virtual bool silenced(const std::string& name) const = 0;
     virtual void setTrackMuted(const std::string& name, bool on) = 0;
     virtual bool trackMuted(const std::string& name) const = 0;
     virtual void connectMidi(const std::string& src, int srcPort, const std::string& dst, int dstPort) = 0;
@@ -40,6 +40,8 @@ public:
     virtual std::vector<std::string> arrangeableNodes() = 0;
     virtual bool nodeRecordsAudio(const std::string& name) = 0;
     virtual bool nodeRecordsMedia(const std::string& name) = 0;
+    virtual float nodeOutputPeak(const std::string& name) = 0;
+    virtual float nodeInputPeak(const std::string& name) = 0;
     virtual std::vector<std::pair<int, std::string>> choiceItems(const std::string& source,
                                                                  const std::string& organism = {}) override = 0;
     virtual std::string bounceSourceOf(const std::string& node) = 0;

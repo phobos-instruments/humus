@@ -10,11 +10,15 @@ set(HUM_UI_SOURCES
   src/gui/editor/Skin.cpp
   src/gui/editor/juce/JuceBasicBrickViews.cpp
   src/gui/editor/FaceplateView.cpp
+  src/gui/editor/KeyOverview.cpp
   src/gui/app/AppSettings.cpp
   src/gui/settings/Appearance.cpp
   src/gui/settings/AppearanceSettingsView.cpp
+  src/gui/settings/AppearanceLayout.cpp
   src/gui/settings/AppearanceThemes.cpp
+  src/gui/sheet/CardFlow.cpp
   src/gui/patcher/ModernPicker.cpp
+  src/gui/patcher/FindBoxPalette.cpp
   src/gui/patcher/PatchView.cpp
   src/gui/patcher/PatchViewGeometry.cpp
   src/gui/patcher/PatchViewHits.cpp

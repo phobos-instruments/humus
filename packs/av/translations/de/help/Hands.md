@@ -2,11 +2,15 @@
 
 Ein Hand-Tracker, der Finger- und Handbewegungen in MIDI und Steuerwerte verwandelt.
 
-Zeig der Kamera eine Hand, und jeder Finger, die Position des Handgelenks und eine Pinch-Geste werden zu geglätteten Signalen an einem MIDI-Ausgang, ohne Audio. Verbinde Hands per Kabel mit einem Synth-Organism oder einem MidiOut, oder klick mit rechts auf einen beliebigen Regler und wähl unter Steuern mit den Eintrag Hands, um einen Parameter ganz ohne Kabel zu steuern. Zwei Hände werden in festen Bänken links und rechts verfolgt: Die linke Bank sendet CC-Basis +0 bis +8 (Öffnung von Thumb, Index, Middle, Ring und Pinky, dazu X, Y, Present und Pinch), die rechte Bank +9 bis +17. Vier Gesten-Slots senden jeweils eine Note, wenn die Hand vor der Kamera einer gelernten Pose entspricht. Der Video-Eingang nimmt ein Kabel von CameraIn, VideoPlayer oder einem beliebigen Video-Organism an; solange ein Kabel steckt, liest der Tracker dieses Bild, und seine eigene Kamera bleibt geschlossen.
+Zeig der Kamera eine Hand, und jeder Finger, die Position der Handfläche und eine Pinch-Geste werden zu geglätteten Signalen an einem MIDI-Ausgang, ohne Audio. Verbinde Hands per Kabel mit einem Synth-Organism oder einem MidiOut, oder klick mit rechts auf einen beliebigen Regler und wähl unter Steuern mit den Eintrag Hands, um einen Parameter ganz ohne Kabel zu steuern. Zwei Hände werden in festen Bänken links und rechts verfolgt: Die linke Bank sendet CC-Basis +0 bis +8 (Öffnung von Thumb, Index, Middle, Ring und Pinky, dazu X, Y, Present und Pinch), die rechte Bank +9 bis +17. Vier Gesten-Slots senden jeweils eine Note, wenn die Hand vor der Kamera einer gelernten Pose entspricht. Der Video-Eingang nimmt ein Kabel von CameraIn, VideoPlayer oder einem beliebigen Video-Organism an; solange ein Kabel steckt, liest der Tracker dieses Bild, und seine eigene Kamera bleibt geschlossen.
+
+## Was es sendet
+
+Der Bereich Sending zeigt jeden Wert live in Bewegung, mit der CC-Nummer, auf der er rausgeht, damit du siehst, welche Nummer du zuweisen musst, bevor du sie zuweist.
 
 ## Gesten lernen
 
-Drück auf einem Slot auf Lernen und halte die Pose etwa anderthalb Sekunden; die gemittelte Form wird zur Vorlage und im Patch gespeichert. Drück auf Verst. und zeig dieselbe Pose noch einmal aus einem anderen Winkel, um sie in die Vorlage einzuarbeiten. Die Markierung auf dem Trefferbalken ist die Auslöseschwelle dieses Slots; zieh sie nach rechts, damit nur eine klar gehaltene Pose die Note sendet. Wenn mehrere Vorlagen passen, unterdrückt die beste die anderen.
+Drück auf einem Slot auf Lernen und halte die Pose etwa anderthalb Sekunden; die gemittelte Form wird zur Vorlage und im Patch gespeichert. Drück auf Mehr und zeig dieselbe Pose noch einmal aus einem anderen Winkel, um sie in die Vorlage einzuarbeiten. Die Markierung auf dem Trefferbalken ist die Auslöseschwelle dieses Slots; zieh sie nach rechts, damit nur eine klar gehaltene Pose die Note sendet. Wenn mehrere Vorlagen passen, unterdrückt die beste die anderen.
 
 ## Parameter
 
@@ -22,11 +26,13 @@ Drück auf einem Slot auf Lernen und halte die Pose etwa anderthalb Sekunden; di
 
 **Confidence** Wie sicher sich der Detektor sein muss, bevor er eine Hand annimmt. Erhöh den Wert, wenn Lampen oder Gesichter Phantomhände erzeugen, senk ihn bei Handschuhen oder wenig Licht.
 
-**Smooth** Glättung der Reaktion in Millisekunden. Klein ist zappelig, groß ist ruhig und langsamer.
+**Smooth** Wie ruhig die Werte bleiben, während du stillhältst, in Millisekunden: höher ist ruhiger, und eine bewegte Hand antwortet trotzdem schnell (siehe Quick). Auch Present und die Gesten-Noten pendeln sich in dieser Zeit ein. Ein CC geht nur raus, wenn sich sein Wert wirklich bewegt, eine ruhige Hand sendet also nichts.
+
+**Quick** Wie schnell die Werte deiner Bewegung folgen, von 0 bis 1. Höher folgt einer schnellen Bewegung enger; niedriger hält sie ruhiger, wenn die Kamera rauscht.
 
 **Tolerance** Wie locker eine Live-Pose zu einer Vorlage passen darf und trotzdem als Treffer zählt. Treffer sind stufenlos, sie können also als Velocity anschwellen, statt hart umzuschalten.
 
-**SendCC** Sendet die achtzehn Bewegungswerte als Continuous Controller. Aus lässt nur die Gesten-Noten übrig.
+**SendCC** Sendet die in CCValues gewählten Bewegungswerte als Continuous Controller. Aus lässt nur die Gesten-Noten übrig.
 
 **SendNotes** Sendet für jeden Gesten-Treffer eine Note. Ausschalten lässt jede gerade gehaltene Note los.
 
@@ -34,9 +40,11 @@ Drück auf einem Slot auf Lernen und halte die Pose etwa anderthalb Sekunden; di
 
 **MidiCC** Die erste CC-Nummer; die achtzehn Werte zählen von ihr aus aufwärts.
 
+**CCValues** Welche Werte als CC rausgehen: alle, X und Y, X, Y und Pinch, oder die Finger. Jeder behält seine CC-Nummer, eine Zuweisung bleibt also, wenn du das änderst. Nimm X und Y, wenn eine Hand einen Regler an externem Gerät steuern soll, damit dessen MIDI-Learn nur diese sieht. Über Control gesteuerte Regler und OSC bekommen weiterhin jeden Wert.
+
 **MidiChannel** Der MIDI-Kanal für die CCs und Noten.
 
-**Gestures** Die gelernten Vorlagen, im Patch gespeichert. Lernen und Verst. schreiben sie; hier gibt es nichts einzutippen.
+**Gestures** Die gelernten Vorlagen, im Patch gespeichert. Lernen und Mehr schreiben sie; hier gibt es nichts einzutippen.
 
 **GNote_1** Die Note, die Gesten-Slot 1 sendet, mit einer Velocity je nach Trefferstärke; ebenso für 2 bis 4.
 

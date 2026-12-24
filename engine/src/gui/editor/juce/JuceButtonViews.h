@@ -76,6 +76,7 @@ private:
         const auto frame = getLocalBounds().toFloat().reduced(0.5f).withTrimmedTop(inset);
         g.setColour(Palette::border.withAlpha(alpha::mid));
         g.drawRoundedRectangle(frame, 6.0f, 1.0f);
+        if (getText().isEmpty()) return;
         const auto font = getFont();
         const float textW = juce::TextLayout::getStringWidth(font, getText()) + 8.0f;
         const juce::Rectangle<float> title(frame.getX() + 10.0f, 0.0f, textW, kSectionTitleHeight);
@@ -122,6 +123,7 @@ public:
     void showMarks(bool externallyControlled, bool rollLocked) override {
         this->setMarks(externallyControlled, rollLocked);
     }
+    void showLearning(bool learning) override { this->setLearning(learning); }
 
     void setArt(const ControlArt& art) {
         if (art.empty()) return;
@@ -215,7 +217,8 @@ public:
                   [this] { return coverTicks ? coverTicks() : momentary::coverTicksFor(0.0, 0); });
         onRightClick = [this](juce::Point<int> at) { if (onMenu) onMenu(pointOf(at)); };
         if (const auto glyph = iconGlyphNamed(setup.icon)) setIcon(*glyph);
-        if (!setup.art.empty())
+        if (setup.lit) wearLitPad(setup.family, setup.primary);
+        if (!setup.lit && !setup.art.empty())
             if (ButtonArt loaded(setup.art); loaded.valid()) art_.emplace(std::move(loaded));
     }
 
@@ -232,6 +235,7 @@ public:
     void showMarks(bool externallyControlled, bool rollLocked) override {
         setMarks(externallyControlled, rollLocked);
     }
+    void showLearning(bool learning) override { setLearning(learning); }
 
     void showHeld(bool held) override {
         if (getToggleState() != held) setToggleState(held, juce::dontSendNotification);
@@ -240,6 +244,7 @@ public:
     void showLamp(bool on, int tint, bool dim) override {
         MomentaryButton::showLamp(on, strandStateColour(tint), dim);
     }
+    void showLocked(bool locked) override { MomentaryButton::showLocked(locked); }
 
     using MomentaryView::coverTicks;
     using MomentaryView::onMenu;

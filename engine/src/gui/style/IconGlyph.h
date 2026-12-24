@@ -27,10 +27,13 @@ enum class IconGlyph {
     DockCentre, DockRight, DockBottom,
     Pause, Power, KnobView, PluginView, RackView, FreeView, Warning, Reveal, Panic,
     Pointer, Pencil, Line, Scissors, Eraser, Trash,
-    ViewCards, ViewSmall, ViewList, Refresh, DockLeft, UnfoldAll, FoldAll
+    ViewCards, ViewSmall, ViewList, Refresh, DockLeft, UnfoldAll, FoldAll,
+    FileFolder, FileProject, FilePatch, FileSound, FileImpulse, FileBank,
+    FileMidi, FileScale, FileShader, FileVideo, FilePreset, FileOther,
+    Info
 };
 
-inline const std::array<const char*, 60> kIconGlyphNames = {
+inline const std::array<const char*, 73> kIconGlyphNames = {
     "New", "Open", "Save", "Export",
     "Undo", "Redo", "Cut", "Copy",
     "Paste", "EnableAudio", "EnableMidi", "GoToStart",
@@ -45,7 +48,10 @@ inline const std::array<const char*, 60> kIconGlyphNames = {
     "RackView", "FreeView", "Warning", "Reveal", "Panic",
     "Pointer", "Pencil", "Line", "Scissors", "Eraser",
     "Trash", "ViewCards", "ViewSmall", "ViewList", "Refresh", "DockLeft",
-    "UnfoldAll", "FoldAll"
+    "UnfoldAll", "FoldAll",
+    "FileFolder", "FileProject", "FilePatch", "FileSound", "FileImpulse", "FileBank",
+    "FileMidi", "FileScale", "FileShader", "FileVideo", "FilePreset", "FileOther",
+    "Info"
 };
 
 inline std::optional<IconGlyph> iconGlyphNamed(const std::string& name) {
@@ -120,7 +126,8 @@ inline void drawIconGlyph(juce::Graphics& g, IconGlyph glyph, juce::Rectangle<fl
     const float hr = sw * 0.7f;
     juce::ignoreUnused(S, hr);
     switch (glyph) {
-        case IconGlyph::New: {
+        case IconGlyph::New:
+        case IconGlyph::FileOther: {
             const float ear = W * 0.3f;
             p.startNewSubPath(r.getX(), r.getY());
             p.lineTo(r.getRight() - ear, r.getY());
@@ -594,6 +601,12 @@ inline void drawIconGlyph(juce::Graphics& g, IconGlyph glyph, juce::Rectangle<fl
             g.fillEllipse(cx - 0.95f * u, cy + 2.6f * u, 1.9f * u, 1.9f * u);
             break;
         }
+        case IconGlyph::Info: {
+            g.drawEllipse(cx - 6.2f * u, cy - 6.2f * u, 12.4f * u, 12.4f * u, sw);
+            g.fillEllipse(cx - 0.95f * u, cy - 3.9f * u, 1.9f * u, 1.9f * u);
+            g.fillRoundedRectangle(cx - 0.8f * u, cy - 0.9f * u, 1.6f * u, 4.8f * u, 0.8f * u);
+            break;
+        }
         case IconGlyph::DockCentre:
         case IconGlyph::DockRight:
         case IconGlyph::DockLeft:
@@ -621,17 +634,27 @@ inline void drawIconGlyph(juce::Graphics& g, IconGlyph glyph, juce::Rectangle<fl
             break;
         }
         case IconGlyph::Gear: {
-            const float pi = juce::MathConstants<float>::pi;
-            juce::Path teeth;
-            for (int i = 0; i < 6; ++i) {
-                const float a = pi * (float) i / 3.0f;
-                const float s = std::sin(a), c = std::cos(a);
-                teeth.startNewSubPath(cx + s * 3.4f * u, cy - c * 3.4f * u);
-                teeth.lineTo(cx + s * 6.2f * u, cy - c * 6.2f * u);
+            constexpr int kTeeth = 8;
+            constexpr float kTipHalf = 0.2f;
+            constexpr float kRootHalf = 0.25f;
+            const float outer = 7.0f * u, inner = 5.1f * u, hole = 2.3f * u;
+            auto at = [&](float radius, float angle) {
+                return juce::Point<float>(cx + std::sin(angle) * radius, cy - std::cos(angle) * radius);
+            };
+            juce::Path cog;
+            for (int i = 0; i < kTeeth; ++i) {
+                const float a = juce::MathConstants<float>::twoPi * (float) i / (float) kTeeth;
+                if (i == 0) cog.startNewSubPath(at(inner, a - kRootHalf));
+                else cog.lineTo(at(inner, a - kRootHalf));
+                cog.lineTo(at(outer, a - kTipHalf));
+                cog.lineTo(at(outer, a + kTipHalf));
+                cog.lineTo(at(inner, a + kRootHalf));
             }
-            g.strokePath(teeth, juce::PathStrokeType(2.2f * u, juce::PathStrokeType::curved,
-                                                     juce::PathStrokeType::rounded));
-            g.drawEllipse(cx - 3.6f * u, cy - 3.6f * u, 7.2f * u, 7.2f * u, sw);
+            cog.closeSubPath();
+            cog = cog.createPathWithRoundedCorners(0.4f * u);
+            cog.addEllipse(cx - hole, cy - hole, hole * 2.0f, hole * 2.0f);
+            cog.setUsingNonZeroWinding(false);
+            g.fillPath(cog);
             break;
         }
         case IconGlyph::ViewCards:
@@ -684,6 +707,87 @@ inline void drawIconGlyph(juce::Graphics& g, IconGlyph glyph, juce::Rectangle<fl
                 g.fillEllipse(cx + dx * u - pip, cy - pip, pip * 2.0f, pip * 2.0f);
             break;
         }
+        case IconGlyph::FileFolder:
+        case IconGlyph::FileProject: {
+            juce::Path folder;
+            folder.addRoundedRectangle(cx - 6.5f * u, cy - 5.5f * u, 5.6f * u, 3.4f * u, 0.9f * u);
+            folder.addRoundedRectangle(cx - 6.5f * u, cy - 3.6f * u, 13.0f * u, 9.4f * u, 1.3f * u);
+            if (glyph == IconGlyph::FileProject) {
+                folder.setUsingNonZeroWinding(false);
+                folder.addStar({cx, cy + 1.1f * u}, 5, 1.4f * u, 3.4f * u);
+            }
+            g.fillPath(folder);
+            break;
+        }
+        case IconGlyph::FilePatch:
+            g.fillRoundedRectangle(cx - 6.5f * u, cy - 5.5f * u, 5.0f * u, 4.0f * u, 1.0f * u);
+            g.fillRoundedRectangle(cx + 1.5f * u, cy + 1.5f * u, 5.0f * u, 4.0f * u, 1.0f * u);
+            p.startNewSubPath(cx - 4.0f * u, cy - 1.5f * u);
+            p.cubicTo(cx - 4.0f * u, cy + 3.5f * u, cx + 4.0f * u, cy - 3.5f * u, cx + 4.0f * u, cy + 1.5f * u);
+            stroke(p);
+            break;
+        case IconGlyph::FileSound: {
+            static constexpr float kHeights[] = {3.0f, 7.0f, 12.0f, 8.0f, 10.0f, 5.0f, 2.5f};
+            for (int i = 0; i < 7; ++i) {
+                const float h = kHeights[i] * u;
+                g.fillRoundedRectangle(cx + ((float) i - 3.0f) * 2.0f * u - 0.65f * u, cy - h * 0.5f, 1.3f * u, h, 0.65f * u);
+            }
+            break;
+        }
+        case IconGlyph::FileImpulse: {
+            static constexpr float kHeights[] = {12.0f, 7.5f, 5.0f, 3.4f, 2.3f, 1.6f};
+            for (int i = 0; i < 6; ++i) {
+                const float h = kHeights[i] * u;
+                g.fillRoundedRectangle(cx + ((float) i * 2.3f - 6.0f) * u, cy + 6.0f * u - h, 1.3f * u, h, 0.65f * u);
+            }
+            break;
+        }
+        case IconGlyph::FileBank:
+            for (float d : {3.0f, 1.5f})
+                g.drawRoundedRectangle(cx + (d - 5.5f) * u, cy - (d + 2.5f) * u, 9.0f * u, 7.0f * u, 1.0f * u, sw * 0.8f);
+            g.fillRoundedRectangle(cx - 5.5f * u, cy - 1.5f * u, 9.0f * u, 7.0f * u, 1.0f * u);
+            break;
+        case IconGlyph::FileMidi: {
+            juce::Path head;
+            head.addEllipse(-2.3f * u, -1.6f * u, 4.6f * u, 3.2f * u);
+            for (const auto at : {juce::Point<float>(-3.6f, 4.0f), juce::Point<float>(3.4f, 2.6f)})
+                g.fillPath(head, juce::AffineTransform::rotation(-0.4f).translated(cx + at.x * u, cy + at.y * u));
+            g.fillRect(cx - 1.75f * u, cy - 5.2f * u, 1.3f * u, 9.0f * u);
+            g.fillRect(cx + 5.25f * u, cy - 6.6f * u, 1.3f * u, 9.0f * u);
+            juce::Path beam;
+            beam.addQuadrilateral(cx - 1.75f * u, cy - 5.2f * u, cx + 6.55f * u, cy - 6.6f * u,
+                                  cx + 6.55f * u, cy - 4.4f * u, cx - 1.75f * u, cy - 3.0f * u);
+            g.fillPath(beam);
+            break;
+        }
+        case IconGlyph::FileScale: {
+            p.startNewSubPath(cx - 6.5f * u, cy + 6.0f * u);
+            for (int i = 0; i < 5; ++i) {
+                const float x = cx + (-6.5f + 2.6f * (float) i) * u, y = cy + (3.6f - 2.4f * (float) i) * u;
+                p.lineTo(x, y);
+                p.lineTo(x + 2.6f * u, y);
+            }
+            p.lineTo(cx + 6.5f * u, cy + 6.0f * u);
+            p.closeSubPath();
+            g.fillPath(p);
+            break;
+        }
+        case IconGlyph::FileShader:
+            p.addStar({cx - 0.8f * u, cy + 0.8f * u}, 4, 1.6f * u, 5.8f * u);
+            p.addStar({cx + 4.6f * u, cy - 4.6f * u}, 4, 0.7f * u, 2.4f * u);
+            g.fillPath(p);
+            break;
+        case IconGlyph::FileVideo:
+            g.drawRoundedRectangle(cx - 6.4f * u, cy - 5.0f * u, 12.8f * u, 10.0f * u, 1.6f * u, sw);
+            p.addTriangle(cx - 1.8f * u, cy - 2.8f * u, cx - 1.8f * u, cy + 2.8f * u, cx + 3.0f * u, cy);
+            g.fillPath(p);
+            break;
+        case IconGlyph::FilePreset:
+            for (const auto fader : {juce::Point<float>(-4.6f, -2.0f), juce::Point<float>(0.0f, 2.5f), juce::Point<float>(4.6f, -0.5f)}) {
+                g.fillRoundedRectangle(cx + fader.x * u - 0.6f * u, cy - 6.0f * u, 1.2f * u, 12.0f * u, 0.6f * u);
+                g.fillRoundedRectangle(cx + fader.x * u - 2.0f * u, cy + fader.y * u - 1.4f * u, 4.0f * u, 2.8f * u, 0.9f * u);
+            }
+            break;
 
     }
 }

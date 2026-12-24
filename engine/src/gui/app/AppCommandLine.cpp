@@ -10,7 +10,7 @@
 #include "core/tuning/TuningProbe.h"
 #include "gui/app/BundleCheck.h"
 #include "gui/host/DriverProbe.h"
-#include "gui/assistant/AiClient.h"
+#include "gui/integrations/ModelServerChat.h"
 #include "hum/Registry.h"
 
 namespace hum::appcli {
@@ -28,7 +28,7 @@ Outcome probeWhileTheLoopRuns(const juce::File& out, const juce::String& format,
 Outcome aiPing(const juce::StringArray& args, int at) {
     int status = 0;
     const auto base = at + 1 < args.size() && args[at + 1].startsWith("http")
-                          ? args[at + 1] : AiClient::endpoint();
+                          ? args[at + 1] : integrations::ModelServerChat::address();
     auto stream = juce::URL(base + "/api/version").createInputStream(
         juce::URL::InputStreamOptions(juce::URL::ParameterHandling::inAddress)
             .withConnectionTimeoutMs(5000)

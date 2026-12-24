@@ -58,17 +58,18 @@ int ParameterWindow::maxUsefulWidth() const {
     return juce::jmax(lo, preferredWidth());
 }
 
-void ParameterWindow::layoutForWidth(int w) {
-    rackMode_ = true;
-    updateGrips();
-    setSize(w, heightAtWidth(w));
-}
+void ParameterWindow::layoutForWidth(int w) { applyLayout(true, {w, heightAtWidth(w)}); }
 
-void ParameterWindow::layoutNatural() {
-    rackMode_ = false;
+void ParameterWindow::layoutNatural() { applyLayout(false, freeSize()); }
+
+void ParameterWindow::applyLayout(bool rack, juce::Point<int> size) {
+    const bool modeChanged = rack != rackMode_;
+    rackMode_ = rack;
+    if (!movesByTitle()) setMouseCursor(juce::MouseCursor::NormalCursor);
     updateGrips();
-    const auto s = freeSize();
-    setSize(s.x, s.y);
+    if (getWidth() != size.x || getHeight() != size.y) setSize(size.x, size.y);
+    else if (modeChanged) resized();
+    if (modeChanged) repaint();
 }
 
 void ParameterWindow::layoutBar(juce::Rectangle<int> row) {
@@ -111,9 +112,9 @@ void ParameterWindow::resized() {
     if (strip_) strip_->setBounds(a);
     if (veil_) { veil_->setBounds(a); veil_->toFront(false); }
     const int chrome = chromeHeight();
-    gripR_.setBounds(getWidth() - 6, chrome, 6, getHeight() - chrome);
-    gripB_.setBounds(0, getHeight() - 6, getWidth() - 16, 6);
-    gripC_.setBounds(getWidth() - 16, getHeight() - 16, 16, 16);
+    gripR_.setBounds(getWidth() - kGripEdge, chrome, kGripEdge, getHeight() - chrome - kGripCorner);
+    gripB_.setBounds(0, getHeight() - kGripEdge, getWidth() - kGripCorner, kGripEdge);
+    gripC_.setBounds(getWidth() - kGripCorner, getHeight() - kGripCorner, kGripCorner, kGripCorner);
     for (auto* gp : {&gripR_, &gripB_, &gripC_}) gp->toFront(false);
 }
 

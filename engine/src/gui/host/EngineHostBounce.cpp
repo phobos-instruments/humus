@@ -6,6 +6,7 @@
 #include <cmath>
 
 #include "core/graph/CordTrace.h"
+#include "core/graph/SongTracks.h"
 #include "core/params/ParamSchema.h"
 #include "core/timeline/RecordTake.h"
 #include "io/PatchLoader.h"
@@ -31,22 +32,6 @@ std::string EngineHost::bounceSourceOf(const std::string& node) {
     return {};
 }
 
-void EngineHost::primeNoteTracks(AudioGraph& g) const {
-    for (const auto& cm : model_.organisms) {
-        const int ni = g.indexOf(cm.name);
-        if (ni < 0) continue;
-        bool noteTrack = false;
-        for (const auto& ch : cm.pattern.channels)
-            if (ch.type == "note-events") noteTrack = true;
-        if (!noteTrack) continue;
-        auto* mn = dynamic_cast<MidiNode*>(g.find(cm.name));
-        if (mn == nullptr || mn->numMidiInputs() <= 0) continue;
-        if (dynamic_cast<ClipArrangement*>(g.find(cm.name)) != nullptr) continue;
-        g.setNodeTrack(ni, noteschedule::prepare(cm.pattern, 4 * 4 * Pattern::kTicksPerBeat));
-        g.setNodeTrackMuted(ni, modelTrackMuted(cm));
-    }
-}
-
 std::string EngineHost::consolidate(const std::string& node, double fromBeat,
                                     double toBeat, std::string& error) {
     if (toBeat <= fromBeat) { error = tr("engine-host.nothing-selected-to-consolidate", "nothing selected to consolidate").toStdString(); return {}; }
@@ -61,8 +46,10 @@ std::string EngineHost::consolidate(const std::string& node, double fromBeat,
     if (!buildGraph(model_, g, error)) return {};
     g.prepare(sampleRate_, block_, model_.clock.tempo);
     g.transport().setLoop(0.0, 0.0, false);
-    primeNoteTracks(g);
+    primeNoteTracks(g, model_);
     const int idx = g.indexOf(source);
+    g.setNodeSilenced(g.indexOf(node), false);
+    g.setNodeSilenced(idx, false);
     const int chans = g.outputChannels(idx);
     if (idx < 0 || chans <= 0) {
         error = tr("engine-host.has-no-audio-output", "{name} has no audio output", {{"name", juce::String(source)}})

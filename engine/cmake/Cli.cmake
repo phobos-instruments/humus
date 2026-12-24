@@ -1,7 +1,12 @@
 add_executable(hum src/app/main.cpp)
 target_include_directories(hum PRIVATE ${HUM_GENERATED_DIR})
 add_dependencies(hum hum_build_id)
-target_link_libraries(hum PRIVATE hum_core hum_clap_juce hum_media)
+target_link_libraries(hum PRIVATE hum_media)
+# With the GUI, hum_host (cmake/Host.cmake) brings hum_core and hum_clap_juce;
+# naming them here as well puts each on the link line twice and the linker warns.
+if(NOT HUM_GUI)
+  target_link_libraries(hum PRIVATE hum_core hum_clap_juce)
+endif()
 # The add-on list is generated so no source file names a pack.
 set(HUM_ADDON_DECLS "")
 set(HUM_ADDON_CALLS "")

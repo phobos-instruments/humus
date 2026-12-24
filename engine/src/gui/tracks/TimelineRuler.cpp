@@ -111,14 +111,17 @@ void TimelineRuler::paintBars(juce::Graphics& g) {
         const bool changed = m != shown;
         shown = m;
         if (x < (float) tracksgeo::kStripW || x < (float) cb.getX() - 37.0f) return;
+        const bool labelled = bar % stride == 0 || changed;
         g.setColour(Palette::border);
-        g.drawVerticalLine((int) x, (float) tracksgeo::rulerTop(), (float) tracksgeo::headerH());
-        if (bar % stride != 0 && !changed) return;
-        juce::String label = timelinechrome::barLabel(bar + 1, start, ctx_.timelineHost().model().clock.tempo,
-                                                      barPixels * (float) stride);
+        g.drawVerticalLine((int) x, timelinechrome::barLineTop(labelled, (float) tracksgeo::rulerTop(), (float) tracksgeo::headerH()),
+                           (float) tracksgeo::headerH());
+        if (!labelled) return;
+        juce::String label = timelinechrome::fittingBarLabel(
+            bar + 1, start, ctx_.timelineHost().model().clock.tempo, barPixels * (float) stride,
+            [&g](const juce::String& text) { return juce::GlyphArrangement::getStringWidth(g.getCurrentFont(), text); });
         if (changed || (start <= 0.0 && meters.changes().size() > 1)) label << "  " << meterText(m);
         g.setColour(changed ? Palette::accent : Palette::textDim);
-        g.drawText(label, (int) x + 3, tracksgeo::rulerTop(), 120, tracksgeo::kRulerH - 2,
+        g.drawText(label, (int) (x + timelinechrome::kBarLabelInset), tracksgeo::rulerTop(), 120, tracksgeo::kRulerH - 2,
                    juce::Justification::centredLeft, false);
     });
 }

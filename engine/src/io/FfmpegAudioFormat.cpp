@@ -23,14 +23,9 @@ namespace hum {
 
 namespace {
 
-const char* const kSystemWillNotOpen =
-    "*.mkv;*.webm;*.wmv;*.asf;*.flv;*.ogv;*.mpg;*.mpeg;*.ts;*.vob";
-
 const char* const kContainers = "*.mkv;*.webm;*.avi;*.wmv;*.asf;*.flv;*.ogv;*.mpg;*.mpeg;*.ts;*.vob;*.m4v;*.mp4;*.mov";
 
 }
-
-std::string FfmpegAudioFormat::extraContainers() { return kSystemWillNotOpen; }
 
 juce::StringArray FfmpegAudioFormat::containers() {
     return juce::StringArray::fromTokens(juce::String(kContainers).replace("*", ""), ";", "");

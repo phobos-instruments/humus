@@ -8,7 +8,7 @@ Body, Damp and Drive sit inside the feedback loop, so each pass through the loop
 
 **Mode** Stereo keeps each side to itself. Ping-pong crosses the feedback so every repeat lands on the opposite side from the one before.
 
-**Time** Delay time in milliseconds. Ignored while Sync is on.
+**Time** Delay time in milliseconds. Ignored while Sync is on. Press Tap in time with the music and Time takes the gap between your taps, turning Sync off.
 
 **Sync** Locks the time to the transport instead of milliseconds.
 

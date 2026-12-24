@@ -20,7 +20,7 @@ Schließ ein Mikrocontroller-Board an, das Messwerte über seine serielle Verbin
 
 **Reconnect** Schließt den Port und öffnet ihn wieder, für alle Organisms, die ihn teilen.
 
-**Parse** Die Vorlage, zu der eine Zeile oder ein Paket passen muss: %1 bis %8 fangen Zahlen als Text ein, %b1 bis %b8 einzelne Bytes und %w1 bis %w8 Zwei-Byte-Wörter, beide gelesen als 0 bis 1. Leer nimmt jede Zahl der Zeile der Reihe nach; eine Zeile, die nicht passt, wird ignoriert und als skipped angezeigt.
+**Parse** Die Vorlage, zu der eine Zeile oder ein Paket passen muss: %1 bis %8 fangen Zahlen als Text ein, %b1 bis %b8 einzelne Bytes und %w1 bis %w8 Zwei-Byte-Wörter, beide gelesen als 0 bis 1. Leer nimmt jede Zahl der Zeile der Reihe nach; eine Zeile, die nicht passt, wird ignoriert und als skipped angezeigt. Ein Leerzeichen in der Vorlage überspringt beliebig viele Leerzeichen und Tabs; ein als \\xNN, \\t oder \\0 geschriebenes Byte muss genau dieses Byte sein, daher liest \\x20%b1%b2 nur Pakete, die mit dem Byte \\x20 beginnen.
 
 **Port** Ein von Hand eingetippter Portpfad, der die Auswahl unter Device überschreibt, solange er gesetzt ist.
 

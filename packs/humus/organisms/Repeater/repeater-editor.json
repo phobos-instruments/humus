@@ -1,59 +1,133 @@
 {
   "width": 293,
-  "height": 126,
+  "height": 136,
   "controls": [
     {
       "type": "label",
-      "label": "Length",
+      "label": "Roll",
       "x": 12,
-      "y": 10,
-      "w": 80,
+      "y": 8,
+      "w": 120,
       "h": 14
     },
     {
-      "type": "combo",
-      "param": "Length",
+      "type": "enum-buttons",
+      "param": "Mode",
+      "label": "",
+      "x": 177,
+      "y": 4,
+      "w": 100,
+      "h": 20,
+      "options": [
+        "Hold",
+        "Run"
+      ],
+      "tooltip": "Hold repeats one slice. Run plays each slice twice and moves on, landing back on the live track every eight slices."
+    },
+    {
+      "type": "momentary",
+      "param": "Roll_1_8",
+      "label": "1/8",
+      "x": 12,
+      "y": 30,
+      "w": 40,
+      "h": 36,
+      "look": "lit",
+      "icon": "none",
+      "hold": "true"
+    },
+    {
+      "type": "momentary",
+      "param": "Roll_1_4",
+      "label": "1/4",
+      "x": 57,
+      "y": 30,
+      "w": 40,
+      "h": 36,
+      "look": "lit",
+      "icon": "none",
+      "hold": "true"
+    },
+    {
+      "type": "momentary",
+      "param": "Roll_1_2",
+      "label": "1/2",
+      "x": 102,
+      "y": 30,
+      "w": 40,
+      "h": 36,
+      "look": "lit",
+      "icon": "none",
+      "hold": "true"
+    },
+    {
+      "type": "momentary",
+      "param": "Roll_1",
+      "label": "1",
+      "x": 147,
+      "y": 30,
+      "w": 40,
+      "h": 36,
+      "look": "lit",
+      "icon": "none",
+      "hold": "true"
+    },
+    {
+      "type": "momentary",
+      "param": "Roll_2",
+      "label": "2",
+      "x": 192,
+      "y": 30,
+      "w": 40,
+      "h": 36,
+      "look": "lit",
+      "icon": "none",
+      "hold": "true"
+    },
+    {
+      "type": "momentary",
+      "param": "Roll_4",
+      "label": "4",
+      "x": 237,
+      "y": 30,
+      "w": 40,
+      "h": 36,
+      "look": "lit",
+      "icon": "none",
+      "hold": "true"
+    },
+    {
+      "type": "enum-buttons",
+      "param": "Feel",
       "label": "",
       "x": 12,
-      "y": 26,
-      "w": 160,
-      "h": 22,
+      "y": 78,
+      "w": 170,
+      "h": 20,
       "options": [
-        "1/16 bar",
-        "1/8 bar",
-        "1/4 bar",
-        "1/2 bar",
-        "1 bar",
-        "2 bars",
-        "4 bars"
-      ]
+        "Straight",
+        "Triplet",
+        "Dotted"
+      ],
+      "tooltip": "Straight rolls each pad's own length. Triplet rolls two thirds of it, so 1/4 rolls a triplet sixteenth. Dotted rolls one and a half times it, so 1/4 rolls a dotted sixteenth."
     },
     {
       "type": "minitoggle",
-      "param": "Repeat",
-      "label": "Repeat",
-      "x": 12,
-      "y": 58,
-      "w": 100,
+      "param": "RollLatch",
+      "label": "Latch",
+      "x": 189,
+      "y": 77,
+      "w": 88,
       "h": 22
     },
     {
-      "type": "minitoggle",
-      "param": "Hold",
-      "label": "Hold",
-      "x": 12,
-      "y": 86,
-      "w": 100,
-      "h": 22
-    },
-    {
-      "type": "knob",
+      "type": "hslider",
       "param": "Mix",
       "label": "Mix",
-      "x": 196,
-      "y": 42,
-      "w": 60,
-      "h": 84
+      "x": 12,
+      "y": 108,
+      "w": 265,
+      "h": 20
     }
   ]
 }

@@ -4,6 +4,8 @@
 
 #include <string>
 
+#include "core/cords/CordShape.h"
+
 namespace hum {
 
 struct ControlCord {
@@ -11,6 +13,7 @@ struct ControlCord {
     int srcOutlet = 0;
     std::string dst;
     int dstInlet = 0;
+    CordShape shape;
 };
 
 }

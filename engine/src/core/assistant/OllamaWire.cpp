@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "core/assistant/OllamaWire.h"
 
+#include <map>
+
 namespace hum {
 
 namespace {
@@ -19,6 +21,7 @@ juce::var ollamaMessagesFromAnthropic(const juce::String& system, const juce::va
         set(m, "content", system);
         out.add(m);
     }
+    std::map<juce::String, juce::String> toolOf;
     if (const auto* arr = messages.getArray())
         for (const auto& m : *arr) {
             const auto role = m["role"].toString();
@@ -37,6 +40,7 @@ juce::var ollamaMessagesFromAnthropic(const juce::String& system, const juce::va
                     const auto type = b["type"].toString();
                     if (type == "text") text << b["text"].toString();
                     else if (type == "tool_use") {
+                        toolOf[b["id"].toString()] = b["name"].toString();
                         auto fn = obj();
                         set(fn, "name", b["name"]);
                         set(fn, "arguments", b["input"]);
@@ -55,6 +59,7 @@ juce::var ollamaMessagesFromAnthropic(const juce::String& system, const juce::va
                     if (b["type"].toString() != "tool_result") continue;
                     auto o = obj();
                     set(o, "role", "tool");
+                    if (const auto called = toolOf.find(b["tool_use_id"].toString()); called != toolOf.end()) set(o, "tool_name", called->second);
                     set(o, "content", b["content"].toString());
                     out.add(o);
                 }

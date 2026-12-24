@@ -139,8 +139,6 @@ void EngineHost::syncNodeTrack(const std::string& name) {
     if (voices.empty() && !graph_->hasNodeTrack(idx)) return;
     const AudioLock::Scope sl(lock_);
     graph_->setNodeTrack(idx, std::move(voices));
-    if (const auto* cm = model_.byName(name))
-        graph_->setNodeTrackMuted(idx, modelTrackMuted(*cm));
 }
 
 void EngineHost::syncMeter() {

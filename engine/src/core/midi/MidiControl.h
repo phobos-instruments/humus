@@ -48,7 +48,6 @@ struct MidiModifier {
 };
 
 using MidiParamUpdate = ControlUpdate;
-using CurrentValueFn = std::function<double(const std::string&, const std::string&)>;
 
 class MidiControlMap {
 public:
@@ -132,6 +131,11 @@ public:
     void renameOrganism(const std::string& oldName, const std::string& newName) {
         for (auto& e : entries_) if (e.organism == oldName) e.organism = newName;
     }
+    template <typename Renamed>
+    void retarget(const std::string& organism, const Renamed& renamed) {
+        for (auto& e : entries_) if (e.organism == organism) e.param = renamed(e.param);
+        erase([](const MidiMapEntry& e) { return e.param.empty(); });
+    }
     void clearAll() { entries_.clear(); modifiers_.clear(); }
 
     bool empty() const { return entries_.empty(); }
@@ -187,7 +191,7 @@ public:
             const double t = raw / (double) sourceMaxValue(e.cc);
             if (e.shape.isButton()) {
                 if (!consumesPress(e, active, t)) continue;
-                seedFromParam(e, currentOf);
+                toggleFromCurrent(e, t, currentOf);
             } else if (!active) {
                 if (ready || e.state.lastOut < 0.0) trackSilently(e, t);
                 continue;
@@ -265,12 +269,6 @@ private:
         const double current = currentOf(e.organism, e.param);
         if (std::isnan(current)) return true;
         return pickUpAllows(e.state, a.value, rangeToShaped(e.shape, e.min, e.max, current));
-    }
-
-    static void seedFromParam(MidiMapEntry& e, const CurrentValueFn& currentOf) {
-        if (!currentOf || e.state.lastOut >= 0.0) return;
-        const double current = currentOf(e.organism, e.param);
-        if (!std::isnan(current)) seedToggle(e.shape, e.state, rangeToShaped(e.shape, e.min, e.max, current));
     }
 
     static bool consumesPress(MidiMapEntry& e, bool active, double t) {

@@ -14,6 +14,7 @@ public:
 
     virtual std::string videoSourceInto(const std::string& dst, int dstPort) const = 0;
     virtual std::string videoSourceInto(const std::string& dst, int dstPort, int& srcOutlet) const = 0;
+    virtual bool pictureOff(const std::string& name) const = 0;
     virtual double sampleRate() const = 0;
     virtual int blockSize() const = 0;
     virtual int outputLatencySamples() const { return 0; }

@@ -67,7 +67,7 @@ private:
 };
 
 inline constexpr Words kNoLiveInstance{"cam-preview.no-live-instance", "No live instance"};
-inline constexpr Words kCameraOff{"cam-preview.camera-off-turn-on-enabled", "Camera off - turn on Enabled below"};
+inline constexpr Words kCameraOff{"cam-preview.camera-closed", "Camera closed - press Open"};
 inline constexpr Words kMotion{"cam-preview.motion", "motion {motion}   bright {bright}"};
 inline constexpr Words kNoPictureArriving{"cam-preview.no-picture-arriving", "no picture arriving - is the source on?"};
 

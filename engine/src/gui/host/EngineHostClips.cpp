@@ -11,6 +11,7 @@
 #include "hum/PatternMatrix.h"
 #include "hum/Warp.h"
 #include <climits>
+#include <algorithm>
 #include <cmath>
 #include "core/params/ParamSchema.h"
 #include "core/packs/Roles.h"
@@ -146,6 +147,8 @@ void ClipEditor::setSourceBpm(const std::string& node, int clip, double bpm) {
     const double v = bpm > 0.0 ? juce::jlimit(20.0, 999.0, bpm) : 0.0;
     if (ch == nullptr || std::abs(ch->sourceBpm - v) < 1e-9) return;
     patternSync_.recordPatternRevert(node);
+    const bool keepsFileWhole = ch->warpMode != (int) PatternChannel::Warp::Off && !ch->loopClip && ch->sourceBpm > 0.0 && v > 0.0;
+    if (keepsFileWhole) ch->lengthTicks = std::max(1, (int) std::lround(ch->lengthTicks * v / ch->sourceBpm));
     ch->sourceBpm = v;
     patternSync_.markPatternEdited();
     patternSync_.syncPattern(node);

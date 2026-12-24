@@ -52,6 +52,24 @@ void EngineHost::setEditorState(const std::string& name, juce::Point<int> pos, b
     model_.views.push_back(v);
 }
 
+juce::Point<int> EngineHost::editorFreeSpot(const std::string& name) const {
+    for (auto& v : model_.views)
+        if (v.organismName == name && v.hasFreeSpot) return {v.freeX, v.freeY};
+    return {-1, -1};
+}
+
+void EngineHost::setEditorFreeSpot(const std::string& name, juce::Point<int> pos) {
+    for (auto& v : model_.views)
+        if (v.organismName == name) {
+            v.hasFreeSpot = true; v.freeX = pos.x; v.freeY = pos.y;
+            return;
+        }
+    OrganismView v;
+    v.organismName = name;
+    v.hasFreeSpot = true; v.freeX = pos.x; v.freeY = pos.y;
+    model_.views.push_back(v);
+}
+
 juce::Point<int> EngineHost::editorSize(const std::string& name) const {
     for (auto& v : model_.views)
         if (v.organismName == name) return {v.editorW, v.editorH};

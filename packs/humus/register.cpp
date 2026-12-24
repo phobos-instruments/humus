@@ -48,6 +48,7 @@
 #include "SerialIn/SerialIn.h"
 #include "Sig/Sig.h"
 #include "SerialOut/SerialOut.h"
+#include "Director/Director.h"
 #include "Notes/Notes.h"
 #include "Var/Var.h"
 #include "Sequence/Sequence.h"
@@ -63,6 +64,8 @@
 #include "Acid/Acid.h"
 #include "Grit/Grit.h"
 #include "Silt/Silt.h"
+#include "Binaural/Binaural.h"
+#include "Setlist/Setlist.h"
 #include "Bloom/Bloom.h"
 #include "Spectrum/Spectrum.h"
 #include "Scope/Scope.h"
@@ -178,10 +181,19 @@ void hum_register_pack_humus(Registry& r) {
     r.registerClass("MFilter", [] { return std::make_unique<ValveFilter>(); });
     r.registerClass("Sig", [] { return std::make_unique<Sig>(); });
     r.registerClass("Notes", [] { return std::make_unique<Notes>(); });
+    r.registerClass("Director", [] { return std::make_unique<Director>(); });
     r.registerClass("Var", [] { return std::make_unique<Var>(); });
 
     r.registerClass("Kick",    [] { return std::make_unique<Kick>(); });
     r.registerClass("Cicada",  [] { return std::make_unique<Cicada>(); });
+    r.registerClass("Binaural", [] { return std::make_unique<Binaural>(); });
+    r.registerClass(setlist::kFamily, [] { return std::make_unique<Setlist>(setlist::kPickerSize); });
+    for (int songs = 1; songs <= setlist::kMaxSongs; ++songs)
+        for (int columns = 1; columns <= setlist::kMaxStems; ++columns)
+            for (bool columnOuts : {false, true}) {
+                const setlist::Size size{songs, columns, columnOuts};
+                r.registerClass(setlist::classFor(size), [size] { return std::make_unique<Setlist>(size); });
+            }
     r.registerClass("Bloom",   [] { return std::make_unique<Bloom>(); });
     r.registerClass("Spectrum", [] { return std::make_unique<Spectrum>(); });
     r.registerClass("Scope", [] { return std::make_unique<Scope>(); });

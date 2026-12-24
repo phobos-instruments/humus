@@ -65,7 +65,7 @@ public:
     void clear(int i);
     void copy(int a, int b, bool move);
     void take(int i, const PadRange& r);
-    files::FilePick request(int i, const std::string& videosDir) const;
+    files::FilePick request(int i, const std::string& videosDir, const std::string& patterns) const;
 
     void forgetPark(int i) { parkWant_[(size_t) i] = -1.0; }
 

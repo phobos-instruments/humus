@@ -5,8 +5,10 @@
 #include <string>
 #include <vector>
 
+#include "gui/host/AnnotationEdits.h"
 #include "gui/host/BrickHost.h"
 #include "gui/host/ControlCord.h"
+#include "gui/host/CordShapeEdits.h"
 #include "gui/host/PodClip.h"
 
 namespace hum {
@@ -20,7 +22,7 @@ struct AudioTakeInfo {
     bool ready = false;
 };
 
-class PatcherHost : public virtual BrickHost {
+class PatcherHost : public virtual BrickHost, public CordShapeEdits {
 public:
     ~PatcherHost() override = default;
 
@@ -51,7 +53,8 @@ public:
                           const std::string& scope = {}, bool stereoPairs = false,
                           int midiIns = 0, int midiOuts = 0) = 0;
     virtual std::string makePod(const std::vector<std::string>& nodes, juce::Point<int> at,
-                        const std::string& scope = {}) = 0;
+                        const std::string& scope = {}, const std::vector<std::string>& notes = {}) = 0;
+    virtual AnnotationEdits& annotations() = 0;
     virtual bool renamePod(const std::string& pod, const std::string& newLeaf) = 0;
     virtual void ungroupPod(const std::string& pod) = 0;
     virtual void disconnectPod(const std::string& pod) = 0;

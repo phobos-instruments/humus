@@ -2,24 +2,34 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #import <AppKit/AppKit.h>
 
+#import <objc/message.h>
+#import <objc/runtime.h>
+
+#define JUCE_CORE_INCLUDE_OBJC_HELPERS 1
 #include <juce_gui_extra/juce_gui_extra.h>
 
 #include "gui/plugins/clap/ClapNativeParent.h"
 
-@interface HumusClapParentView : NSView
-@end
-
-@implementation HumusClapParentView
-- (BOOL)isFlipped { return YES; }
-@end
-
 namespace hum::claphost {
 
 namespace {
+
+struct ParentViewClass : juce::ObjCClass<NSView> {
+    ParentViewClass() : ObjCClass("HumusClapParentView_") {
+        addMethod(@selector(isFlipped), [](id, SEL) -> BOOL { return YES; });
+        registerClass();
+    }
+};
+
+Class parentViewClass() {
+    static ParentViewClass made;
+    return made.cls;
+}
+
 class CocoaParent : public NativeParent {
 public:
     CocoaParent() {
-        NSView* view = [[HumusClapParentView alloc] initWithFrame:NSMakeRect(0, 0, 100, 100)];
+        NSView* view = [[parentViewClass() alloc] initWithFrame:NSMakeRect(0, 0, 100, 100)];
         host_.setView((__bridge void*) view);
         [view release];
     }

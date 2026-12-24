@@ -53,8 +53,13 @@ std::size_t EngineHost::approxBytes(const UndoState& s) {
                  + c.modSources.capacity() * sizeof(ModControllerSource);
         }
         n += s.model.connections.capacity() * sizeof(ConnectionModel) * 3;
+        for (const auto* cords : {&s.model.connections, &s.model.midiConnections, &s.model.videoConnections})
+            for (const auto& c : *cords) n += c.shape.bends.capacity() * sizeof(CordBend);
         n += s.model.views.capacity() * sizeof(OrganismView);
         n += s.positions.size() * (sizeof(juce::Point<int>) + 32);
+        n += s.model.annotations.capacity() * sizeof(AnnotationModel);
+        for (const auto& a : s.model.annotations)
+            n += a.id.size() + a.pod.size() + a.text.size() + a.colour.size() + a.imageBase64.sharedBytes();
     } else {
         for (const auto& r : s.params) n += sizeof(ParamRevert) + r.organism.size()
                                             + r.param.size() + r.before.text.size();
@@ -80,6 +85,7 @@ void EngineHost::pushUndo() {
     ++changeStamp_;
     paramEditKey_.clear();
     paramStepOpen_ = false;
+    notesTypingOpen_ = false;
     if ((inTxn_ && txnPushed_) || (undoGroupDepth_ > 0 && groupPushed_)) return;
     UndoState s;
     s.snapshot = true;
@@ -109,6 +115,15 @@ void EngineHost::pushParamStep() {
     trimHistory(undo_);
     redo_.clear();
     paramStepOpen_ = true;
+    notesTypingOpen_ = false;
+}
+
+void EngineHost::setNotes(const std::string& s) {
+    if (model_.notes == s) return;
+    if (!notesTypingOpen_ || undo_.empty()) pushUndo();
+    model_.notes = s;
+    markDirty();
+    notesTypingOpen_ = true;
 }
 
 void EngineHost::recordParamRevert(const std::string& organism, const std::string& param) {
@@ -219,6 +234,7 @@ bool EngineHost::undo() {
     const bool wasDirty = dirty_;
     paramEditKey_.clear();
     paramStepOpen_ = false;
+    notesTypingOpen_ = false;
     auto s = std::move(undo_.back());
     undo_.pop_back();
     if (!s.snapshot) {
@@ -241,6 +257,7 @@ bool EngineHost::undo() {
     reloadAfterRebuild_.insert(reloadAfterRebuild_.end(), changed.begin(), changed.end());
     model_ = std::move(s.model);
     positions_ = std::move(s.positions);
+    mod().syncMapFromModel();
     samples_.syncRevisions();
     requestRebuild();
     dirty_ = s.wasDirty;
@@ -252,6 +269,7 @@ bool EngineHost::redo() {
     const bool wasDirty = dirty_;
     paramEditKey_.clear();
     paramStepOpen_ = false;
+    notesTypingOpen_ = false;
     auto s = std::move(redo_.back());
     redo_.pop_back();
     if (!s.snapshot) {
@@ -272,6 +290,7 @@ bool EngineHost::redo() {
     reloadAfterRebuild_.insert(reloadAfterRebuild_.end(), changed.begin(), changed.end());
     model_ = std::move(s.model);
     positions_ = std::move(s.positions);
+    mod().syncMapFromModel();
     samples_.syncRevisions();
     requestRebuild();
     dirty_ = s.wasDirty;

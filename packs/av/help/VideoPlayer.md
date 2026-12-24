@@ -6,7 +6,7 @@ Load a tape into the File slot, or drop a clip from the timeline onto it, and co
 
 ## Parameters
 
-**File** The video to play.
+**File** The video to play. An animated GIF plays as a video too, except on Windows for now.
 
 **Follow** Takes the picture's position from Position instead of playing at its own rate. Cord a Deck's position outlet into Position and the video follows the record: scratch it, nudge it, rewind it, and the picture goes with the hand. Off, the file plays by itself at Rate.
 

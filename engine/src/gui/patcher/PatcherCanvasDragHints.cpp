@@ -202,6 +202,7 @@ void PatcherCanvas::commitDragHints() {
             int rip = 0, rop = 0;
             realPort(node, std::min(i, ins - 1), false, false, ri, rip);
             realPort(node, std::min(i, outs - 1), true, false, ro, rop);
+            const NewCordsLike alike(host_, host_.cordShape(idOf(e)).style);
             host_.removeConnection(e.src, e.srcOutlet, e.dst, e.dstInlet);
             host_.connect(e.src, e.srcOutlet, ri, rip);
             host_.connect(ro, rop, e.dst, e.dstInlet);

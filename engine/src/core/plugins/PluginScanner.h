@@ -26,6 +26,7 @@ public:
 
     bool scanNext(juce::String& current);
 
+    int dropVanished();
     void skipKnownFiles(const juce::StringArray& alsoSkip);
     size_t remaining() const { return items_.size() - index_; }
 
@@ -63,6 +64,7 @@ private:
 
     PluginHost& host_;
     std::vector<Item> items_;
+    std::vector<juce::String> listedFormats_;
     size_t index_ = 0;
     juce::File exe_;
     juce::StringArray failed_;

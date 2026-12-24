@@ -10,6 +10,10 @@
 
 namespace hum {
 
+inline void clickableAboveAnyModal(juce::Component& window) {
+    if (window.isCurrentlyBlockedByAnotherModalComponent()) window.enterModalState(true);
+}
+
 inline bool isCloseWindowKey(const juce::KeyPress& k) {
     return k.getModifiers().isCommandDown() && !k.getModifiers().isShiftDown()
         && k.getKeyCode() == 'W';

@@ -1,0 +1,128 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"POT-Creation-Date: 2026-01-01 00:00+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Source-SHA256: "
+"068888a9fca43da703387b9e2e52f424a5a2adf65c75cee7782c872cef3f27cd\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"X-Generator: Translate Toolkit 3.20.0\n"
+"Language: it\n"
+"X-Language-Name: Italiano\n"
+"X-Template-SHA256: "
+"068888a9fca43da703387b9e2e52f424a5a2adf65c75cee7782c872cef3f27cd\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.name"
+msgid "Sample (JavaScript)"
+msgstr "Esempio (JavaScript)"
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.description"
+msgid "The sample integration in JavaScript: makes a test tone for a sound slot, describes a box, and fits the tempo to a length."
+msgstr ""
+"L'integrazione d'esempio in JavaScript: crea un tono di prova per uno slot "
+"audio, descrive un box e adatta il tempo a una durata."
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.command.make-tone.title"
+msgid "Make a test tone"
+msgstr "Crea un tono di prova"
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.command.make-tone.description"
+msgid "A steady tone at one note, to check a chain with."
+msgstr "Un tono fisso su una nota, per provare una catena."
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.command.make-tone.input.note.title"
+msgid "Note"
+msgstr "Nota"
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.command.make-tone.input.note.description"
+msgid "A name such as A3 or C#4, or a MIDI number"
+msgstr "Un nome come A3 o C#4, o un numero MIDI"
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.command.make-tone.input.seconds.title"
+msgid "Seconds"
+msgstr "Secondi"
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.command.make-tone.input.shape.title"
+msgid "Shape"
+msgstr "Forma"
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.command.describe-box.title"
+msgid "Describe this box"
+msgstr "Descrivi questo box"
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.command.describe-box.description"
+msgid "Says what the box is and how many controls it has."
+msgstr "Dice cos'è il box e quanti controlli ha."
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.command.fit-tempo.title"
+msgid "Fit the tempo to a length"
+msgstr "Adatta il tempo a una durata"
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.command.fit-tempo.description"
+msgid "Sets the tempo so that a number of bars lasts a number of seconds."
+msgstr ""
+"Imposta il tempo perché un certo numero di battute duri un certo numero di "
+"secondi."
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.command.fit-tempo.input.bars.title"
+msgid "Bars"
+msgstr "Battute"
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.command.fit-tempo.input.seconds.title"
+msgid "Seconds"
+msgstr "Secondi"
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.command.check.title"
+msgid "Check"
+msgstr "Verifica"
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.command.check.description"
+msgid "Says which Node.js runs the integration."
+msgstr "Dice quale Node.js fa girare l'integrazione."
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.setting.node.title"
+msgid "Node.js"
+msgstr "Node.js"
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.setting.node.description"
+msgid "The Node.js 18 or later that runs this integration"
+msgstr "Il Node.js 18 o successivo che fa girare questa integrazione"
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.setting.level.title"
+msgid "Tone level (dB)"
+msgstr "Livello del tono (dB)"
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.action.check.title"
+msgid "Check"
+msgstr "Verifica"
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.section.audio.title"
+msgid "Test tone"
+msgstr "Tono di prova"

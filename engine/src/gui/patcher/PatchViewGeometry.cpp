@@ -8,6 +8,7 @@
 
 #include "core/packs/Categories.h"
 #include "hum/Organism.h"
+#include "hum/caps/Video.h"
 #include "core/graph/PodModel.h"
 #include "gui/app/AppSettings.h"
 
@@ -183,6 +184,13 @@ std::string PatchView::portName(const std::string& node, int port, bool outlet) 
     return portSide(node, outlet).name(port);
 }
 
+std::string PatchView::videoPortName(const std::string& node, int port, bool outlet) const {
+    if (isPodBox(node)) return {};
+    const auto* names = dynamic_cast<const VideoPortNames*>(const_cast<PatchViewSource&>(src_).liveOrganism(node));
+    if (names == nullptr) return {};
+    return outlet ? names->videoOutletName(port) : names->videoInletName(port);
+}
+
 juce::Rectangle<int> PatchView::nodeBounds(const std::string& name) {
     auto p = src_.position(name);
     return {p.x, p.y, nodeWidth(name), kH};
@@ -205,7 +213,7 @@ int PatchView::videoBlockWidth(const std::string& name, bool outlets) {
     int vIns, vOuts;
     videoPortCounts(name, vIns, vOuts);
     const int nV = outlets ? vOuts : vIns;
-    return nV > 0 ? nV * (kPort + kPortGap) + kMidiGap : 0;
+    return nV * (kPort + kPortGap);
 }
 
 juce::Point<int> PatchView::midiInletPos(const std::string& name, int port) {

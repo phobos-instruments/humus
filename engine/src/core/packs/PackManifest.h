@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 
+#include "core/json/Json.h"
 #include "core/packs/PresetDefs.h"
 #include "core/params/ParamSchema.h"
 
@@ -18,6 +19,14 @@ struct PackManifest {
     std::string license;
 };
 
+struct ActionDef {
+    std::string name;
+    std::string permission;
+    std::string description;
+    json::Value input;
+    json::Value output;
+};
+
 struct OrganismClassManifest {
     std::string className;
     std::string category;
@@ -25,6 +34,7 @@ struct OrganismClassManifest {
     std::vector<PresetDef> presets;
     std::string editor;
     std::string help;
+    std::string boxName;
     std::string blurb;
     std::string caution;
     std::string cautionIcon;
@@ -32,8 +42,10 @@ struct OrganismClassManifest {
     std::string canonical;
     bool strips = false;
     std::vector<std::string> roles;
+    std::vector<ActionDef> actions;
     std::string roll;
     int fixedTailOutlets = 0;
+    int fixedTailAudioOutlets = 0;
     bool presetKeepsPattern = false;
     std::string bankSelect;
     std::vector<std::string> bankedPrefixes;

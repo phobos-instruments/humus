@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Gabriele Arcangelo Scalici (Phobos Instruments)
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "gui/host/EngineHost.h"
+#include <functional>
 #include <limits>
+#include "gui/editor/juce/BankStep.h"
+#include "gui/editor/grids/StepShape.h"
 #include "gui/host/PresetRecall.h"
 #include <algorithm>
 #include <string>
@@ -16,15 +19,40 @@
 
 namespace hum {
 
-void EngineHost::firePresetStep(const std::string& organism, int dir, bool high) {
-    bool& was = presetStepHigh_[organism + (dir > 0 ? "+" : "-")];
+bool EngineHost::stepPressed(const std::string& key, bool high) {
+    bool& was = stepHigh_[key];
     const bool edge = high && !was;
     was = high;
-    if (!edge) return;
+    return edge;
+}
+
+void EngineHost::firePresetStep(const std::string& organism, int dir, bool high) {
+    if (!stepPressed(organism + "\n" + (dir > 0 ? kPresetNextAction : kPresetPrevAction), high)) return;
     presets::recallBracketed(*this, organism,
                              [this, organism, dir] { presets_.recallAdjacent(organism, dir); });
     ++liveControlGen_;
     if (onNodeRolled) onNodeRolled(organism);
+}
+
+void EngineHost::fireBankStep(const std::string& organism, const std::string& action, bool high) {
+    if (!stepPressed(organism + "\n" + action, high)) return;
+    const auto base = stepBaseOf(action);
+    const int direction = stepDirectionOf(action);
+    const bool moved = base == grids::stepshape::kCountTarget ? grids::stepshape::stepBy(*this, organism, direction)
+                                                              : banksteps::step(*this, organism, base, direction);
+    if (moved) ++liveControlGen_;
+}
+
+void EngineHost::fireCueAction(const std::string& organism, const std::string& action, bool high) {
+    if (stepPressed(organism + "\n" + action, high)) cues_.fire(organism, cueOfAction(action));
+}
+
+void EngineHost::retargetParams(const std::string& organism,
+                                const std::function<std::string(const std::string&)>& renamed) {
+    midiState_.map.retarget(organism, renamed);
+    osc_.retarget(organism, renamed);
+    mod_.retarget(organism, renamed);
+    pokeLiveRefresh();
 }
 
 double EngineHost::markerBeat(const std::string& organism, int slot) const {

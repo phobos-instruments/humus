@@ -1,8 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Gabriele Arcangelo Scalici (Phobos Instruments)
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "gui/app/MainComponent.h"
+#include "gui/app/FilePickWindow.h"
 #include "gui/browser/Audition.h"
 #include "core/browser/BrowserIndex.h"
+#include "gui/common/Dialogs.h"
+#include "gui/editor/files/BankFavourites.h"
 #include "gui/editor/juce/JuceFilePicker.h"
 #include "gui/app/AboutWindow.h"
 #include "gui/app/WhatsNewWindow.h"
@@ -23,6 +26,7 @@
 #include "gui/app/FreeWindow.h"
 #include "gui/patcher/OrganismTreePanel.h"
 #include "gui/patcher/PatcherCanvas.h"
+#include "gui/patcher/SizePanel.h"
 #include "gui/properties/PropertiesPane.h"
 #include "gui/common/UiTicker.h"
 #include "gui/editor/AutomateMenu.h"
@@ -34,6 +38,7 @@
 #include "core/packs/Categories.h"
 #include "hum/Registry.h"
 #include "core/packs/PackLoader.h"
+#include "gui/host/McpSwitch.h"
 #include "gui/host/UserExtensions.h"
 #include "core/packs/ClassString.h"
 #include "core/plugins/BridgeRing.h"
@@ -53,12 +58,17 @@
 #include "gui/plugins/PluginHostingSetup.h"
 #include "gui/plugins/PluginEditorTeardown.h"
 #include "gui/host/NodeRandomize.h"
+#include "gui/app/KeyMapper.h"
 #include "gui/app/QwertyPiano.h"
+#include "gui/editor/KeyLearner.h"
+#include "gui/editor/KeyOverview.h"
 #include "gui/plugins/EmbeddedDebug.h"
 #include "gui/app/NativeMac.h"
 #include "gui/settings/SettingsComponent.h"
 #include "gui/common/Languages.h"
 #include "gui/common/Localisation.h"
+#include "gui/integrations/IntegrationRuntime.h"
+#include "gui/integrations/IntegrationsLoaded.h"
 
 namespace hum {
 
@@ -79,8 +89,8 @@ MainComponent::MainComponent()
         watchdog_.startThread();
     }
     if (const auto msg = EditorOpGuard::sweepAtStartup(); msg.isNotEmpty())
-        juce::AlertWindow::showMessageBoxAsync(juce::MessageBoxIconType::InfoIcon,
-                                               tr("main.plugin-safe-mode", "Plugin safe mode"), msg);
+        dialogs::message(juce::MessageBoxIconType::InfoIcon,
+                         tr("main.plugin-safe-mode", "Plugin safe mode"), msg, this);
     loadUserExtensions();
     i18n::refresh();
     setUpPluginHosting(juce::File::getSpecialLocation(juce::File::currentExecutableFile));
@@ -93,6 +103,7 @@ MainComponent::MainComponent()
             [&](const std::string& n) { return !survives(n); });
     };
     host_.openVisuals = [this](const std::string& n, int w, int h) { openVisualUI(n, w, h); };
+    host_.onOpenSoundMaker = [this](const std::string& organism, const std::string& param) { openSampleLab(organism, param); };
     addChildComponent(cards_);
     cards::attach(host_, [this](std::unique_ptr<juce::Component> card) { presentCard(std::move(card)); });
     notices_.present = [this](std::unique_ptr<juce::Component> card) { presentCard(std::move(card)); };
@@ -105,6 +116,9 @@ MainComponent::MainComponent()
         notifyError(tr("main.rebuild-failed", "the patch could not be rebuilt, the last good one keeps playing: {reason}",
                        {{"reason", juce::String(e)}}));
     };
+    host_.onRenamed = [this](const std::string& from, const std::string& to) {
+        propsPane_->followRename(from, to);
+    };
     host_.onTopologyChanged = [this] {
         canvas_->refresh();
         propsPane_->reload();
@@ -114,7 +128,18 @@ MainComponent::MainComponent()
         if (!viewAutomation_.getToggleState())
             viewAutomation_.setToggleState(true, juce::sendNotification);
     };
+    if (auto* mcp = host_.mcp()) mcp->setOnPatchEdited([this] { refreshAfterOutsideEdit(); });
+    if (auto* runtime = host_.integrationRuntime()) runtime->setOnPatchEdited([this] { refreshAfterOutsideEdit(); });
+    host_.setPatchSaver(this);
+    host_.setFileShelf(this);
+    host_.onArrangeCanvas = [this](const std::optional<std::string>& scope) {
+        if (scope) canvas_->autoArrangeScope(*scope);
+        else canvas_->autoArrange(false);
+        return true;
+    };
     host_.onNodeRolled = [this](const std::string& n) { propsPane_->reloadValuesFor(n); };
+    host_.patcherViewSource = [this] { return canvas_ ? canvas_->shownView() : host_.model().patcherView; };
+    host_.onDocumentAdopted = [this] { if (canvas_) canvas_->showView(host_.model().patcherView); };
     host_.onPanelEdit = [this](const std::string& n) { propsPane_->reloadValuesFor(n); };
     host_.gamepads().setEnabled(AppSettings::instance().getInt("gamepad.enabled", 1) != 0);
     QwertyPiano::instance().emitDirect = [this](const juce::MidiMessage& m) {
@@ -153,11 +178,19 @@ MainComponent::MainComponent()
         [safe = juce::Component::SafePointer<MainComponent>(this)](const juce::String& s) {
             if (safe == nullptr) return;
             const bool waiting = MidiLearner::instance().armed() || OscLearner::instance().armed()
-                                 || followpick::armed();
+                                 || KeyLearner::instance().armed() || followpick::armed();
             if (waiting) safe->notifyErrorOn("learn", s); else safe->notifyOn("learn", s);
         };
     OscLearner::instance().onStatus = MidiLearner::instance().onStatus;
+    KeyLearner::instance().onStatus = MidiLearner::instance().onStatus;
     FollowPicker::instance().onStatus = MidiLearner::instance().onStatus;
+    KeyMapper::instance().attach(&host_);
+    KeyOverview::instance().keysOf = [](const std::string& organism) {
+        return KeyMapper::instance().keysOf(organism);
+    };
+    KeyOverview::instance().waits = [](const std::string& key) {
+        return QwertyPiano::instance().active() && QwertyPiano::playsNotes(key);
+    };
 
     host_.applyMidiSyncFromSettings();
     host_.applyLinkFromSettings();
@@ -181,6 +214,11 @@ MainComponent::MainComponent()
     }
 
     startupCheckin();
+    integrationsLoaded_ = integrations::loaded::listen([safe = juce::Component::SafePointer<MainComponent>(this)] {
+        juce::MessageManager::callAsync([safe] {
+            if (safe != nullptr) safe->menuItemsChanged();
+        });
+    });
 
     setSize(1180, 720);
 }
@@ -199,6 +237,12 @@ void MainComponent::parentHierarchyChanged() { ensureKeyboardFocus(); }
 void MainComponent::visibilityChanged() { ensureKeyboardFocus(); }
 
 MainComponent::~MainComponent() {
+    integrations::loaded::forget(integrationsLoaded_);
+    if (auto* mcp = host_.mcp()) mcp->setOnPatchEdited({});
+    if (auto* runtime = host_.integrationRuntime()) runtime->setOnPatchEdited({});
+    host_.onArrangeCanvas = {};
+    host_.setPatchSaver(nullptr);
+    host_.setFileShelf(nullptr);
     noteOpenTime();
     cards::detach(host_);
 #if JUCE_MAC
@@ -206,12 +250,18 @@ MainComponent::~MainComponent() {
 #endif
     MidiLearner::instance().onStatus = {};
     OscLearner::instance().onStatus = {};
+    KeyLearner::instance().cancel();
+    KeyLearner::instance().onStatus = {};
+    KeyMapper::instance().attach(nullptr);
+    KeyOverview::instance().keysOf = {};
+    KeyOverview::instance().waits = {};
     FollowPicker::instance().cancel();
     FollowPicker::instance().onStatus = {};
     MidiLearner::instance().cancel();
     OscLearner::instance().cancel();
     UiTicker::instance().remove(tickerId_);
     JuceFilePicker::browserRoute() = {};
+    files::bankFavourites() = {};
     stopTimer();
     persistDock();
     host_.stopAudio();
@@ -224,7 +274,19 @@ MainComponent::~MainComponent() {
     }
 }
 
-void MainComponent::addAt(const std::string& className, juce::Point<int> at) {
+void MainComponent::addAt(const std::string& className, juce::Point<int> at, bool askSize) {
+    if (askSize && SizePanel::offers(className)) {
+        const auto mouse = juce::Desktop::getMousePosition();
+        SizePanel::show({mouse.x, mouse.y, 1, 1}, className,
+                        [safe = juce::Component::SafePointer<MainComponent>(this), at](const std::string& sized) {
+                            if (safe != nullptr) safe->placeAt(sized, at);
+                        });
+        return;
+    }
+    placeAt(className, at);
+}
+
+void MainComponent::placeAt(const std::string& className, juce::Point<int> at) {
     auto name = host_.addOrganism(className, at, canvas_->scope());
     canvas_->select(name);
     propsPane_->openFor(name);
@@ -317,6 +379,7 @@ void MainComponent::timerCallback() {
         if (linkBtn_.getButtonText() != label) linkBtn_.setButtonText(label);
     }
     UiTicker::instance().setBusy(host_.audioRunning());
+    tellSceneErrors();
     host_.serviceTick();
     if (juce::Time::currentTimeMillis() - openSinceMs_ >= 60'000) noteOpenTime();
     if (sessionStartMs_ > 0 && telemetrySpool().enabled()) {

@@ -8,7 +8,10 @@
 
 #include <algorithm>
 
+#include "core/annotations/AnnotationXml.h"
+#include "core/cords/CordXml.h"
 #include "core/packs/ClassString.h"
+#include "io/MidiModifierXml.h"
 #include "io/PatchFormat.h"
 #include "io/PatchParseInternal.h"
 #include "io/XmlText.h"
@@ -182,6 +185,11 @@ bool parsePatchText(const std::string& xmlText, PatchDocumentModel& out, std::st
         out.masterLevel = std::clamp(ml->doubleAttribute("value", 1.0), 0.0, 1.0);
     if (auto* lim = root->child("master-limiter"))
         out.masterLimiter = lim->intAttribute("value", 0) != 0;
+    if (auto* pv = root->child("patcher-view")) {
+        out.patcherView.zoom = pv->doubleAttribute("zoom", 1.0);
+        out.patcherView.left = std::max(0, pv->intAttribute("left", 0));
+        out.patcherView.top = std::max(0, pv->intAttribute("top", 0));
+    }
     if (auto* gr = root->child("groove")) {
         out.groove = std::clamp(gr->doubleAttribute("value", 0.0), 0.0, 1.0);
         const auto u = gr->attribute("unit", "1/16");
@@ -191,15 +199,7 @@ bool parsePatchText(const std::string& xmlText, PatchDocumentModel& out, std::st
         for (auto* f : edited->children())
             if (f->hasTag("file") && !f->attribute("copy", "").empty())
                 out.editedAudio[f->attribute("copy", "")] = f->attribute("original", "");
-    if (auto* mods = root->child("midi-modifiers"))
-        for (auto* me : mods->children()) {
-            if (!me->hasTag("modifier")) continue;
-            MidiModifierModel m;
-            m.source = me->intAttribute("number", -1);
-            m.latching = me->intAttribute("latching", 0) != 0;
-            m.ownAction = me->intAttribute("own-action", 0) != 0;
-            if (m.source >= 0) out.midiModifiers.push_back(m);
-        }
+    out.midiModifiers = modifierxml::read(*root);
 
     auto* patch = root->child("patch");
     if (!patch) { error = "no <patch>"; return false; }
@@ -285,6 +285,7 @@ bool parsePatchText(const std::string& xmlText, PatchDocumentModel& out, std::st
             m.dst = el->attribute("to");
             m.dstInlet = el->intAttribute("to-inlet", 0);
             m.midiChannel = el->intAttribute("channel", 0);
+            m.shape = cords::read(*el);
             (el->hasTag("midi-connection")
                  ? out.midiConnections
                  : el->hasTag("video-connection") ? out.videoConnections
@@ -315,6 +316,9 @@ bool parsePatchText(const std::string& xmlText, PatchDocumentModel& out, std::st
                 v.floatY = ve->intAttribute("float-y", 0);
                 v.floatW = ve->intAttribute("float-w", 0);
                 v.floatH = ve->intAttribute("float-h", 0);
+                v.hasFreeSpot = ve->hasAttribute("free-x");
+                v.freeX = ve->intAttribute("free-x", 0);
+                v.freeY = ve->intAttribute("free-y", 0);
                 out.views.push_back(std::move(v));
             }
 
@@ -330,6 +334,8 @@ bool parsePatchText(const std::string& xmlText, PatchDocumentModel& out, std::st
             v.snapTo = ae->intAttribute("snap-to", 0) != 0;
             out.automationViews.push_back(std::move(v));
         }
+
+    annotation::read(*root, out.annotations);
 
     if (auto* boxes = root->child("performance-boxes"))
         for (auto* be : boxes->children()) {

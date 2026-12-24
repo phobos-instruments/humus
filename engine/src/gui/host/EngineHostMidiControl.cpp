@@ -103,6 +103,12 @@ int  MidiHost::lastCC() const { return state_.lastCc.load(); }
 int  MidiHost::lastPort() const { return state_.lastPort.load(); }
 int  MidiHost::lastChannel() const { return state_.lastChannel.load(); }
 void MidiHost::clearLastCC() { state_.lastCc.store(-1); }
+void MidiHost::setLearning(bool on) { state_.learning.store(on); }
+bool MidiHost::learning() const { return state_.learning.load(); }
+std::shared_ptr<const MidiHold> MidiHost::holdTargets(const std::string& organism,
+                                                      std::vector<std::string> params) {
+    return state_.holds.hold(organism, std::move(params));
+}
 int  MidiHost::sourceValue(int source) const {
     return isMidiSource(source) ? state_.ccValue[kAnyMidiPortRow][source].load() : -1;
 }

@@ -23,6 +23,7 @@ public:
         (void) externallyControlled;
         (void) rollLocked;
     }
+    virtual void showLearning(bool learning) { (void) learning; }
 
     std::function<void(Point)> onMenu;
 };

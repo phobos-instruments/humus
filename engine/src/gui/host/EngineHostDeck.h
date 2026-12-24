@@ -9,6 +9,7 @@
 #include "gui/host/BrickHost.h"
 #include "gui/host/DeckEdits.h"
 #include "gui/host/HostCore.h"
+#include "hum/RollPads.h"
 
 namespace hum {
 
@@ -45,9 +46,12 @@ public:
     void calibrateTimecode(const std::string& name);
 
     bool fireTrigger(const std::string& name, const std::string& param, double value);
+    int rollingPad(const std::string& name) const override;
 
 private:
+    void playRollPad(const std::string& name, int was);
     std::map<std::string, int> lastPad_;
+    std::map<std::string, RollPads> rollPads_;
     std::int64_t quantizeToGrid(const std::string& name, const DeckParams& p, std::int64_t sample);
     BrickHost& host_;
     HostDocument& doc_;

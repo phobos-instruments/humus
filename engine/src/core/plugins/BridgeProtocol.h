@@ -68,6 +68,8 @@ enum class BridgeMsg : uint32_t {
     SetFloating,
     SizeChanged,
     FloatClosed,
+    Touched,
+    Labels,
 };
 
 struct BridgeHello {

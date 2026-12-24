@@ -7,6 +7,7 @@
 #include "gui/editor/BankSlotSpec.h"
 #include "gui/host/EngineHost.h"
 #include "gui/host/NodeRandomize.h"
+#include "gui/video/SceneControlsRoll.h"
 
 namespace hum {
 
@@ -18,8 +19,9 @@ inline void randomizeNode(EngineHost& host, const std::string& name, bool undoab
     EngineHost::NoLatchScope noLatch(host);
     EngineHost::PatternSyncBatch batch(host);
     auto* live = dynamic_cast<LiveParamRange*>(host.liveOrganism(name));
+    const auto held = rollHeldParams(host, name);
     for (auto [param, value] : randomParamValues(schemaFor(cm->classRaw), r)) {
-        if (cm->rollLocked.count(param) > 0) continue;
+        if (cm->rollLocked.count(param) > 0 || held.count(param) > 0) continue;
         double lo = 0.0, hi = 0.0;
         if (live != nullptr && live->liveParamRange(param, lo, hi) && hi > lo)
             value = std::round(lo + r.nextDouble() * (hi - lo));

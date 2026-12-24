@@ -49,6 +49,7 @@ public:
     }
 
     void paint(juce::Graphics& g) override;
+    void paintOverChildren(juce::Graphics& g) override;
     void resized() override;
     void setLayoutDeferred(bool deferred) override {
         deferLayout_ = deferred;

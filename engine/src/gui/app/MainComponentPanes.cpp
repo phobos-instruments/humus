@@ -17,6 +17,7 @@ void MainComponent::buildPatchPanes() {
     canvas_ = std::make_unique<PatcherCanvas>(host_);
     propsPane_ = std::make_unique<PropertiesPane>(host_);
     canvas_->onActivate = [this](const std::string& n) { propsPane_->openFor(n); };
+    canvas_->onDetach = [this](const std::string& n) { propsPane_->openDetached(n); };
 
     canvas_->onSelect = [this](const std::string& n) { propsPane_->setSelected(n); };
     propsPane_->onSelect = [this](const std::string& n) {
@@ -25,11 +26,12 @@ void MainComponent::buildPatchPanes() {
     };
 
     canvas_->onAddRequest = [this](const std::string& cls, juce::Point<int> at) { addAt(cls, at); };
+    canvas_->onDropRequest = [this](const std::string& cls, juce::Point<int> at) { addAt(cls, at, false); };
     propsPane_->onOpenPluginUI = [this](const std::string& n) { openPluginUI(n); };
     propsPane_->onFloatKey = [this](const juce::KeyPress& k) { return keyPressed(k); };
     propsPane_->onFloatKeyState = [this](bool down) { return keyStateChanged(down); };
     propsPane_->onAddOrganism = [this](const std::string& cls) {
-        auto centre = patcherView_.getViewArea().getCentre();
+        auto centre = canvas_->seenArea().getCentre();
         addAt(cls, {centre.x - 75, centre.y - 36});
     };
     canvas_->onRandomisePod = [this](const std::string& pod) { rollScope(pod); };
@@ -49,6 +51,7 @@ void MainComponent::buildPatchPanes() {
                    {"play", juce::String::fromUTF8("\xe2\x96\xb6")}}));
     };
     canvas_->onUndoRedo = [this] { propsPane_->reload(); refreshTimelinePanes(); };
+    canvas_->setCoveredLeft(patcherBody_.cover());
     propsPane_->onAutomationChanged = [this] {
         refreshTimelinePanes();
         if (!viewAutomation_.getToggleState())

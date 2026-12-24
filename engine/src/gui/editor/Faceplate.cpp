@@ -30,17 +30,12 @@ bool ownsLabel(const LayoutSpec::Control& c) {
         case CT::PictureField: case CT::SequenceGrid: case CT::HandGestures: case CT::Sigil:
         case CT::IntervalRows: case CT::StepStrip: case CT::WaveDraw: case CT::VuMeter:
         case CT::FieldScope: case CT::SpectrumScope: case CT::TraceScope: case CT::RingFace: case CT::LfoScope: case CT::Formula:
-        case CT::TextField: case CT::GainReduction: case CT::ClipGrid: case CT::ScreenButton: case CT::TapeLabel: case CT::KeyedTape:
+        case CT::TextField: case CT::GainReduction: case CT::ClipGrid: case CT::LaunchGrid: case CT::ScreenButton: case CT::TapeLabel: case CT::KeyedTape:
+        case CT::SceneControls: case CT::LiveValues: case CT::ItemList: case CT::ItemNext:
             return true;
         default:
             return false;
     }
-}
-
-bool standsTall(LayoutSpec::ControlType t) {
-    using CT = LayoutSpec::ControlType;
-    return t == CT::Knob || t == CT::VSlider || t == CT::RangeVSlider || t == CT::RangeKnob || t == CT::RotarySwitch
-        || t == CT::LitButton;
 }
 
 }
@@ -54,6 +49,7 @@ void Faceplate::build() {
     for (const auto& s : spec_.controls) {
         Control c;
         c.param = s.param;
+        c.span = span::setupFor(s);
         c.dimWhen = LayoutCondition::parse(s.extraOr("dim-when"), spec_);
         c.showWhen = LayoutCondition::parse(s.extraOr("show-when"), spec_);
         c.clearWhen = LayoutCondition::parse(s.extraOr("clear-when"), spec_);
@@ -63,9 +59,10 @@ void Faceplate::build() {
                                    text.text);
         } else {
             if (!s.label.empty() && !ownsLabel(s))
-                c.label = views_.label(standsTall(s.type) ? LabelKind::Above : LabelKind::Beside,
+                c.label = views_.label(layout::labelSitsAbove(s) ? LabelKind::Above : LabelKind::Beside,
                                        labelctl::setupFor(s).text);
             buildControl(s, c, family);
+            followSpan(c);
         }
         if (const auto tip = s.extraOr("tooltip"); !tip.empty()) {
             const auto key = s.extraOr("tooltip-key");
@@ -79,6 +76,7 @@ void Faceplate::build() {
 
 void Faceplate::reloadValues() {
     for (auto& c : controls_) {
+        followSpan(c);
         const double value = control::paramValue(host_, name_, c.param);
         if (c.value) {
             c.value->showValue(value);
@@ -109,13 +107,18 @@ void Faceplate::refreshLive() {
     float meters[kMaxMeters] = {};
     const int meterCh = meters_ ? host_.nodeMeter(name_, meters, kMaxMeters) : 0;
     for (auto& c : controls_) {
+        followSpan(c);
         if (c.value && c.meterChannel >= 0)
             c.value->showMeter(c.meterChannel < meterCh ? meters[c.meterChannel] : 0.0f);
         if (!c.param.empty()) {
             const bool controlled = paramIsControlled(host_, name_, c.param);
             const bool locked = host_.rollLocked(name_, c.param);
+            const bool learning = host_.isLearnTarget(name_, c.param);
             for (auto* view : viewsOf(c))
-                if (view != nullptr) view->showMarks(controlled, locked);
+                if (view != nullptr) {
+                    view->showMarks(controlled, locked);
+                    view->showLearning(learning);
+                }
         }
         if (c.value) {
             if (host_.isLiveTracked(name_, c.param)) {
@@ -166,6 +169,7 @@ void Faceplate::layout(int width, int height, int collar) {
     const int boxH = layout::textBoxHeightFor(f);
     const int fillIndex = layout::fillControlIndex(spec_);
     const int slack = layout::slackFor(spec_, f, height, collar);
+    placed_.clear();
     for (size_t i = 0; i < controls_.size(); ++i) {
         const auto& s = spec_.controls[i];
         auto& c = controls_[i];
@@ -176,7 +180,7 @@ void Faceplate::layout(int width, int height, int collar) {
             continue;
         }
         if (c.label) {
-            if (layout::labelSitsAbove(s.type)) {
+            if (layout::labelSitsAbove(s)) {
                 c.label->setViewBounds(takeTop(bounds, labelH));
                 takeTop(bounds, layout::kLabelGap);
             } else {
@@ -194,7 +198,15 @@ void Faceplate::layout(int width, int height, int collar) {
                              (BrickView*) c.buttons.get(), (BrickView*) c.momentary.get(),
                              (BrickView*) c.rich.get()})
             if (v != nullptr) v->setViewBounds(bounds);
+        if (!c.param.empty()) placed_.emplace(c.param, bounds);
+        else if (!s.extraOr("reclass").empty()) placed_.emplace(kReclassSlot, bounds);
     }
+}
+
+std::optional<Rect> Faceplate::placedBounds(const std::string& param) const {
+    const auto it = placed_.find(param);
+    if (it == placed_.end()) return std::nullopt;
+    return it->second;
 }
 
 std::string Faceplate::className() const {
@@ -231,6 +243,7 @@ void Faceplate::runClearRules() {
 }
 
 void Faceplate::applyDims() {
+    for (auto& c : controls_) followSpan(c);
     runClearRules();
     for (auto& c : controls_) {
         if (!c.dimWhen.empty()) {

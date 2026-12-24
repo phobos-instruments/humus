@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Gabriele Arcangelo Scalici (Phobos Instruments)
 // SPDX-License-Identifier: AGPL-3.0-only
 #pragma once
+#include <functional>
 #include <vector>
 #include <string>
 #include <utility>
@@ -12,12 +13,19 @@
 #include "gui/host/ClipEdits.h"
 #include "gui/host/DeckEdits.h"
 #include "gui/host/FileEdits.h"
+#include "gui/host/CueEdits.h"
 #include "gui/host/MidiEdits.h"
 #include "gui/host/ModEdits.h"
 #include "gui/host/OscEdits.h"
 #include "gui/host/ModelHost.h"
 #include "gui/host/PatternEdits.h"
 #include "hum/caps/Midi.h"
+
+namespace hum::integrations {
+class CommandCalls;
+class IntegrationRuntime;
+class ServiceCalls;
+}
 
 namespace hum {
 
@@ -38,6 +46,8 @@ public:
     virtual void beginUndoGroup() = 0;
     virtual void endUndoGroup() = 0;
     virtual void notePanelEdit(const std::string& organism) = 0;
+    virtual void retargetParams(const std::string& organism,
+                                const std::function<std::string(const std::string&)>& renamed) = 0;
     virtual bool bypassed(const std::string& name) const = 0;
 
     virtual const std::string& documentPath() const = 0;
@@ -66,6 +76,11 @@ public:
         return standalone;
     }
     virtual std::string videoScope() const { return {}; }
+    virtual integrations::ServiceCalls* serviceCalls() { return nullptr; }
+    virtual integrations::CommandCalls* commandCalls() { return nullptr; }
+    virtual integrations::IntegrationRuntime* integrationRuntime() { return nullptr; }
+    virtual bool openSoundMaker(const std::string&, const std::string&) { return false; }
+    virtual CueEdits* cues() { return nullptr; }
     std::string videoKey(const std::string& node) const { return videoScope() + node; }
     virtual int dawControlCount() const { return 0; }
     virtual std::vector<DawMacroTarget> dawControlTargets(int) const { return {}; }
@@ -85,6 +100,27 @@ public:
     virtual OscEdits& osc() = 0;
     virtual ModEdits& mod() = 0;
     virtual AutomationEdits& automation() = 0;
+
+    void aimLearning(std::string organism, std::string param) {
+        learnOrganism_ = std::move(organism);
+        learnParam_ = std::move(param);
+        ++learnGeneration_;
+    }
+    void stopAiming(const std::string& organism, const std::string& param) {
+        if (organism != learnOrganism_ || param != learnParam_) return;
+        learnOrganism_.clear();
+        learnParam_.clear();
+        ++learnGeneration_;
+    }
+    unsigned learnGeneration() const { return learnGeneration_; }
+    bool isLearnTarget(const std::string& organism, const std::string& param) const override {
+        if (learnParam_.empty() || organism != learnOrganism_) return false;
+        return param == learnParam_ || param == rangeBaseOf(learnParam_);
+    }
+
+private:
+    std::string learnOrganism_, learnParam_;
+    unsigned learnGeneration_ = 0;
 };
 
 class PatternSyncHold {

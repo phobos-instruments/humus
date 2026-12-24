@@ -17,6 +17,7 @@ set(HUM_JUCE_MODULES
   juce::juce_gui_extra
   juce::juce_video
   juce::juce_opengl
+  juce::juce_javascript
   juce::juce_cryptography
 )
 

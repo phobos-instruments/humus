@@ -8,11 +8,12 @@
 #include <cstdlib>
 
 #include "gui/style/LookAndFeel.h"
+#include "gui/common/CopyOnDrawCache.h"
 
 namespace hum {
 
 TracksPane::TracksPane(TracksHost& host) : host_(host) {
-    setBufferedToImage(true);
+    bufferToImage(*this, true);
     setOpaque(true);
     setWantsKeyboardFocus(true);
     addAndMakeVisible(song_);
@@ -71,7 +72,10 @@ double TracksPane::contentEndBeat() const {
 }
 
 void TracksPane::setPlaybackBeat(double beat) {
-    if (isVisible()) song_.pollInputLights();
+    if (isVisible()) {
+        song_.pollInputLights();
+        song_.pollMeters();
+    }
     const bool located = host_.locateStamp() != lastLocate_;
     lastLocate_ = host_.locateStamp();
     if (located && isVisible() && !song_.dragging()) {

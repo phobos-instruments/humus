@@ -79,6 +79,11 @@ inline bool labelSitsAbove(LayoutSpec::ControlType type) {
            || type == CT::RangeKnob || type == CT::RotarySwitch || type == CT::LitButton;
 }
 
+inline bool labelSitsAbove(const LayoutSpec::Control& control) {
+    const auto above = control.extraOr("label-above");
+    return labelSitsAbove(control.type) || above == "1" || above == "true";
+}
+
 inline int sideLabelWidth(const Fit& fit, int want, int boundsWidth) {
     return std::clamp(std::min(want, scaledX(fit, 72)), boundsWidth / 5, boundsWidth / 2);
 }

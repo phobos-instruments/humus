@@ -43,6 +43,8 @@ public:
     void setArpStep(const std::string& name, int index, const ArpStep& s) override;
     std::vector<bool> arpUps(const std::string& name) const override;
     void setArpUp(const std::string& name, int index, bool up) override;
+    void setBankSteps(const std::string& name, int bank, int steps) override;
+    void setStepRate(const std::string& name, const std::string& resolution) override;
     std::vector<int> stepChances(const std::string& name, int ordinal) const override;
     void setStepChances(const std::string& name, int ordinal, const std::vector<int>& chances) override;
     void copyParamBankTo(const std::string& name, int bank) override;

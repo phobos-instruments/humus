@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Gabriele Arcangelo Scalici (Phobos Instruments)
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "hum/dsp/FadeLaw.h"
+#include "gui/common/Dialogs.h"
 #include "gui/tracks/MediaInfo.h"
 #include "gui/tracks/SongView.h"
 #include "gui/tracks/QuantiseMenu.h"
@@ -162,10 +163,10 @@ void SongView::showClipMenu(int row, int clip, juce::Point<int> screenPos, int a
             return;
         }
         if (res == kMenuSetBpm) {
-            auto* aw = new juce::AlertWindow(tr("tracks-pane-menu.source-tempo-title", "Source Tempo"),
-                                             tr("tracks-pane-menu.source-tempo-question",
-                                                "What does this material run at? (0 = unknown)"),
-                                             juce::MessageBoxIconType::NoIcon);
+            auto* aw = dialogs::alert(tr("tracks-pane-menu.source-tempo-title", "Source Tempo"),
+                                      tr("tracks-pane-menu.source-tempo-question",
+                                         "What does this material run at? (0 = unknown)"),
+                                      juce::MessageBoxIconType::NoIcon, this);
             aw->addTextEditor("bpm", juce::String(ci.sourceBpm > 0.0 ? ci.sourceBpm : 0.0, 2));
             aw->addButton(tr("tracks-pane-menu.set", "Set"), 1, juce::KeyPress(juce::KeyPress::returnKey));
             aw->addButton(tr("tracks-pane-menu.cancel", "Cancel"), 0, juce::KeyPress(juce::KeyPress::escapeKey));
@@ -225,9 +226,9 @@ void SongView::showClipMenu(int row, int clip, juce::Point<int> screenPos, int a
             case kMenuMerge: {
                 const auto why = mergeRefusal();
                 if (mergeSelection() == 0)
-                    juce::AlertWindow::showMessageBoxAsync(
+                    dialogs::message(
                         juce::MessageBoxIconType::InfoIcon,
-                        tr("tracks-pane-menu.merge-title", "Merge"), why);
+                        tr("tracks-pane-menu.merge-title", "Merge"), why, this);
                 break;
             }
             case kMenuLoop:
@@ -243,8 +244,8 @@ void SongView::showClipMenu(int row, int clip, juce::Point<int> screenPos, int a
                 host().clips().remove(node, clip);
                 break;
             case kMenuRename: {
-                auto* aw = new juce::AlertWindow(tr("tracks-pane-menu.rename-clip", "Rename Clip"), tr("tracks-pane-menu.new-clip-name", "New clip name:"),
-                                                 juce::MessageBoxIconType::NoIcon);
+                auto* aw = dialogs::alert(tr("tracks-pane-menu.rename-clip", "Rename Clip"), tr("tracks-pane-menu.new-clip-name", "New clip name:"),
+                                          juce::MessageBoxIconType::NoIcon, this);
                 aw->addTextEditor("name", juce::String(ci.name));
                 aw->addButton(tr("tracks-pane-menu.ok", "OK"), 1, juce::KeyPress(juce::KeyPress::returnKey));
                 aw->addButton(tr("tracks-pane-menu.cancel", "Cancel"), 0, juce::KeyPress(juce::KeyPress::escapeKey));
@@ -293,24 +294,28 @@ std::string SongView::addTrack(bool audio, const std::string& target) {
 
 void SongView::showAddTrackMenu(juce::Point<int> screenPos) {
     juce::PopupMenu m;
-    m.addItem(1, tr("tracks-pane-menu.audio-track", "Audio Track"));
-    m.addItem(3, tr("tracks-pane-menu.midi-track", "MIDI Track"));
-    m.addItem(4, tr("tracks-pane-menu.video-track", "Video Track"));
+    m.addItem((int) NewTrack::Audio, tr("tracks-pane-menu.audio-track", "Audio Track"));
+    m.addItem((int) NewTrack::Midi, tr("tracks-pane-menu.midi-track", "MIDI Track"));
+    m.addItem((int) NewTrack::Video, tr("tracks-pane-menu.video-track", "Video Track"));
 
     m.showMenuAsync(juce::PopupMenu::Options()
                         .withTargetScreenArea({screenPos.x, screenPos.y, 1, 1}),
                     [this](int res) {
-        if (res == 0) return;
-        host().pushUndo();
-        const auto anchor = newTrackAnchor();
-        const auto made = res == 1 ? addTrack(true, {})
-                        : res == 4 ? host().addOrganism(classWithRole(role::kVideoTrack), host().spotBelowPatch())
-                        : res == 3 ? addMidiTrack() : std::string();
-        placeRowBelow(made, anchor);
-        rebuild();
-        repaintAll();
-        ctx_.patchChanged();
+        if (res != 0) makeTrack((NewTrack) res);
     });
+}
+
+std::string SongView::makeTrack(NewTrack kind) {
+    host().pushUndo();
+    const auto anchor = newTrackAnchor();
+    const auto made = kind == NewTrack::Audio ? addTrack(true, {})
+                    : kind == NewTrack::Video ? host().addOrganism(classWithRole(role::kVideoTrack), host().spotBelowPatch())
+                                              : addMidiTrack();
+    placeRowBelow(made, anchor);
+    rebuild();
+    repaintAll();
+    ctx_.patchChanged();
+    return made;
 }
 
 }

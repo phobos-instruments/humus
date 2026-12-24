@@ -93,6 +93,12 @@ public:
     virtual void endLoopRoll() = 0;
 };
 
+class SlipPlayhead {
+public:
+    virtual ~SlipPlayhead() = default;
+    virtual bool slipPositionSamples(std::int64_t& where) const = 0;
+};
+
 class LoopTrackStatus {
 public:
     virtual ~LoopTrackStatus() = default;
@@ -145,6 +151,20 @@ public:
     virtual bool storeSessionAudio(const std::string& pathPrefix,
                                    std::vector<std::pair<std::string, std::string>>& out) = 0;
     virtual void loadSessionAudio() = 0;
+};
+
+class SessionAudioExport {
+public:
+    virtual ~SessionAudioExport() = default;
+    virtual bool exportSessionAudio(const std::string& pathPrefix,
+                                    std::vector<std::pair<std::string, std::string>>& out) = 0;
+};
+
+class SessionAudioKeep {
+public:
+    virtual ~SessionAudioKeep() = default;
+    virtual bool keepSessionAudio(const std::string& pathPrefix,
+                                  std::vector<std::pair<std::string, std::string>>& out) = 0;
 };
 
 class AudioTakes {

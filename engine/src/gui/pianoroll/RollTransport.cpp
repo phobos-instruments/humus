@@ -26,10 +26,10 @@ Playhead playheadAt(const std::vector<ClipSpan>& clips, int clip, double beats, 
     return {std::fmod(std::max(0.0, beats) * Pattern::kTicksPerBeat, span), true, playing};
 }
 
-int durationOf(const std::vector<ClipSpan>& clips, int clip, int patternTicks) {
+int durationOf(const std::vector<ClipSpan>& clips, int clip, int patternTicks, int emptyTicks) {
     if (clip >= 0 && clip < (int) clips.size()) return clips[(size_t) clip].lengthTicks;
     if (patternTicks > 0) return patternTicks;
-    return 4 * 4 * Pattern::kTicksPerBeat;
+    return emptyTicks > 0 ? emptyTicks : 4 * 4 * Pattern::kTicksPerBeat;
 }
 
 LoopTap loopTapFor(bool armed, bool takeOpen, bool hasNotes) {

@@ -64,7 +64,8 @@ void Riff::placeSteps(int numSamples, const Transport& transport) {
     const double stepsPerSec = transport.tempo() / kSecondsPerMinute * stepsPerBeat_;
     const long stepLen = (long) (sr / stepsPerSec);
     const double ticksPerStep = (double) Pattern::kTicksPerBeat / stepsPerBeat_;
-    const auto groove = swing::resolve(params, transport, (int) std::lround(ticksPerStep));
+    const int stepTicks = (int) std::lround(ticksPerStep);
+    const auto groove = swing::resolveForSteps(params, transport, stepTicks);
     const double swingFrac = swing::cellFraction(groove.amount);
     const double step0 = transport.beats() * stepsPerBeat_;
     const double stepEnd = step0 + (double) numSamples * stepsPerSec / sr;

@@ -28,7 +28,7 @@ void MainComponent::rollScope(const std::string& pod) {
     notify(trn("main-transport.rolled", "rolled {n} organism", "rolled {n} organisms", (int) targets.size()));
 }
 
-void MainComponent::showMetroMenu() {
+void MainComponent::showMetroMenu(juce::Rectangle<int> anchor) {
     auto& s = AppSettings::instance();
     const int vol = s.getInt("metro.volume", 100);
     const bool ci = host_.beforeRecord() == EngineHost::BeforeRecord::CountIn;
@@ -38,7 +38,6 @@ void MainComponent::showMetroMenu() {
         m.addItem(v, tr("main-transport.volume", "Volume {percent}%", {{"percent", juce::String(v)}}), true, vol == v);
     m.addSeparator();
     m.addItem(200, tr("main-transport.count-in-before-recording", "Count-in before recording (right-click the record button for bars and pre-roll)"), true, ci);
-    const auto anchor = metroBtn_.getScreenBounds();
     m.showMenuAsync(juce::PopupMenu::Options().withTargetScreenArea(anchor),
                     [this](int r) {
         auto& st = AppSettings::instance();

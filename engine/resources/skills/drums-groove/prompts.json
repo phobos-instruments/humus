@@ -1,0 +1,65 @@
+{
+  "about": "Prompts this skill should handle: each one routes to it (assistant-skill-turn) and hum_assistant_eval --skill-prompts runs them on the suite's fixtures.",
+  "prompts": [
+    {
+      "id": "techno",
+      "split": "dev",
+      "fixture": "empty",
+      "ask": "give me a techno beat",
+      "checks": [
+        {
+          "added": 2
+        },
+        {
+          "joined": true
+        },
+        {
+          "plays_all": true
+        },
+        {
+          "heard": true
+        }
+      ]
+    },
+    {
+      "id": "house",
+      "split": "dev",
+      "fixture": "empty",
+      "ask": "write a house groove with hats",
+      "checks": [
+        {
+          "added": 2
+        },
+        {
+          "joined": true
+        },
+        {
+          "plays_all": true
+        },
+        {
+          "heard": true
+        }
+      ]
+    },
+    {
+      "id": "kick-snare",
+      "split": "held",
+      "fixture": "empty",
+      "ask": "add a kick and a snare",
+      "checks": [
+        {
+          "added": 2
+        },
+        {
+          "joined": true
+        },
+        {
+          "plays_all": true
+        },
+        {
+          "heard": true
+        }
+      ]
+    }
+  ]
+}

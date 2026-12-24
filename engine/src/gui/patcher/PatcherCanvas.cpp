@@ -27,28 +27,31 @@ void PatcherCanvas::enterPod(const std::string& pod) { exitToScope(pod); }
 
 void PatcherCanvas::select(const std::string& n) {
     bool navigated = false;
-    if (!n.empty() && host_.model().byName(n) != nullptr) {
+    if (!n.empty() && (host_.model().byName(n) != nullptr || pods::isPod(host_.model(), n))) {
         const auto home = pods::parentOf(n);
         if (home != scope_) { exitToScope(home); navigated = true; }
     }
     selection_.clear();
+    noteSelection_.clear();
     if (!n.empty()) selection_.insert(n);
     primary_ = n;
     repaint();
     if (n.empty()) return;
     if (auto* vp = findParentComponentOfClass<juce::Viewport>()) {
-        const auto b = nodeBounds(n);
-        const auto vis = vp->getViewArea();
-        if (!b.isEmpty() && (navigated || !vis.intersects(b)))
-            vp->setViewPosition(juce::jmax(0, b.getCentreX() - vis.getWidth() / 2),
-                                juce::jmax(0, b.getCentreY() - vis.getHeight() / 2));
+        const auto b = viewRect(nodeBounds(n));
+        if (!b.isEmpty() && (navigated || !seenArea().intersects(b)))
+            vp->setViewPosition(viewPositionCentring(b.getCentre(), *vp));
     }
 }
 
 void PatcherCanvas::exitToScope(const std::string& scope) {
     if (scope_ == scope) return;
+    auto* vp = findParentComponentOfClass<juce::Viewport>();
+    if (vp != nullptr) scopeViews_[scope_] = vp->getViewPosition();
+    closeNoteEditor(true);
     scope_ = scope;
     selection_.clear();
+    noteSelection_.clear();
     primary_.clear();
     selectedCords_.clear();
     cordHovered_ = portHover_ = cordTarget_ = false;
@@ -56,6 +59,29 @@ void PatcherCanvas::exitToScope(const std::string& scope) {
     notifySelection();
     updateCrumbBar();
     refresh();
+    if (vp != nullptr) showScopeView(*vp);
+}
+
+void PatcherCanvas::showScopeView(juce::Viewport& vp) {
+    const auto holds = [this](const std::string& outer) {
+        return outer.empty() || outer == scope_ || scope_.rfind(outer + "/", 0) == 0;
+    };
+    for (auto it = scopeViews_.begin(); it != scopeViews_.end();)
+        it = holds(it->first) ? std::next(it) : scopeViews_.erase(it);
+    if (const auto it = scopeViews_.find(scope_); it != scopeViews_.end()) {
+        vp.setViewPosition(it->second);
+        scopeViews_.erase(it);
+        return;
+    }
+    juce::Rectangle<int> box;
+    for (const auto& d : displayNodes())
+        box = box.isEmpty() ? nodeBounds(d.name) : box.getUnion(nodeBounds(d.name));
+    if (const auto loose = looseExtent(); !loose.isEmpty()) box = box.isEmpty() ? loose : box.getUnion(loose);
+    if (box.isEmpty()) {
+        vp.setViewPosition(0, 0);
+        return;
+    }
+    vp.setViewPosition(viewPositionCentring(viewPos(box.getCentre()), vp));
 }
 
 void PatcherCanvas::parentHierarchyChanged() {
@@ -75,8 +101,10 @@ void PatcherCanvas::updateCrumbBar() {
 }
 
 void PatcherCanvas::CrumbBar::layoutInViewport() {
-    if (auto* vp = dynamic_cast<juce::Viewport*>(getParentComponent()))
-        setBounds(0, 0, vp->getMaximumVisibleWidth(), kCrumbH);
+    if (auto* vp = dynamic_cast<juce::Viewport*>(getParentComponent())) {
+        const int cover = canvas_.coverWithin(*vp);
+        setBounds(cover, 0, vp->getMaximumVisibleWidth() - cover, kCrumbH);
+    }
 }
 
 void PatcherCanvas::CrumbBar::mouseDown(const juce::MouseEvent& e) {

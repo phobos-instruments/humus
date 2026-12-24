@@ -82,6 +82,9 @@ public:
 
     void setSelected(bool s) { if (selected_ != s) { selected_ = s; repaint(); } }
     bool isBeingDragged() const { return dragging_; }
+    bool selectedForTest() const { return selected_; }
+    void followPointer();
+    bool rackArrowsShowingForTest() const { return up_.isVisible() || down_.isVisible(); }
 
     std::function<void(const std::string&)> onClose;
     std::function<void(const std::string&)> onDetach;
@@ -92,10 +95,16 @@ public:
     std::function<void()> onAutomationChanged;
     std::function<void(const std::string&, int w, int h, bool done)> onResizeGesture;
     std::function<void(const std::string&)> onDragPreview;
+    std::function<void(const std::string&, juce::Point<int> screen)> onDragStep;
+    std::function<void(const std::string&)> onDragBegin;
+    std::function<juce::Point<int>(const std::string&, juce::Point<int> want)> onDragTo;
+    std::function<void(const std::string&)> onAddToSelection;
+    std::function<void(const std::string&)> onClicked;
 
     void paint(juce::Graphics&) override;
     void paintOverChildren(juce::Graphics&) override;
     void resized() override;
+    void mouseMove(const juce::MouseEvent&) override;
     void mouseDown(const juce::MouseEvent&) override;
     void mouseDrag(const juce::MouseEvent&) override;
     void mouseUp(const juce::MouseEvent&) override;
@@ -130,7 +139,16 @@ private:
     int contentWidth() const;
     int contentHeightFor(int w) const;
     void gripGesture(int dw, int dh, bool done);
+    void applyLayout(bool rack, juce::Point<int> size);
+    int widthForHeight(int h) const;
+    bool growsWithWidth() const;
     void updateGrips();
+    bool leftThePane(juce::Point<int> screen) const;
+    bool movesByTitle() const { return !rackMode_ && !floating_; }
+    juce::MouseCursor cursorAt(juce::Point<int> local) const;
+    void showCursor(const juce::MouseCursor& cursor);
+    void placeUnder(juce::Point<int> screen);
+    static constexpr int kDragRepeatMs = 30, kEscapeSlack = 24, kGripEdge = 8, kGripCorner = 18;
 
     PropertiesHost& host_;
     std::string name_;
@@ -159,9 +177,8 @@ private:
     bool pressedTitle_ = false;
     juce::Point<int> pressAt_;
     SizeGrip gripR_{SizeGrip::Right}, gripB_{SizeGrip::Bottom}, gripC_{SizeGrip::Corner};
-    juce::ComponentDragger dragger_;
     bool dragging_ = false, dropHot_ = false;
-    juce::Point<int> dragStart_;
+    juce::Point<int> dragStart_, grabInBox_, lastDragScreen_;
     bool selected_ = false;
     int userW_ = 0, userH_ = 0;
     bool half_ = false;

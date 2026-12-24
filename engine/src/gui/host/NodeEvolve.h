@@ -12,6 +12,7 @@
 #include "core/params/ParamSchema.h"
 #include "core/params/Randomize.h"
 #include "gui/host/BrickHost.h"
+#include "gui/video/SceneControlsRoll.h"
 
 namespace hum {
 
@@ -35,8 +36,9 @@ inline void evolveNode(BrickHost& host, const std::string& node, bool undoable =
     if (cm == nullptr) return;
     auto& r = juce::Random::getSystemRandom();
     std::vector<std::pair<std::string, double>> vals;
+    const auto held = rollHeldParams(host, node);
     for (const auto* d : evolvableParams(schemaFor(cm->classRaw))) {
-        if (cm->rollLocked.count(d->name) > 0) continue;
+        if (cm->rollLocked.count(d->name) > 0 || held.count(d->name) > 0) continue;
         const double now = host.liveParamValue(node, d->name);
         double v = now + (r.nextDouble() * 2.0 - 1.0) * kEvolveReach * (d->max - d->min);
         v = juce::jlimit(std::min(d->rollLow(), now), std::max(d->rollHigh(), now), v);

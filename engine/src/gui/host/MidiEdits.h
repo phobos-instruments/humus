@@ -1,10 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Gabriele Arcangelo Scalici (Phobos Instruments)
 // SPDX-License-Identifier: AGPL-3.0-only
 #pragma once
+#include <memory>
 #include <string>
 #include <vector>
 
 #include "core/midi/MidiControl.h"
+#include "core/midi/MidiHold.h"
 #include "core/midi/MidiSource.h"
 #include "core/net/ControlShape.h"
 
@@ -36,6 +38,10 @@ public:
     virtual int portForDevice(const std::string& device) const = 0;
     virtual std::vector<std::string> inputDevices() const = 0;
     virtual void clearLastCC() = 0;
+    virtual void setLearning(bool on) = 0;
+    virtual bool learning() const = 0;
+    virtual std::shared_ptr<const MidiHold> holdTargets(const std::string& organism,
+                                                        std::vector<std::string> params) = 0;
     virtual int sourceValue(int source) const = 0;
     virtual std::vector<int> heldNotes(int except) const = 0;
     virtual std::vector<int> recentValues(int source, double sinceMs) const = 0;

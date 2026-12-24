@@ -46,6 +46,8 @@ void Deck::prepare(double sampleRate, int maxBlock) {
     sampleRate_ = sampleRate;
     maxBlock_ = std::max(64, maxBlock);
     stretch_.prepare(sampleRate_, 2, maxBlock_);
+    stHistL_.assign((size_t) std::max(0, stretch_.prerollSamples()), 0.0f);
+    stHistR_.assign((size_t) std::max(0, stretch_.prerollSamples()), 0.0f);
     { const float w[4] = {0, 0, 0, 0}; (void) sampleAt(w, 4, 1.0, Interp::Sinc); }
     stInL_.reserve((size_t) maxBlock_ * 4 + 16);
     stInR_.reserve((size_t) maxBlock_ * 4 + 16);
@@ -63,9 +65,12 @@ void Deck::reset() {
     rate_ = 1.0;
     velocity_ = 0.0;
     prevSync_ = false;
-    prevKeylock_ = false;
+    keylockRunning_ = false;
+    keylockHeard_ = -1.0;
+    feedPos_ = 0.0;
     rollActive_ = false;
     rollPhantom_ = 0.0;
+    slipping_.store(false);
     travel_ = 0.0;
     playSpeed_.store(0.0);
     rollBeginReq_.store(false);
@@ -312,6 +317,8 @@ void Deck::movePlatter(double step, double len, bool followsRecord) {
 
 void Deck::publishPosition(int numSamples, double hostSr) {
     playPos_.store((int64_t) readPos_);
+    slipPos_.store((int64_t) std::max(0.0, rollPhantom_));
+    slipping_.store(rollActive_);
     const double wall = (double) numSamples / std::max(1.0, hostSr);
     const double media = travel_ / std::max(1.0, fileSr_.load());
     playSpeed_.store(numSamples > 0 ? juce::jlimit(-8.0, 8.0, media / wall) : 0.0);
@@ -358,10 +365,16 @@ void Deck::process(const float* const* in, int numIn,
     captureTake(in, numIn, numSamples, transport);
     if (hasPending_.load()) applyPending();
 
+    const bool keylockWas = keylockRunning_;
+    keylockRunning_ = false;
+
     int64_t seek = seekReq_.exchange(-1);
     if (seek >= 0) { readPos_ = (double) seek; beyond_ = 0.0; declick_ = 0.0; }
 
-    if (rollBeginReq_.exchange(false)) { rollActive_ = true; rollPhantom_ = readPos_; }
+    if (rollBeginReq_.exchange(false)) {
+        if (!rollActive_) rollPhantom_ = readPos_;
+        rollActive_ = true;
+    }
     if (rollEndReq_.exchange(false)) {
         readPos_ = std::max(0.0, rollPhantom_);
         beyond_ = 0.0;
@@ -411,7 +424,6 @@ void Deck::process(const float* const* in, int numIn,
     rate_ = baseRate * tempo_;
     effBpm_.store(gridBpm * tempo_);
 
-    const int fileCh = file_ ? file_->getNumChannels() : 0;
     const int64_t audioLen = file_ ? file_->getNumSamples() : 0;
     const bool filling = streaming_.load(std::memory_order_relaxed);
     const int64_t ready = fill_ != nullptr
@@ -420,12 +432,7 @@ void Deck::process(const float* const* in, int numIn,
     const int64_t have = filling ? audioLen : ready;
     const int64_t len = have > 0 ? have : silentLen_.load();
     auto silence = [&](int n) { for (int c = 0; c < numOut; ++c) out[c][n] = 0.0f; };
-    constexpr Interp interp = Interp::Sinc;
-    auto frameAt = [&](double pos, int c) -> float {
-        if (fileCh == 0 || ready == 0) return 0.0f;
-        const int src = std::min(c, fileCh - 1);
-        return sampleAt(file_->getReadPointer(src), ready, pos, interp);
-    };
+    auto frameAt = [&](double pos, int c) -> float { return sourceFrame(pos, c, ready); };
 
     if (len == 0) {
         for (int n = 0; n < numSamples; ++n) silence(n);
@@ -487,44 +494,10 @@ void Deck::process(const float* const* in, int numIn,
 
     const bool keylock = stretch_.available() && !tcActive
                          && params.get("Keylock", 0.0) >= 0.5;
-    if (keylock && !prevKeylock_) stretch_.reset();
-    prevKeylock_ = keylock;
-    const bool settled = active && std::abs(velocity_ - rate_) < 1.0e-3;
-    if (keylock && !settled) stretch_.reset();
-    if (keylock && settled) {
+    if (keylock && active) {
         velocity_ = rate_;
-        auto pullInput = [&](float& l, float& r) -> bool {
-            if (haveLoop && readPos_ >= (double) loopOut) readPos_ = (double) loopIn;
-            if (readPos_ >= (double) len) {
-                if (!loop) return false;
-                readPos_ = haveLoop ? (double) loopIn : 0.0;
-            }
-            l = frameAt(readPos_, 0); r = frameAt(readPos_, 1);
-            readPos_ += baseRate;
-            travel_ += baseRate;
-            if (rollActive_) rollPhantom_ += baseRate;
-            return true;
-        };
-        const int outN = numSamples;
-        const double want = outN * std::max(0.05, tempo_) + stretchInFrac_;
-        int inN = (int) want;
-        stretchInFrac_ = want - inN;
-        inN = std::max(1, std::min(inN, maxBlock_ * 4));
-        stInL_.resize((size_t) inN); stInR_.resize((size_t) inN);
-        for (int i = 0; i < inN; ++i) {
-            float l = 0.0f, r = 0.0f;
-            pullInput(l, r);
-            stInL_[(size_t) i] = l; stInR_[(size_t) i] = r;
-        }
-        stOutL_.resize((size_t) outN); stOutR_.resize((size_t) outN);
-        const float* inp[2]  = { stInL_.data(), stInR_.data() };
-        float* outp[2] = { stOutL_.data(), stOutR_.data() };
-        stretch_.process(inp, inN, outp, outN, tempo_);
-        for (int n = 0; n < outN; ++n) {
-            declick_ = std::min(1.0, declick_ + dstep);
-            out[0][n] = stOutL_[(size_t) n] * (float) (vol * declick_);
-            if (numOut > 1) out[1][n] = stOutR_[(size_t) n] * (float) (vol * declick_);
-        }
+        renderKeylocked(out, numOut, numSamples,
+                        {len, ready, loopIn, loopOut, loop, haveLoop, baseRate, vol, dstep}, keylockWas);
         publishPosition(numSamples, hostSr);
         return;
     }

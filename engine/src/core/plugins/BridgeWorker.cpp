@@ -143,6 +143,31 @@ void BridgeWorker::prepareOnMessageThread(const juce::String& descXml, const juc
     serving_.store(true);
     startThread(juce::Thread::Priority::highest);
     if (ring_.header()) ring_.header()->childReady.store(1);
+    plugin_->touchedParam(touchSeen_);
+    startTimer(kWatchMs);
+}
+
+void BridgeWorker::timerCallback() {
+    if (plugin_ == nullptr) return;
+    unsigned stamp = 0;
+    const int touched = plugin_->touchedParam(stamp);
+    if (stamp != touchSeen_) {
+        touchSeen_ = stamp;
+        if (touched >= 0 && touched < kBridgeMaxParams)
+            sendMessageToCoordinator(bridgeMsg(BridgeMsg::Touched, [&](juce::MemoryOutputStream& os) { os.writeInt(touched); }));
+    }
+    if (const unsigned labels = plugin_->labelStamp(); labels != labelsSeen_) {
+        labelsSeen_ = labels;
+        sendLabels();
+    }
+}
+
+void BridgeWorker::sendLabels() {
+    const int n = juce::jmin((int) plugin_->instance()->getParameters().size(), kBridgeMaxParams);
+    sendMessageToCoordinator(bridgeMsg(BridgeMsg::Labels, [&](juce::MemoryOutputStream& os) {
+        os.writeInt(n);
+        for (int i = 0; i < n; ++i) os.writeString(juce::String(plugin_->paramLabel(i)));
+    }));
 }
 
 void BridgeWorker::stopServing() {

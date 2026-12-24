@@ -1,125 +1,161 @@
 {
   "width": 293,
-  "height": 242,
+  "height": 352,
   "controls": [
     {
-      "type": "combo",
-      "param": "Mode",
-      "label": "",
-      "x": 20,
-      "y": 4,
-      "w": 120,
-      "h": 20,
-      "options": [
-        "Stereo",
-        "Ping-pong"
-      ]
-    },
-    {
-      "type": "combo",
-      "param": "Glide",
-      "label": "",
-      "x": 148,
-      "y": 4,
-      "w": 124,
-      "h": 20,
-      "options": [
-        "Tape",
-        "Fade"
-      ]
+      "type": "label",
+      "label": "Time",
+      "style": "section",
+      "x": 6,
+      "y": 6,
+      "w": 281,
+      "h": 112
     },
     {
       "type": "knob",
       "param": "Time",
       "label": "Time",
-      "x": 20,
-      "y": 32,
+      "x": 12,
+      "y": 24,
       "w": 60,
-      "h": 82,
+      "h": 84,
       "dim-when": "Sync"
-    },
-    {
-      "type": "knob",
-      "param": "Feedback",
-      "label": "Feedback",
-      "x": 84,
-      "y": 32,
-      "w": 60,
-      "h": 82
-    },
-    {
-      "type": "knob",
-      "param": "Spread",
-      "label": "Spread",
-      "x": 148,
-      "y": 32,
-      "w": 60,
-      "h": 82
-    },
-    {
-      "type": "knob",
-      "param": "Mix",
-      "label": "Mix",
-      "x": 212,
-      "y": 32,
-      "w": 60,
-      "h": 82
-    },
-    {
-      "type": "knob",
-      "param": "Body",
-      "label": "Body",
-      "x": 20,
-      "y": 120,
-      "w": 60,
-      "h": 82
-    },
-    {
-      "type": "knob",
-      "param": "Damp",
-      "label": "Damp",
-      "x": 84,
-      "y": 120,
-      "w": 60,
-      "h": 82
-    },
-    {
-      "type": "knob",
-      "param": "Drive",
-      "label": "Drive",
-      "x": 148,
-      "y": 120,
-      "w": 60,
-      "h": 82
     },
     {
       "type": "minitoggle",
       "param": "Sync",
       "label": "Sync",
-      "x": 212,
-      "y": 130,
-      "w": 60,
-      "h": 20
+      "x": 80,
+      "y": 30,
+      "w": 58,
+      "h": 22
     },
     {
       "type": "tap",
       "param": "Time",
       "off": "Sync",
       "label": "Tap",
-      "x": 212,
-      "y": 156,
-      "w": 60,
-      "h": 20
+      "x": 144,
+      "y": 30,
+      "w": 58,
+      "h": 22
+    },
+    {
+      "type": "combo",
+      "param": "Glide",
+      "label": "",
+      "x": 208,
+      "y": 30,
+      "w": 73,
+      "h": 22,
+      "options": [
+        "Tape",
+        "Fade"
+      ]
     },
     {
       "type": "rhythmic-unit",
       "param": "SyncMultiplier",
       "param2": "SyncUnit",
       "label": "",
-      "x": 20,
-      "y": 208,
-      "w": 252,
+      "x": 80,
+      "y": 68,
+      "w": 201,
       "h": 24
+    },
+    {
+      "type": "label",
+      "label": "Repeats",
+      "style": "section",
+      "x": 6,
+      "y": 124,
+      "w": 281,
+      "h": 108
+    },
+    {
+      "type": "knob",
+      "param": "Feedback",
+      "label": "Feedback",
+      "x": 14,
+      "y": 142,
+      "w": 60,
+      "h": 84
+    },
+    {
+      "type": "knob",
+      "param": "Body",
+      "label": "Body",
+      "x": 82,
+      "y": 142,
+      "w": 60,
+      "h": 84
+    },
+    {
+      "type": "knob",
+      "param": "Damp",
+      "label": "Damp",
+      "x": 150,
+      "y": 142,
+      "w": 60,
+      "h": 84
+    },
+    {
+      "type": "knob",
+      "param": "Drive",
+      "label": "Drive",
+      "x": 218,
+      "y": 142,
+      "w": 60,
+      "h": 84
+    },
+    {
+      "type": "label",
+      "label": "Sides",
+      "style": "section",
+      "x": 6,
+      "y": 238,
+      "w": 207,
+      "h": 108
+    },
+    {
+      "type": "knob",
+      "param": "Spread",
+      "label": "Spread",
+      "x": 14,
+      "y": 256,
+      "w": 60,
+      "h": 84
+    },
+    {
+      "type": "combo",
+      "param": "Mode",
+      "label": "",
+      "x": 84,
+      "y": 287,
+      "w": 121,
+      "h": 22,
+      "options": [
+        "Stereo",
+        "Ping-pong"
+      ]
+    },
+    {
+      "type": "label",
+      "label": "Out",
+      "style": "section",
+      "x": 219,
+      "y": 238,
+      "w": 68,
+      "h": 108
+    },
+    {
+      "type": "knob",
+      "param": "Mix",
+      "label": "Mix",
+      "x": 223,
+      "y": 256,
+      "w": 60,
+      "h": 84
     }
   ]
 }

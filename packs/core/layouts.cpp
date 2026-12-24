@@ -1,11 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Gabriele Arcangelo Scalici (Phobos Instruments)
 // SPDX-License-Identifier: GPL-3.0-only
+#include <algorithm>
 #include <map>
 #include <string>
+#include <vector>
 #include "hum/ParseInt.h"
 
 #include "hum/LayoutSpec.h"
 #include "hum/Registry.h"
+#include "Matrix/Matrix.h"
 
 namespace hum {
 namespace {
@@ -151,6 +154,41 @@ inline LayoutSpec midiBusLayout(const std::string& cls) {
     return spec;
 }
 
+inline LayoutSpec matrixLayout(const std::string& cls) {
+    using CT = LayoutSpec::ControlType;
+    LayoutSpec spec;
+    const auto size = Matrix::sizeOf(cls);
+    if (size.ins == 0) return spec;
+
+    std::vector<std::string> sides;
+    for (int k = 1; k <= Matrix::kMaxSide; ++k) sides.push_back(std::to_string(k));
+    spec.controls.push_back({CT::Combo, "", "", "Inputs", 8, 4, 108, 20, 2, false, sides, {{"reclass", "inputs"}}});
+    spec.controls.push_back({CT::Combo, "", "", "Outputs", 124, 4, 116, 20, 2, false, std::move(sides),
+                             {{"reclass", "outputs"}}});
+
+    const int x0 = 36, top = 32, pad = 8, minCell = 14, maxCell = 30;
+    const int cell = std::clamp((kRackHalfW - x0 - pad) / size.outs, minCell, maxCell);
+    const int y0 = top + 16;
+    const bool prefixFits = cell >= 22;
+    for (int o = 0; o < size.outs; ++o)
+        spec.controls.push_back({CT::Label, "", "", (prefixFits ? "O" : "") + std::to_string(o + 1),
+                                 x0 + o * cell, top, cell, 14, 0, false});
+    for (int i = 0; i < size.ins; ++i) {
+        spec.controls.push_back({CT::Label, "", "", "I" + std::to_string(i + 1), 2, y0 + i * cell, 30, cell - 2, 0,
+                                 false});
+        for (int o = 0; o < size.outs; ++o)
+            spec.controls.push_back({CT::MiniToggle, "Gate_" + std::to_string(i + 1) + "_" + std::to_string(o + 1), "",
+                                     "", x0 + o * cell, y0 + i * cell, cell - 2, cell - 2, 0, false});
+    }
+    const int fadeY = y0 + size.ins * cell + 8;
+    spec.controls.push_back({CT::Label, "", "", "Fade", 4, fadeY, 30, 22, 0, false});
+    spec.controls.push_back({CT::HSlider, "FadeTime", "", "", x0, fadeY, std::max(120, size.outs * cell), 22, 0,
+                             false});
+    spec.width = kRackHalfW;
+    spec.height = fadeY + 30;
+    return spec;
+}
+
 inline LayoutSpec gainLayout(const std::string& cls) {
     using CT = LayoutSpec::ControlType;
     LayoutSpec spec;
@@ -177,6 +215,8 @@ void hum_register_layouts_core(Registry& r) {
             if (auto s = busLayout(cls); !s.controls.empty()) return toJson(s);
         if (genId.empty() || genId == "midibus")
             if (auto s = midiBusLayout(cls); !s.controls.empty()) return toJson(s);
+        if (genId.empty() || genId == "matrix")
+            if (auto s = matrixLayout(cls); !s.controls.empty()) return toJson(s);
         if (genId.empty() || genId == "gain")
             if (auto s = gainLayout(cls); !s.controls.empty()) return toJson(s);
         if (genId.empty() || genId == "filerecorder")

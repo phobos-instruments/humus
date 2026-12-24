@@ -1,0 +1,6688 @@
+{
+ "_note": "GENERATED family: Matrix plus <inputs>x<outputs>Matrix for 1..16 each. Written by tools/make_matrix_schema.py.",
+ "classes": [
+  {
+   "class": "Matrix",
+   "category": "Mixers",
+   "blurb": "Routes any of its inputs to any of its outputs, fading each switch.",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 4,
+      "cols": 4
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "canonical": "4x4Matrix",
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "1x1Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 1,
+      "cols": 1
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "1x2Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 1,
+      "cols": 2
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "1x3Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 1,
+      "cols": 3
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "1x4Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 1,
+      "cols": 4
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "1x5Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 1,
+      "cols": 5
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "1x6Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 1,
+      "cols": 6
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "1x7Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 1,
+      "cols": 7
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "1x8Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 1,
+      "cols": 8
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "1x9Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 1,
+      "cols": 9
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "1x10Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 1,
+      "cols": 10
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "1x11Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 1,
+      "cols": 11
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "1x12Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 1,
+      "cols": 12
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "1x13Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 1,
+      "cols": 13
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "1x14Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 1,
+      "cols": 14
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "1x15Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 1,
+      "cols": 15
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "1x16Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 1,
+      "cols": 16
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "2x1Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 2,
+      "cols": 1
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "2x2Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 2,
+      "cols": 2
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "2x3Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 2,
+      "cols": 3
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "2x4Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 2,
+      "cols": 4
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "2x5Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 2,
+      "cols": 5
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "2x6Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 2,
+      "cols": 6
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "2x7Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 2,
+      "cols": 7
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "2x8Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 2,
+      "cols": 8
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "2x9Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 2,
+      "cols": 9
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "2x10Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 2,
+      "cols": 10
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "2x11Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 2,
+      "cols": 11
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "2x12Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 2,
+      "cols": 12
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "2x13Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 2,
+      "cols": 13
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "2x14Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 2,
+      "cols": 14
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "2x15Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 2,
+      "cols": 15
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "2x16Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 2,
+      "cols": 16
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "3x1Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 3,
+      "cols": 1
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "3x2Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 3,
+      "cols": 2
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "3x3Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 3,
+      "cols": 3
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "3x4Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 3,
+      "cols": 4
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "3x5Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 3,
+      "cols": 5
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "3x6Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 3,
+      "cols": 6
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "3x7Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 3,
+      "cols": 7
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "3x8Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 3,
+      "cols": 8
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "3x9Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 3,
+      "cols": 9
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "3x10Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 3,
+      "cols": 10
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "3x11Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 3,
+      "cols": 11
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "3x12Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 3,
+      "cols": 12
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "3x13Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 3,
+      "cols": 13
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "3x14Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 3,
+      "cols": 14
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "3x15Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 3,
+      "cols": 15
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "3x16Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 3,
+      "cols": 16
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "4x1Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 4,
+      "cols": 1
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "4x2Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 4,
+      "cols": 2
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "4x3Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 4,
+      "cols": 3
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "4x4Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 4,
+      "cols": 4
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "4x5Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 4,
+      "cols": 5
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "4x6Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 4,
+      "cols": 6
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "4x7Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 4,
+      "cols": 7
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "4x8Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 4,
+      "cols": 8
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "4x9Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 4,
+      "cols": 9
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "4x10Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 4,
+      "cols": 10
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "4x11Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 4,
+      "cols": 11
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "4x12Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 4,
+      "cols": 12
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "4x13Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 4,
+      "cols": 13
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "4x14Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 4,
+      "cols": 14
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "4x15Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 4,
+      "cols": 15
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "4x16Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 4,
+      "cols": 16
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "5x1Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 5,
+      "cols": 1
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "5x2Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 5,
+      "cols": 2
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "5x3Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 5,
+      "cols": 3
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "5x4Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 5,
+      "cols": 4
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "5x5Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 5,
+      "cols": 5
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "5x6Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 5,
+      "cols": 6
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "5x7Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 5,
+      "cols": 7
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "5x8Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 5,
+      "cols": 8
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "5x9Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 5,
+      "cols": 9
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "5x10Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 5,
+      "cols": 10
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "5x11Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 5,
+      "cols": 11
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "5x12Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 5,
+      "cols": 12
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "5x13Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 5,
+      "cols": 13
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "5x14Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 5,
+      "cols": 14
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "5x15Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 5,
+      "cols": 15
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "5x16Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 5,
+      "cols": 16
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "6x1Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 6,
+      "cols": 1
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "6x2Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 6,
+      "cols": 2
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "6x3Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 6,
+      "cols": 3
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "6x4Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 6,
+      "cols": 4
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "6x5Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 6,
+      "cols": 5
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "6x6Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 6,
+      "cols": 6
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "6x7Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 6,
+      "cols": 7
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "6x8Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 6,
+      "cols": 8
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "6x9Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 6,
+      "cols": 9
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "6x10Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 6,
+      "cols": 10
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "6x11Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 6,
+      "cols": 11
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "6x12Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 6,
+      "cols": 12
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "6x13Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 6,
+      "cols": 13
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "6x14Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 6,
+      "cols": 14
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "6x15Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 6,
+      "cols": 15
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "6x16Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 6,
+      "cols": 16
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "7x1Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 7,
+      "cols": 1
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "7x2Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 7,
+      "cols": 2
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "7x3Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 7,
+      "cols": 3
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "7x4Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 7,
+      "cols": 4
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "7x5Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 7,
+      "cols": 5
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "7x6Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 7,
+      "cols": 6
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "7x7Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 7,
+      "cols": 7
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "7x8Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 7,
+      "cols": 8
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "7x9Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 7,
+      "cols": 9
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "7x10Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 7,
+      "cols": 10
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "7x11Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 7,
+      "cols": 11
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "7x12Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 7,
+      "cols": 12
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "7x13Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 7,
+      "cols": 13
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "7x14Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 7,
+      "cols": 14
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "7x15Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 7,
+      "cols": 15
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "7x16Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 7,
+      "cols": 16
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "8x1Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 8,
+      "cols": 1
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "8x2Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 8,
+      "cols": 2
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "8x3Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 8,
+      "cols": 3
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "8x4Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 8,
+      "cols": 4
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "8x5Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 8,
+      "cols": 5
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "8x6Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 8,
+      "cols": 6
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "8x7Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 8,
+      "cols": 7
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "8x8Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 8,
+      "cols": 8
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "8x9Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 8,
+      "cols": 9
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "8x10Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 8,
+      "cols": 10
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "8x11Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 8,
+      "cols": 11
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "8x12Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 8,
+      "cols": 12
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "8x13Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 8,
+      "cols": 13
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "8x14Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 8,
+      "cols": 14
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "8x15Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 8,
+      "cols": 15
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "8x16Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 8,
+      "cols": 16
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "9x1Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 9,
+      "cols": 1
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "9x2Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 9,
+      "cols": 2
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "9x3Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 9,
+      "cols": 3
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "9x4Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 9,
+      "cols": 4
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "9x5Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 9,
+      "cols": 5
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "9x6Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 9,
+      "cols": 6
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "9x7Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 9,
+      "cols": 7
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "9x8Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 9,
+      "cols": 8
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "9x9Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 9,
+      "cols": 9
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "9x10Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 9,
+      "cols": 10
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "9x11Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 9,
+      "cols": 11
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "9x12Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 9,
+      "cols": 12
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "9x13Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 9,
+      "cols": 13
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "9x14Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 9,
+      "cols": 14
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "9x15Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 9,
+      "cols": 15
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "9x16Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 9,
+      "cols": 16
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "10x1Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 10,
+      "cols": 1
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "10x2Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 10,
+      "cols": 2
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "10x3Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 10,
+      "cols": 3
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "10x4Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 10,
+      "cols": 4
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "10x5Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 10,
+      "cols": 5
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "10x6Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 10,
+      "cols": 6
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "10x7Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 10,
+      "cols": 7
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "10x8Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 10,
+      "cols": 8
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "10x9Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 10,
+      "cols": 9
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "10x10Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 10,
+      "cols": 10
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "10x11Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 10,
+      "cols": 11
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "10x12Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 10,
+      "cols": 12
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "10x13Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 10,
+      "cols": 13
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "10x14Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 10,
+      "cols": 14
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "10x15Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 10,
+      "cols": 15
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "10x16Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 10,
+      "cols": 16
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "11x1Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 11,
+      "cols": 1
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "11x2Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 11,
+      "cols": 2
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "11x3Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 11,
+      "cols": 3
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "11x4Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 11,
+      "cols": 4
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "11x5Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 11,
+      "cols": 5
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "11x6Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 11,
+      "cols": 6
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "11x7Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 11,
+      "cols": 7
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "11x8Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 11,
+      "cols": 8
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "11x9Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 11,
+      "cols": 9
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "11x10Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 11,
+      "cols": 10
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "11x11Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 11,
+      "cols": 11
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "11x12Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 11,
+      "cols": 12
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "11x13Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 11,
+      "cols": 13
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "11x14Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 11,
+      "cols": 14
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "11x15Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 11,
+      "cols": 15
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "11x16Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 11,
+      "cols": 16
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "12x1Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 12,
+      "cols": 1
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "12x2Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 12,
+      "cols": 2
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "12x3Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 12,
+      "cols": 3
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "12x4Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 12,
+      "cols": 4
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "12x5Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 12,
+      "cols": 5
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "12x6Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 12,
+      "cols": 6
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "12x7Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 12,
+      "cols": 7
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "12x8Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 12,
+      "cols": 8
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "12x9Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 12,
+      "cols": 9
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "12x10Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 12,
+      "cols": 10
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "12x11Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 12,
+      "cols": 11
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "12x12Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 12,
+      "cols": 12
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "12x13Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 12,
+      "cols": 13
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "12x14Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 12,
+      "cols": 14
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "12x15Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 12,
+      "cols": 15
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "12x16Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 12,
+      "cols": 16
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "13x1Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 13,
+      "cols": 1
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "13x2Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 13,
+      "cols": 2
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "13x3Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 13,
+      "cols": 3
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "13x4Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 13,
+      "cols": 4
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "13x5Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 13,
+      "cols": 5
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "13x6Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 13,
+      "cols": 6
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "13x7Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 13,
+      "cols": 7
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "13x8Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 13,
+      "cols": 8
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "13x9Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 13,
+      "cols": 9
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "13x10Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 13,
+      "cols": 10
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "13x11Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 13,
+      "cols": 11
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "13x12Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 13,
+      "cols": 12
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "13x13Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 13,
+      "cols": 13
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "13x14Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 13,
+      "cols": 14
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "13x15Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 13,
+      "cols": 15
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "13x16Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 13,
+      "cols": 16
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "14x1Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 14,
+      "cols": 1
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "14x2Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 14,
+      "cols": 2
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "14x3Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 14,
+      "cols": 3
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "14x4Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 14,
+      "cols": 4
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "14x5Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 14,
+      "cols": 5
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "14x6Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 14,
+      "cols": 6
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "14x7Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 14,
+      "cols": 7
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "14x8Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 14,
+      "cols": 8
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "14x9Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 14,
+      "cols": 9
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "14x10Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 14,
+      "cols": 10
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "14x11Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 14,
+      "cols": 11
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "14x12Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 14,
+      "cols": 12
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "14x13Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 14,
+      "cols": 13
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "14x14Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 14,
+      "cols": 14
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "14x15Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 14,
+      "cols": 15
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "14x16Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 14,
+      "cols": 16
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "15x1Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 15,
+      "cols": 1
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "15x2Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 15,
+      "cols": 2
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "15x3Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 15,
+      "cols": 3
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "15x4Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 15,
+      "cols": 4
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "15x5Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 15,
+      "cols": 5
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "15x6Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 15,
+      "cols": 6
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "15x7Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 15,
+      "cols": 7
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "15x8Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 15,
+      "cols": 8
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "15x9Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 15,
+      "cols": 9
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "15x10Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 15,
+      "cols": 10
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "15x11Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 15,
+      "cols": 11
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "15x12Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 15,
+      "cols": 12
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "15x13Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 15,
+      "cols": 13
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "15x14Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 15,
+      "cols": 14
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "15x15Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 15,
+      "cols": 15
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "15x16Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 15,
+      "cols": 16
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "16x1Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 16,
+      "cols": 1
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "16x2Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 16,
+      "cols": 2
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "16x3Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 16,
+      "cols": 3
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "16x4Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 16,
+      "cols": 4
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "16x5Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 16,
+      "cols": 5
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "16x6Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 16,
+      "cols": 6
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "16x7Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 16,
+      "cols": 7
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "16x8Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 16,
+      "cols": 8
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "16x9Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 16,
+      "cols": 9
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "16x10Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 16,
+      "cols": 10
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "16x11Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 16,
+      "cols": 11
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "16x12Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 16,
+      "cols": 12
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "16x13Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 16,
+      "cols": 13
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "16x14Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 16,
+      "cols": 14
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "16x15Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 16,
+      "cols": 15
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  },
+  {
+   "class": "16x16Matrix",
+   "category": "Mixers",
+   "params": [
+    {
+     "name": "FadeTime",
+     "min": 0.0,
+     "max": 100000.0,
+     "def": 50.0,
+     "unit": "ms"
+    },
+    {
+     "name": "Gate_{row}_{col}",
+     "grid": {
+      "rows": 16,
+      "cols": 16
+     },
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    }
+   ],
+   "hidden": true,
+   "editor": "gen:matrix"
+  }
+ ]
+}

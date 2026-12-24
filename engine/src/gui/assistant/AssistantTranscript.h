@@ -3,6 +3,7 @@
 #pragma once
 #include <algorithm>
 #include <functional>
+#include <set>
 #include <tuple>
 #include <utility>
 #include <vector>
@@ -10,6 +11,8 @@
 #include <juce_gui_basics/juce_gui_basics.h>
 
 #include "gui/assistant/TextSpan.h"
+#include "gui/assistant/TranscriptLayout.h"
+#include "gui/assistant/TranscriptPaint.h"
 #include "gui/assistant/TranscriptLines.h"
 #include "gui/common/Localisation.h"
 #include "gui/style/Colours.h"
@@ -21,6 +24,8 @@ class AssistantTranscript : public juce::Component {
 public:
     using Voice = transcript::Voice;
     using Say = transcript::Say;
+    using Fold = transcript::Fold;
+    using Room = transcript::Room;
 
     struct Caret {
         int say = 0, line = 0, ch = 0;
@@ -36,12 +41,6 @@ public:
         setWantsKeyboardFocus(true);
         setMouseCursor(juce::MouseCursor::IBeamCursor);
     }
-
-    static constexpr int kPad = 12;
-    static constexpr int kGutter = 10;
-    static constexpr int kBubbleGap = 10;
-    static constexpr float kRadius = 9.0f;
-    static constexpr int kIndent = 44;
 
     std::function<void(const juce::String&)> onCopy = [](const juce::String& text) {
         juce::SystemClipboard::copyTextToClipboard(text);
@@ -60,32 +59,33 @@ public:
 
     void clear() {
         says_.clear();
+        open_.clear();
         anchor_ = head_ = {};
         layoutTo(getWidth());
     }
 
+    void setWorking(bool working) {
+        if (working == working_) return;
+        working_ = working;
+        layoutTo(getWidth());
+    }
+
+    bool asked() const {
+        return std::any_of(says_.begin(), says_.end(), [](const Say& s) { return s.voice == Voice::You; });
+    }
+
     void layoutTo(int width) {
-        const float inner = (float) std::max(80, width - 2 * kPad - kGutter);
-        float y = (float) kPad;
-        for (auto& s : says_) {
-            const bool bubble = s.voice != Voice::Tool;
-            const float indent = s.voice == Voice::You ? (float) kIndent : 0.0f;
-            const float wrap = inner - indent - (bubble ? 2.0f * (float) kGutter : 0.0f);
-            s.top = y;
-            float at = y + (bubble ? (float) kGutter * 0.6f : 0.0f);
-            for (auto& line : s.lines) {
-                line.layout = {};
-                line.layout.createLayout(line.attr, wrap);
-                line.height = line.layout.getHeight();
-                at += line.gap;
-                line.at = {(float) kPad + indent + (bubble ? (float) kGutter : 0.0f), at};
-                at += line.height;
-            }
-            s.height = at - y + (bubble ? (float) kGutter * 0.6f : 0.0f);
-            y += s.height + (float) kBubbleGap;
-        }
-        setSize(width, (int) std::max(y + (float) kPad, 10.0f));
+        folds_ = transcript::foldsOf(says_, open_, working_);
+        const float tall = transcript::layOut(says_, folds_, (float) width);
+        setSize(width, (int) std::max(tall, 10.0f));
         repaint();
+    }
+
+    void toggleFold(int index) {
+        if (index < 0 || index >= (int) folds_.size()) return;
+        const int first = folds_[(size_t) index].first;
+        if (!open_.erase(first)) open_.insert(first);
+        layoutTo(getWidth());
     }
 
     void resized() override {
@@ -97,26 +97,18 @@ public:
 
     void paint(juce::Graphics& g) override {
         g.fillAll(Palette::background);
-        const float inner = (float) std::max(80, getWidth() - 2 * kPad - kGutter);
         const auto from = std::min(anchor_, head_), to = std::max(anchor_, head_);
+        for (const auto& f : folds_) transcript::paintFold(g, f, says_);
         for (int i = 0; i < (int) says_.size(); ++i) {
             const auto& s = says_[(size_t) i];
-            const float indent = s.voice == Voice::You ? (float) kIndent : 0.0f;
-            const auto box =
-                juce::Rectangle<float>((float) kPad + indent, s.top, inner - indent, s.height);
-            if (s.voice != Voice::Tool) {
-                g.setColour(fill(s.voice));
-                g.fillRoundedRectangle(box, kRadius);
-                g.setColour(edge(s.voice));
-                g.drawRoundedRectangle(box.reduced(0.5f), kRadius, 1.0f);
-            }
+            if (s.hidden) continue;
+            transcript::paintBox(g, s);
             for (int l = 0; l < (int) s.lines.size(); ++l) {
                 const auto& line = s.lines[(size_t) l];
                 const float wide = line.layout.getWidth();
                 if (line.code) {
-                    g.setColour(Palette::background.withAlpha(alpha::mid));
-                    g.fillRoundedRectangle(line.at.x - 4.0f, line.at.y - 2.0f, wide + 8.0f,
-                                           line.height + 4.0f, 4.0f);
+                    g.setColour(Palette::panelLight.withAlpha(alpha::mid));
+                    g.fillRoundedRectangle(line.at.x - 4.0f, line.at.y - 2.0f, wide + 8.0f, line.height + 4.0f, 4.0f);
                 }
                 g.setColour(Palette::accent.withAlpha(alpha::mid));
                 for (const auto& r : textspan::rectsOf(line.layout, chosenIn(i, l, from, to)))
@@ -131,6 +123,7 @@ public:
         const auto at = p.toFloat();
         for (int i = 0; i < (int) says_.size(); ++i) {
             const auto& s = says_[(size_t) i];
+            if (s.hidden) continue;
             c.say = i;
             if (at.y > s.top + s.height && i + 1 < (int) says_.size()) continue;
             for (int l = 0; l < (int) s.lines.size(); ++l) {
@@ -188,9 +181,16 @@ public:
     void mouseDown(const juce::MouseEvent& e) override {
         grabKeyboardFocus();
         if (e.mods.isPopupMenu()) { showMenu(); return; }
+        for (int f = 0; f < (int) folds_.size(); ++f)
+            if (folds_[(size_t) f].row.contains(e.position)) { toggleFold(f); return; }
         const auto at = caretAt(e.getPosition());
         if (e.getNumberOfClicks() >= 2) { selectBubble(at.say); return; }
         select(e.mods.isShiftDown() ? anchor_ : at, at);
+    }
+
+    void mouseMove(const juce::MouseEvent& e) override {
+        const bool onFold = std::any_of(folds_.begin(), folds_.end(), [&e](const Fold& f) { return f.row.contains(e.position); });
+        setMouseCursor(onFold ? juce::MouseCursor::PointingHandCursor : juce::MouseCursor::IBeamCursor);
     }
 
     void mouseDrag(const juce::MouseEvent& e) override {
@@ -233,6 +233,11 @@ public:
     juce::Point<int> lineOriginForTest(int index, int line) const {
         return says_[(size_t) index].lines[(size_t) line].at.roundToInt();
     }
+    bool hiddenForTest(int index) const { return says_[(size_t) index].hidden; }
+    juce::Rectangle<int> boxForTest(int index) const { return says_[(size_t) index].box.toNearestInt(); }
+    int foldsForTest() const { return (int) folds_.size(); }
+    juce::String foldTextForTest(int index) const { return transcript::foldWords(folds_[(size_t) index], says_); }
+    juce::Rectangle<int> foldRowForTest(int index) const { return folds_[(size_t) index].row.toNearestInt(); }
 
 private:
     int lengthOf(int say, int line) const {
@@ -240,6 +245,7 @@ private:
     }
 
     juce::Range<int> chosenIn(int say, int line, Caret from, Caret to) const {
+        if (says_[(size_t) say].hidden) return {};
         const Caret start{say, line, 0}, end{say, line, lengthOf(say, line)};
         if (end < from || to < start) return {};
         return {from < start ? 0 : from.ch, to < end ? to.ch : end.ch};
@@ -266,22 +272,10 @@ private:
         });
     }
 
-    static juce::Colour fill(Voice v) {
-        switch (v) {
-            case Voice::You:   return Palette::accent.withAlpha(alpha::scrim);
-            case Voice::Error: return Palette::warnAmber().withAlpha(alpha::scrim);
-            default:           return Palette::panelLight.withAlpha(alpha::dim);
-        }
-    }
-    static juce::Colour edge(Voice v) {
-        switch (v) {
-            case Voice::You:   return Palette::accent.withAlpha(alpha::muted);
-            case Voice::Error: return Palette::warnAmber().withAlpha(alpha::dim);
-            default:           return Palette::border;
-        }
-    }
-
     std::vector<Say> says_;
+    std::vector<Fold> folds_;
+    std::set<int> open_;
+    bool working_ = false;
     Caret anchor_, head_;
     int laidOutAt_ = 0;
 

@@ -254,12 +254,15 @@ juce::String SongView::getTooltip() {
                     return tr("tracks-pane-roll.drag-to-repeat-the-clip", "Drag to repeat the clip");
                 return tr("tracks-pane-roll.drag-to-move-cmd-drag-mac", "Drag to move - Cmd-drag to duplicate, Option-click to add to the selection, double-click to edit");
             }
+            if (int repeatStart = -1; h == ClipHit::None && ghostAt(row, p, repeatStart) >= 0)
+                return tr("tracks-pane-ghost.tip", "The looping clip plays again here - click to select it, right-click to remove the loop or make a real copy");
         }
     }
     if (!inBox() && p.x < kStripW && p.y >= headerH()) {
         if (const int row = rowAt(p.y); row >= 0) {
-            if (muteBox(row).contains(p)) return tr("tracks-pane.mute", "Mute");
-            if (soloBox(row).contains(p)) return tr("tracks-pane.solo", "Solo");
+            const bool channel = hasChannel(rows_[(size_t) row]);
+            if (channel && muteBox(row).contains(p)) return tr("tracks-pane.mute-row", "Mute: this row gives no sound and no picture, playing or stopped");
+            if (channel && soloBox(row).contains(p)) return tr("tracks-pane.solo-row", "Solo: hear only this row, with what plays it and what it plays through");
             if (recBox(row).contains(p) && recordable(rows_[(size_t) row]))
                 return host().nodeRecordsMedia(rows_[(size_t) row])
                            ? tr("tracks-pane.arm-media", "Record this track's input")
@@ -268,6 +271,8 @@ juce::String SongView::getTooltip() {
                 && classHasRole(host().model().byName(rows_[(size_t) row])->classRaw, role::kMidiTrack)
                 && inputBox(row).contains(p))
                 return tr("tracks-pane.midi-input", "Which MIDI input this track plays and records when armed - the light shows notes arriving");
+            if (hasAutoSwitch(row) && autoSwitchBox(row).contains(p))
+                return tr("tracks-pane.automation-switch", "Automation: switch every lane of this row off, or all of them back on. A lane's own M turns one back on.");
             if (heldBox(row).contains(p)) return tr("tracks-pane-roll.a-hand-is-holding-this", "A hand is holding this lane - click to let go");
             if (foldBox(row).contains(p)) return tr("tracks-pane-roll.show-what-is-folded-under", "Show what is folded under this track");
         }

@@ -11,6 +11,8 @@
 #include "gui/common/Localisation.h"
 #include "gui/style/Colours.h"
 #include "gui/style/Contrast.h"
+#include "gui/style/HeartShape.h"
+#include "gui/style/IconGlyph.h"
 #include "gui/style/LookAndFeel.h"
 
 namespace hum::browser::paint {
@@ -19,17 +21,42 @@ inline constexpr float kStarPitch = 13.0f, kStarSize = 10.0f;
 
 inline juce::Colour kindColour(Kind kind) {
     switch (kind) {
-        case Kind::Sound: case Kind::Video: return Palette::familyAccent(Family::Motion);
+        case Kind::Sound: return Palette::familyAccent(Family::Motion);
         case Kind::Impulse: case Kind::Bank: case Kind::Preset: return Palette::familyAccent(Family::Sense);
         case Kind::Midi: case Kind::Scale: return Palette::familyAccent(Family::Time);
-        case Kind::Project: case Kind::Patch: case Kind::Shader: return Palette::familyAccent(Family::Voice);
+        case Kind::Video: case Kind::Shader: return Palette::familyAccent(Family::Voice);
+        case Kind::Project: case Kind::Patch: return Palette::text;
         case Kind::Folder: case Kind::Other: break;
     }
     return Palette::textDim;
 }
 
+inline IconGlyph kindGlyph(Kind kind) {
+    switch (kind) {
+        case Kind::Folder: return IconGlyph::FileFolder;
+        case Kind::Project: return IconGlyph::FileProject;
+        case Kind::Patch: return IconGlyph::FilePatch;
+        case Kind::Sound: return IconGlyph::FileSound;
+        case Kind::Impulse: return IconGlyph::FileImpulse;
+        case Kind::Bank: return IconGlyph::FileBank;
+        case Kind::Midi: return IconGlyph::FileMidi;
+        case Kind::Scale: return IconGlyph::FileScale;
+        case Kind::Shader: return IconGlyph::FileShader;
+        case Kind::Video: return IconGlyph::FileVideo;
+        case Kind::Preset: return IconGlyph::FilePreset;
+        case Kind::Other: break;
+    }
+    return IconGlyph::FileOther;
+}
+
+inline constexpr float kKindIcon = 15.0f, kBadgeIcon = 10.0f;
+
+inline void drawKindIcon(juce::Graphics& g, Kind kind, juce::Rectangle<float> r) {
+    drawIconGlyph(g, kindGlyph(kind), r, kindColour(kind), true);
+}
+
 inline float badgeWidth(const juce::String& word) {
-    return juce::GlyphArrangement::getStringWidth(juce::FontOptions(9.5f, juce::Font::bold), word) + 16.0f;
+    return juce::GlyphArrangement::getStringWidth(juce::FontOptions(9.5f, juce::Font::bold), word) + kBadgeIcon + 12.0f;
 }
 
 inline float drawBadge(juce::Graphics& g, Kind kind, float x, float centreY) {
@@ -38,11 +65,10 @@ inline float drawBadge(juce::Graphics& g, Kind kind, float x, float centreY) {
     const juce::Rectangle<float> r(x, centreY - 7.5f, w, 15.0f);
     g.setColour(Palette::panelLight);
     g.fillRoundedRectangle(r, 3.0f);
-    g.setColour(kindColour(kind));
-    g.fillEllipse(r.getX() + 5.0f, centreY - 2.0f, 4.0f, 4.0f);
+    drawKindIcon(g, kind, {r.getX() + 4.0f, centreY - kBadgeIcon * 0.5f, kBadgeIcon, kBadgeIcon});
     g.setColour(Palette::textDim);
     g.setFont(juce::FontOptions(9.5f, juce::Font::bold));
-    g.drawText(word, r.withTrimmedLeft(11.0f).withTrimmedRight(3.0f), juce::Justification::centredLeft, false);
+    g.drawText(word, r.withTrimmedLeft(kBadgeIcon + 7.0f).withTrimmedRight(3.0f), juce::Justification::centredLeft, false);
     return w;
 }
 
@@ -65,13 +91,7 @@ inline int starsAt(float x, float left) {
 
 inline void drawHeart(juce::Graphics& g, juce::Rectangle<float> r, bool on, bool hot) {
     if (!on && !hot) return;
-    const float s = std::min(r.getWidth(), r.getHeight()) * 0.55f;
-    const auto c = r.getCentre();
-    juce::Path heart;
-    heart.startNewSubPath(c.x, c.y + s * 0.45f);
-    heart.cubicTo(c.x - s * 0.9f, c.y - s * 0.1f, c.x - s * 0.45f, c.y - s * 0.75f, c.x, c.y - s * 0.3f);
-    heart.cubicTo(c.x + s * 0.45f, c.y - s * 0.75f, c.x + s * 0.9f, c.y - s * 0.1f, c.x, c.y + s * 0.45f);
-    heart.closeSubPath();
+    const auto heart = heartPath(r);
     g.setColour(on ? Palette::accent : Palette::textDim.withAlpha(alpha::mid));
     if (on) g.fillPath(heart);
     else g.strokePath(heart, juce::PathStrokeType(1.0f));
@@ -138,6 +158,16 @@ inline juce::String rateText(double rate) {
 inline juce::String dateText(std::int64_t seconds) {
     if (seconds <= 0) return {};
     return juce::Time(seconds * 1000).formatted("%d %b %Y");
+}
+
+inline juce::String dateTimeText(std::int64_t seconds) {
+    if (seconds <= 0) return {};
+    return juce::Time(seconds * 1000).formatted("%d %b %Y, %H:%M");
+}
+
+inline juce::String dateTextToFit(std::int64_t seconds, const juce::Font& font, int width) {
+    const auto full = dateTimeText(seconds);
+    return juce::GlyphArrangement::getStringWidth(font, full) <= (float) width ? full : dateText(seconds);
 }
 
 }

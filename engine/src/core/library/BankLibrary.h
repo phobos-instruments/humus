@@ -11,6 +11,8 @@
 namespace hum::banks {
 
 inline constexpr const char* kLegacyPrefix = "bank:";
+inline constexpr const char* kSamplesKind = "Samples";
+inline constexpr const char* kScalesKind = "Scales";
 
 struct Slot {
     std::string kind;

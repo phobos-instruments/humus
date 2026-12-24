@@ -25,6 +25,7 @@ public:
     virtual void showHeld(bool held) = 0;
     virtual bool shownHeld() const = 0;
     virtual void showLamp(bool on, int tint, bool dim) = 0;
+    virtual void showLocked(bool locked) = 0;
 
     std::function<void(double value)> onWrite;
     std::function<int()> coverTicks;

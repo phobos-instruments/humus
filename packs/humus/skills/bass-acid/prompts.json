@@ -1,0 +1,77 @@
+{
+  "about": "Prompts this skill should handle: each one routes to it (assistant-skill-turn) and hum_assistant_eval --skill-prompts runs them on the suite's fixtures.",
+  "prompts": [
+    {
+      "id": "line",
+      "split": "dev",
+      "fixture": "drums",
+      "ask": "add an acid line",
+      "checks": [
+        {
+          "added": 1
+        },
+        {
+          "joined": true
+        },
+        {
+          "plays_all": true
+        },
+        {
+          "heard": true
+        },
+        {
+          "class_any": [
+            "Acid"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "squelchy",
+      "split": "dev",
+      "fixture": "drums",
+      "ask": "give me a squelchy resonant bass",
+      "checks": [
+        {
+          "added": 1
+        },
+        {
+          "joined": true
+        },
+        {
+          "heard": true
+        },
+        {
+          "class_any": [
+            "Acid"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "acid-bass",
+      "split": "held",
+      "fixture": "empty",
+      "ask": "make an acid bass at 130 BPM",
+      "checks": [
+        {
+          "tempo": [
+            129,
+            131
+          ]
+        },
+        {
+          "added": 1
+        },
+        {
+          "heard": true
+        },
+        {
+          "class_any": [
+            "Acid"
+          ]
+        }
+      ]
+    }
+  ]
+}

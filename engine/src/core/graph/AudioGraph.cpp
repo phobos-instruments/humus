@@ -20,9 +20,21 @@
 
 namespace hum {
 
-int AudioGraph::addNode(OrganismPtr c) {
+namespace {
+float sampledPeak(const std::vector<std::vector<float>>& bufs, int channels, int numSamples) {
+    float peak = 0.0f;
+    for (int ch = 0; ch < channels; ++ch) {
+        const float* s = bufs[(size_t) ch].data();
+        for (int i = 0; i < numSamples; i += 8) peak = std::max(peak, std::abs(s[i]));
+    }
+    return peak;
+}
+}
+
+int AudioGraph::addNode(OrganismPtr c, std::string kind) {
     Node n;
     n.c = std::move(c);
+    n.kind = std::move(kind);
     nodes_.push_back(std::move(n));
     return (int) nodes_.size() - 1;
 }
@@ -152,6 +164,7 @@ void AudioGraph::prepareNodes(double sampleRate, int maxBlock, const AudioGraph*
         nd.latency = dynamic_cast<LatencyReporting*>(nd.c.get());
         nd.tuningProvider = dynamic_cast<TuningProvider*>(nd.c.get());
         nd.plugin = dynamic_cast<PluginNode*>(nd.c.get());
+        nd.playsOutside = dynamic_cast<MasterTap*>(nd.c.get()) != nullptr || dynamic_cast<HardwareOut*>(nd.c.get()) != nullptr;
         nd.midiIns = nd.midi ? nd.midi->numMidiInputs() : 0;
         nd.midiOuts = nd.midi ? nd.midi->numMidiOutputs() : 0;
         nd.midiOut.assign((size_t) nd.midiOuts,
@@ -221,19 +234,17 @@ void AudioGraph::processBlock(int numSamples) {
             }
         }
 
+        rtStoreWord(nd.actIn, sampledPeak(nd.inBuf, nd.inChannels, numSamples));
         transport_.setActiveTuning(nd.tuning != nullptr ? nd.tuning : defaultTuning);
+        if (nd.playsOutside) fadeSilenced(nd, nd.inBuf, nd.inChannels, numSamples);
         runBypassable(nd, node, numSamples);
+        if (nd.outChannels > 0) fadeSilenced(nd, nd.outBuf, nd.outChannels, numSamples);
+        withholdOutgoing(nd);
 
-        {
-            const auto& bufs = nd.outChannels > 0 ? nd.outBuf : nd.inBuf;
-            const int chs = nd.outChannels > 0 ? nd.outChannels : nd.inChannels;
-            float peak = 0.0f;
-            for (int ch = 0; ch < chs; ++ch) {
-                const float* s = bufs[(size_t) ch].data();
-                for (int i = 0; i < numSamples; i += 8) peak = std::max(peak, std::abs(s[i]));
-            }
-            rtStoreWord(nd.actAudio, peak);
-        }
+        const float blockPeak = nd.outChannels > 0 ? sampledPeak(nd.outBuf, nd.outChannels, numSamples)
+                                                   : sampledPeak(nd.inBuf, nd.inChannels, numSamples);
+        rtStoreWord(nd.actAudio, blockPeak);
+        holdPeak(nd, blockPeak);
 
         if (capturing_ && !nd.capBuf.empty()) {
             const int n = std::min((int) nd.capBuf.size() - nd.capPos, numSamples);
@@ -272,6 +283,26 @@ int AudioGraph::captureFill(int node) const {
 const float* AudioGraph::captureData(int node) const {
     return node >= 0 && node < (int) nodes_.size() ? nodes_[(size_t) node].capBuf.data()
                                                    : nullptr;
+}
+
+float AudioGraph::nodeInputActivity(int node) const {
+    return node >= 0 && node < (int) nodes_.size()
+               ? rtLoadWord(nodes_[(size_t) node].actIn) : 0.0f;
+}
+
+void AudioGraph::holdPeak(Node& nd, float blockPeak) {
+    const unsigned taken = rtLoadWord(nd.heldTaken);
+    const float held = taken != nd.heldSeen ? 0.0f : rtLoadWord(nd.heldAudio);
+    nd.heldSeen = taken;
+    rtStoreWord(nd.heldAudio, std::max(held, blockPeak));
+}
+
+float AudioGraph::takeNodeHeldPeak(int node) {
+    if (node < 0 || node >= (int) nodes_.size()) return 0.0f;
+    auto& nd = nodes_[(size_t) node];
+    const float held = rtLoadWord(nd.heldAudio);
+    rtStoreWord(nd.heldTaken, rtLoadWord(nd.heldTaken) + 1u);
+    return held;
 }
 
 float AudioGraph::nodeAudioActivity(int node) const {

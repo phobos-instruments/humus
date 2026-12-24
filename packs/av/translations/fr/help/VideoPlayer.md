@@ -6,7 +6,7 @@ Charge une cassette dans l'emplacement File, ou dépose dessus un clip de la tim
 
 ## Paramètres
 
-**File** La vidéo à lire.
+**File** La vidéo à lire. Un GIF animé se lit aussi comme une vidéo, sauf sous Windows pour l'instant.
 
 **Follow** Prend la position de l'image dans Position au lieu de jouer à sa propre vitesse. Câble la sortie de position d'un Deck dans Position et la vidéo suit le disque : scratche-le, pousse-le, rembobine-le, et l'image suit la main. Désactivé, le fichier joue tout seul à la vitesse Rate.
 

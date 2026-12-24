@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Gabriele Arcangelo Scalici (Phobos Instruments)
 // SPDX-License-Identifier: AGPL-3.0-only
 #pragma once
+#include <algorithm>
+
 #include <juce_gui_basics/juce_gui_basics.h>
 
 #include "core/net/LicenseCheck.h"
@@ -11,33 +13,44 @@
 #include "gui/style/LookAndFeel.h"
 #include "gui/app/Telemetry.h"
 #include "gui/common/Localisation.h"
+#include "gui/sheet/CardFlow.h"
+#include "gui/sheet/SheetButton.h"
+#include "gui/sheet/SheetCard.h"
 
 namespace hum {
 
 class LicensePanel : public juce::Component {
 public:
     LicensePanel() {
-        status_.setFont(juce::FontOptions(15.0f).withStyle("Bold"));
+        title_.setText(tr("settings-category.license", "License & Privacy"), juce::dontSendNotification);
+        sheet::styleTitle(title_);
+        addAndMakeVisible(title_);
+        about_.setText(tr("license.about", "Your code, if you have one, and what Humus sends over the network."),
+                       juce::dontSendNotification);
+        sheet::styleNote(about_);
+        about_.setJustificationType(juce::Justification::topLeft);
+        addAndMakeVisible(about_);
+        sheet::styleHead(status_);
         addAndMakeVisible(status_);
-        detail_.setFont(juce::FontOptions(12.0f));
-        detail_.setColour(juce::Label::textColourId, Palette::textDim);
+        sheet::styleNote(detail_);
+        detail_.setJustificationType(juce::Justification::topLeft);
         addAndMakeVisible(detail_);
 
         code_.setTextToShowWhenEmpty("HUM-XXXXX-XXXXX-XXXXX",
                                      Palette::textDim.withAlpha(alpha::mid));
         code_.setFont(juce::FontOptions(14.0f));
+        sheet::styleField(code_);
         code_.onTextChange = [this] { refreshCodeFeedback(); };
         code_.onReturnKey = [this] { if (activate_.isEnabled()) doActivate(); };
         addAndMakeVisible(code_);
 
-        feedback_.setFont(juce::FontOptions(12.0f));
+        sheet::styleNote(feedback_);
+        feedback_.getProperties().set("mayClip", true);
         addAndMakeVisible(feedback_);
 
-        activate_.setButtonText(tr("license.activate", "Activate"));
         activate_.onClick = [this] { doActivate(); };
         addAndMakeVisible(activate_);
 
-        remove_.setButtonText(tr("license.remove-license", "Remove License"));
         remove_.onClick = [this] {
             LicenseStore::remove();
             refresh();
@@ -45,7 +58,7 @@ public:
         addChildComponent(remove_);
 
         privacyTitle_.setText(tr("license.privacy", "Privacy"), juce::dontSendNotification);
-        privacyTitle_.setFont(juce::FontOptions(15.0f).withStyle("Bold"));
+        sheet::styleHead(privacyTitle_);
         addAndMakeVisible(privacyTitle_);
 
         consent_.setButtonText(tr("license.share-anonymous-usage-data", "Share anonymous usage data"));
@@ -78,8 +91,7 @@ public:
            "emails, no patch contents, ever. With both off, Humus never "
            "touches the network except when you ask it to."),
                        juce::dontSendNotification);
-        recap_.setFont(juce::FontOptions(12.0f));
-        recap_.setColour(juce::Label::textColourId, Palette::textDim);
+        sheet::styleNote(recap_);
         recap_.setJustificationType(juce::Justification::topLeft);
         addAndMakeVisible(recap_);
 
@@ -110,27 +122,62 @@ public:
         activate_.setVisible(!lic.valid);
         remove_.setVisible(lic.valid);
         refreshCodeFeedback();
+        resized();
     }
 
-    void resized() override {
-        auto r = getLocalBounds().reduced(12);
-        status_.setBounds(r.removeFromTop(24));
-        detail_.setBounds(r.removeFromTop(20));
-        r.removeFromTop(10);
-        auto row = r.removeFromTop(28);
-        code_.setBounds(row.removeFromLeft(230));
-        row.removeFromLeft(8);
-        activate_.setBounds(row.removeFromLeft(90));
-        remove_.setBounds(code_.getBounds().withWidth(130));
-        feedback_.setBounds(r.removeFromTop(22));
-        r.removeFromTop(18);
-        privacyTitle_.setBounds(r.removeFromTop(24));
-        updates_.setBounds(r.removeFromTop(26));
-        consent_.setBounds(r.removeFromTop(26));
-        recap_.setBounds(r.removeFromTop(96));
+    void resized() override { arrange(getWidth(), true); }
+
+    void paint(juce::Graphics& g) override { shapes_.paint(g); }
+
+    void lookAndFeelChanged() override {
+        sheet::recolour(*this);
+        refresh();
+        repaint();
     }
+
+    bool showsAllForTest() const { return sheet::showsAllIn(*this); }
+    bool registeredForTest() const { return remove_.isVisible(); }
 
 private:
+    static constexpr int kCodeW = 300;
+    static constexpr int kGap = 10;
+
+    int arrange(int width, bool apply) {
+        sheet::CardFlow flow(width, apply, &shapes_);
+        flow.title(title_, &about_);
+        flow.open();
+        flow.head(status_);
+        flow.note(detail_);
+        flow.rule();
+        const auto row = flow.take(sheet::kRowH).withSizeKeepingCentre(flow.inner(), sheet::kControlH);
+        if (apply) {
+            auto r = row;
+            if (remove_.isVisible()) {
+                remove_.setBounds(r.removeFromLeft(remove_.bestWidth()));
+            } else {
+                const int buttonW = activate_.bestWidth();
+                code_.setBounds(r.removeFromLeft(std::min(kCodeW, r.getWidth() - kGap - buttonW)));
+                r.removeFromLeft(kGap);
+                activate_.setBounds(r.removeFromLeft(buttonW));
+            }
+        }
+        if (feedback_.isVisible()) {
+            const auto line = flow.take(sheet::kNoteLineH + kGap);
+            if (apply) feedback_.setBounds(line.withHeight(sheet::kNoteLineH));
+        }
+        flow.close();
+        flow.open();
+        flow.head(privacyTitle_);
+        for (auto* tick : {&updates_, &consent_}) {
+            const auto line = flow.take(sheet::kRowH).withSizeKeepingCentre(flow.inner(), sheet::kControlH);
+            if (apply) tick->setBounds(line);
+            flow.rule();
+        }
+        flow.note(recap_);
+        flow.close();
+        return flow.end();
+    }
+
     void refreshCodeFeedback() {
         const auto raw = code_.getText().toStdString();
         if (raw.empty()) {
@@ -181,10 +228,12 @@ private:
         return tr("license.could-not-reach-hub", "could not reach the hub - check your connection and try again");
     }
 
-    juce::Label status_, detail_, feedback_, privacyTitle_, recap_;
+    juce::Label title_, about_, status_, detail_, feedback_, privacyTitle_, recap_;
     juce::TextEditor code_;
-    juce::TextButton activate_, remove_;
-    juce::ToggleButton consent_, updates_;
+    SheetButton activate_{tr("license.activate", "Activate"), SheetButton::Weight::Framed};
+    SheetButton remove_{tr("license.remove-license", "Remove License"), SheetButton::Weight::Framed};
+    SheetTick consent_{{}}, updates_{{}};
+    sheet::CardShapes shapes_;
 };
 
 }

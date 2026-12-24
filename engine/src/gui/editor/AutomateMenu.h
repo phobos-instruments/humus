@@ -14,17 +14,21 @@
 #include "core/params/ParamSchema.h"
 #include "core/params/ParamUnit.h"
 #include "gui/host/BrickHost.h"
+#include "gui/editor/BankSlotSpec.h"
 #include "gui/editor/ControlDefaults.h"
 #include "gui/editor/DawMacroMenu.h"
 #include "gui/editor/ParamRanges.h"
 #include "gui/host/EngineHostAutomation.h"
 #include "gui/host/EngineHostMidiControl.h"
 #include "gui/editor/FollowPick.h"
+#include "gui/editor/grids/StepShape.h"
 #include "gui/common/Localisation.h"
 #include "gui/host/ModHost.h"
 #include "gui/host/NodeEvolve.h"
 #include "gui/host/NodeRandomize.h"
 #include "gui/host/OscHost.h"
+#include "core/net/KeyAddress.h"
+#include "gui/editor/KeyLearner.h"
 #include "gui/editor/ParamLearners.h"
 #include "gui/editor/QuickMapWindow.h"
 #include "gui/editor/RangePrompt.h"
@@ -80,6 +84,14 @@ inline std::vector<std::string> controlTargets(BrickHost& host, const std::strin
         out.push_back(kPresetNextAction);
         out.push_back(kPresetPrevAction);
     }
+    for (const auto& bank : steppedBankParams(cm->displayClass)) {
+        out.push_back(stepAction(bank, 1));
+        out.push_back(stepAction(bank, -1));
+    }
+    if (grids::stepshape::hasRow(cm->displayClass)) {
+        out.push_back(stepAction(grids::stepshape::kCountTarget, 1));
+        out.push_back(stepAction(grids::stepshape::kCountTarget, -1));
+    }
     return out;
 }
 
@@ -92,13 +104,23 @@ inline void clearMidiFor(BrickHost& host, const std::string& organism, const std
     }
 }
 
-inline void clearOscFor(BrickHost& host, const std::string& organism, const std::string& param) {
+inline void clearAddressesFor(BrickHost& host, const std::string& organism, const std::string& param,
+                              bool keys) {
     for (const auto& name : controlNames(host, organism, param)) {
         std::vector<std::string> addrs;
         for (const auto& e : host.osc().map().entries())
-            if (e.organism == organism && e.param == name) addrs.push_back(e.address);
+            if (e.organism == organism && e.param == name && isKeyAddress(e.address) == keys)
+                addrs.push_back(e.address);
         for (const auto& a : addrs) host.osc().clearAddress(a, organism, name);
     }
+}
+
+inline void clearOscFor(BrickHost& host, const std::string& organism, const std::string& param) {
+    clearAddressesFor(host, organism, param, false);
+}
+
+inline void clearKeyFor(BrickHost& host, const std::string& organism, const std::string& param) {
+    clearAddressesFor(host, organism, param, true);
 }
 
 inline void clearRoutesFor(BrickHost& host, const std::string& organism, const std::string& param,
@@ -131,11 +153,21 @@ inline bool anyMidiFor(BrickHost& host, const std::string& organism, const std::
     return false;
 }
 
-inline bool anyOscFor(BrickHost& host, const std::string& organism, const std::string& param) {
+inline bool anyAddressFor(BrickHost& host, const std::string& organism, const std::string& param,
+                          bool keys) {
     for (const auto& name : controlNames(host, organism, param))
         for (const auto& e : host.osc().map().entries())
-            if (e.organism == organism && e.param == name) return true;
+            if (e.organism == organism && e.param == name && isKeyAddress(e.address) == keys)
+                return true;
     return false;
+}
+
+inline bool anyOscFor(BrickHost& host, const std::string& organism, const std::string& param) {
+    return anyAddressFor(host, organism, param, false);
+}
+
+inline bool anyKeyFor(BrickHost& host, const std::string& organism, const std::string& param) {
+    return anyAddressFor(host, organism, param, true);
 }
 
 inline juce::String targetOwnerLabel(BrickHost& host, const std::string& organism) {
@@ -212,6 +244,7 @@ private:
 };
 
 void quickMapMidi(BrickHost& host, const std::string& organism, const std::string& param);
+void learnMidi(BrickHost& host, const std::string& organism, const std::string& param);
 
 inline constexpr int kAutomateMenuFirstOwnId = 1000;
 
@@ -227,6 +260,7 @@ inline void showAutomateMenu(BrickHost& host, const std::string& organism,
     const double lo = range.first, hi = range.second;
     const bool mapped = anyMidiFor(host, organism, param);
     const bool oscMapped = anyOscFor(host, organism, param);
+    const bool keyMapped = anyKeyFor(host, organism, param);
     bool modMapped = false, followMapped = false;
     for (const auto& name : controlNames(host, organism, param))
         for (const auto& e : host.mod().map().entries()) {
@@ -256,7 +290,10 @@ inline void showAutomateMenu(BrickHost& host, const std::string& organism,
     }
     const int dawMacro = addDawMacroMenu(m, host, organism, param);
     m.addItem(3, tr("organism-editor.midi-learn", "MIDI Learn"));
+    m.addItem(17, tr("organism-editor.midi-mapping", "MIDI Mapping..."));
     m.addItem(4, tr("organism-editor.clear-midi", "Clear MIDI"), mapped);
+    m.addItem(15, tr("organism-editor.key-learn", "Key Learn"));
+    m.addItem(16, tr("organism-editor.clear-key", "Clear Key"), keyMapped);
     if (host.osc().enabled() || oscMapped) {
         m.addSeparator();
         m.addItem(5, tr("organism-editor.osc-learn", "OSC Learn"), host.osc().enabled());
@@ -311,7 +348,7 @@ inline void showAutomateMenu(BrickHost& host, const std::string& organism,
     }
     m.addSeparator();
     m.addItem(9, tr("organism-editor.clear-all-control", "Clear all control"),
-              automated || mapped || oscMapped || modMapped || followMapped || dawMacro >= 0);
+              automated || mapped || oscMapped || keyMapped || modMapped || followMapped || dawMacro >= 0);
     if (host.canShowParameterControl()) {
         m.addSeparator();
         m.addItem(7, tr("organism-editor.parameter-control", "Parameter Control..."));
@@ -341,9 +378,16 @@ inline void showAutomateMenu(BrickHost& host, const std::string& organism,
             host.setRollLocked(organism, param, !locked);
             if (onChanged) onChanged();
         } else if (r == 3) {
+            learnMidi(host, organism, param);
+        } else if (r == 17) {
             quickMapMidi(host, organism, param);
         } else if (r == 4) {
             clearMidiFor(host, organism, param);
+        } else if (r == 15) {
+            KeyLearner::instance().arm(host, organism, param, lo, hi);
+        } else if (r == 16) {
+            clearKeyFor(host, organism, param);
+            if (onChanged) onChanged();
         } else if (r == 5) {
             OscLearner::instance().arm(host, organism, param, lo, hi);
         } else if (r == 6) {

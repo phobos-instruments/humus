@@ -8,6 +8,10 @@
 
 namespace hum {
 
+namespace {
+constexpr double kMsPerSecond = 1000.0;
+}
+
 void EngineHost::serviceTick() {
     if (daw_ != nullptr) daw_->drainSeen([this](const juce::MidiMessage& m) { noteMidiControl(m, 1); });
     pollMidiControl();
@@ -17,6 +21,8 @@ void EngineHost::serviceTick() {
     serviceCountIn();
     pumpOscOut();
     files().pollRecorders();
+    serviceOrganismAsks();
+    cues_.tick(juce::Time::getMillisecondCounterHiRes() / kMsPerSecond);
 }
 
 void EngineHost::addDawControlTarget(int slot, const std::string& organism, const std::string& param) {

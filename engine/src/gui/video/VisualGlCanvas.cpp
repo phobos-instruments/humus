@@ -5,6 +5,8 @@
 #include <algorithm>
 #include <cstddef>
 
+#include "core/video/GlslCore.h"
+#include "core/video/OutputResolution.h"
 #include "hum/dsp/DspMath.h"
 
 #include <cstdint>
@@ -16,6 +18,7 @@ GlCanvas::GlCanvas() {
     ctx_.setRenderer(this);
     ctx_.setComponentPaintingEnabled(false);
     ctx_.setContinuousRepainting(true);
+    ctx_.setOpenGLVersionRequired(juce::OpenGLContext::openGL3_2);
     ctx_.attachTo(*this);
 }
 
@@ -41,6 +44,7 @@ void GlCanvas::setPaused(bool paused) {
 
 void GlCanvas::newOpenGLContextCreated() {
     using namespace juce::gl;
+    if (glslcore::isCore(juce::OpenGLShaderProgram::getLanguageVersion())) glGenVertexArrays(1, &vao_);
     glGenBuffers(1, &quad_);
     glBindBuffer(GL_ARRAY_BUFFER, quad_);
     static const float verts[] = {-1.0f, -1.0f, 1.0f, -1.0f, -1.0f, 1.0f,
@@ -59,6 +63,7 @@ void GlCanvas::openGLContextClosing() {
     presentProgram_.reset();
     for (auto& [n, sp] : scenePrograms_) releaseSceneTextures(sp);
     scenePrograms_.clear();
+    shelf_.clear();
     if (passFbo_ != 0) { glDeleteFramebuffers(1, &passFbo_); passFbo_ = 0; }
     destroyFbos();
     for (auto& [n, t] : deckTex_) {
@@ -67,6 +72,7 @@ void GlCanvas::openGLContextClosing() {
     }
     deckTex_.clear();
     if (quad_ != 0) { glDeleteBuffers(1, &quad_); quad_ = 0; }
+    if (vao_ != 0) { glDeleteVertexArrays(1, &vao_); vao_ = 0; }
     for (auto* t : {&texWave_, &texFft_, &texBlack_})
         if (*t != 0) { glDeleteTextures(1, t); *t = 0; }
     for (auto& [n, rb] : taps_) releaseTap(rb);
@@ -87,8 +93,11 @@ void GlCanvas::renderOpenGL() {
     static const visual::Plan kEmptyPlan;
     const visual::Plan& p = held ? *held : kEmptyPlan;
     const float scale = (float) ctx_.getRenderingScale();
-    const int w = juce::roundToInt(scale * (float) getWidth());
-    const int h = juce::roundToInt(scale * (float) getHeight());
+    const int viewW = juce::roundToInt(scale * (float) getWidth());
+    const int viewH = juce::roundToInt(scale * (float) getHeight());
+    const auto [w, h] = outputres::renderSize(viewW, viewH, renderLines_.load());
+    drawnW_.store(w);
+    drawnH_.store(h);
 
     ensurePrograms();
     ensureFbos((int) p.steps.size(), w, h);
@@ -101,7 +110,7 @@ void GlCanvas::renderOpenGL() {
         glViewport(0, 0, w, h);
         juce::OpenGLHelpers::clear(juce::Colours::black);
         switch (s.kind) {
-            case visual::Step::Deck: renderDeck(s); break;
+            case visual::Step::Deck: renderDeck(s, w, h); break;
             case visual::Step::Scene: renderScene(s, w, h, firstError); break;
             case visual::Step::Mix: renderMix(s); break;
             case visual::Step::Fx: renderFx(s, w, h); break;
@@ -111,7 +120,7 @@ void GlCanvas::renderOpenGL() {
     }
 
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
-    glViewport(0, 0, w, h);
+    glViewport(0, 0, viewW, viewH);
     juce::OpenGLHelpers::clear(juce::Colours::black);
     if (p.root >= 0 && p.root < (int) fbos_.size() && presentProgram_ != nullptr) {
         presentProgram_->use();
@@ -123,9 +132,9 @@ void GlCanvas::renderOpenGL() {
                     juce::jlimit(0.0f, 1.0f, p.masterFade));
         drawQuad(pid);
     }
-    if (p.noSignal) drawNoSignal(w, h);
+    if (p.noSignal) drawNoSignal(viewW, viewH);
     if (p.root >= 0 && p.root < (int) p.steps.size())
-        drawStamps(w, h, visual::stampLines(p.steps[(std::size_t) p.root].stamps,
+        drawStamps(viewW, viewH, visual::stampLines(p.steps[(std::size_t) p.root].stamps,
                                             visual::kStampsMost));
     publishTaps(p);
     serveGrab(p, stamp);

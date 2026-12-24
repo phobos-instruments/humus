@@ -248,7 +248,7 @@ private:
         auto& learner = MidiLearner::instance();
         const auto rx = paramRange(host_, name_, map_.paramX());
         learner.arm(host_, name_, map_.paramX(), rx.first, rx.second);
-        learner.onCaptured = [&host = host_, cn = name_, py = map_.paramY()] { quickMapMidi(host, cn, py); };
+        learner.onCaptured = [&host = host_, cn = name_, py = map_.paramY()] { learnMidi(host, cn, py); };
     }
 
     void pullPoints(float scale) {

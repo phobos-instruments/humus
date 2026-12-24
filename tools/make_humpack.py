@@ -1,16 +1,7 @@
 #!/usr/bin/env python3
-"""Bundle an organism pack into a .humpack (a zip).
+"""Bundle an organism pack's assets and binaries into a .humpack (a zip).
 
     make_humpack.py <packSrcDir> <dynBinDir> <out.humpack>
-
-Stages the pack's ASSETS only (pack.json, per-organism organism.json +
-editor layout JSONs, help/) plus the compiled binaries from <dynBinDir>
-(bin/<platform>/pack.so) - never the C++ sources. The result is what the
-Organism Manager's "Install pack..." consumes.
-
-A bundle.json at the root records the pack ABI it was built against
-(HUM_PACK_ABI from sdk/include/hum/PackEntry.h) and the one platform tag under
-bin/, so tools/pack_versions.py can list the bundle without a build tree.
 """
 import json
 import os

@@ -4,11 +4,15 @@
 #include "gui/host/EngineHost.h"
 #include "core/timeline/ClipOps.h"
 #include "core/timeline/RecordTake.h"
+#include "hum/Warp.h"
+#include "hum/dsp/ClipPlayer.h"
 #include "hum/dsp/PaulstretchCore.h"
 #include "hum/dsp/SoundFileBuffer.h"
 #include "core/timeline/ClipRangeOps.h"
 #include "hum/PatternMatrix.h"
+#include <algorithm>
 #include <climits>
+#include <cstddef>
 #include <cmath>
 #include "core/params/ParamSchema.h"
 #include "core/packs/Roles.h"
@@ -27,34 +31,24 @@ int reelCount(const Pattern& p) {
 }
 
 
-juce::AudioBuffer<float> renderParts(const std::vector<PatternChannel>& parts, int start, int end,
-                                     double spt, double sr) {
+double tempoOf(double spt, double sr) { return 60.0 * sr / (spt * Pattern::kTicksPerBeat); }
+
+juce::AudioBuffer<float> renderParts(std::vector<PatternChannel> parts, int start, int end, double spt, double sr) {
+    constexpr int kBlock = 512;
     const int total = std::max(1, (int) std::llround((end - start) * spt));
     juce::AudioBuffer<float> out(2, total);
     out.clear();
-    for (const auto& ch : parts) {
-        juce::AudioBuffer<float> src;
-        double fsr = 0.0;
-        if (!loadSoundFile(ch.audioFile, src, fsr) || src.getNumSamples() == 0) continue;
-        const double ratio = fsr > 0.0 ? fsr / sr : 1.0;
-        const int dst0 = (int) std::llround((ch.startTick - start) * spt);
-        const int n = (int) std::llround(ch.lengthTicks * spt);
-        const int fadeIn = (int) std::llround(ch.fadeInTicks * spt);
-        const int fadeOut = (int) std::llround(ch.fadeOutTicks * spt);
-        for (int i = 0; i < n && dst0 + i < total; ++i) {
-            const double pos = (double) ch.audioOffset + (ch.audioReverse ? (n - 1 - i) : i) * ratio;
-            const int a = (int) pos;
-            if (a < 0 || a >= src.getNumSamples()) continue;
-            const int b = std::min(a + 1, src.getNumSamples() - 1);
-            const float fr = (float) (pos - a);
-            float g = (float) ch.audioGain;
-            if (fadeIn > 0 && i < fadeIn) g *= (float) i / (float) fadeIn;
-            if (fadeOut > 0 && n - 1 - i < fadeOut) g *= (float) (n - 1 - i) / (float) fadeOut;
-            for (int c = 0; c < 2; ++c) {
-                const float* sp = src.getReadPointer(std::min(c, src.getNumChannels() - 1));
-                out.addSample(c, dst0 + i, (sp[a] * (1.0f - fr) + sp[b] * fr) * g);
-            }
-        }
+    Pattern pattern;
+    pattern.channels = std::move(parts);
+    ClipPlayer player;
+    for (int i = 0; i < (int) pattern.channels.size(); ++i)
+        if (const auto pcm = loadClipPcm(pattern.channels[(std::size_t) i].audioFile, sr))
+            appendClipVoices(player.voices(), pattern, i, pcm, sr);
+    const double spb = spt * Pattern::kTicksPerBeat;
+    for (int at = 0; at < total; at += kBlock) {
+        float* channels[2] = {out.getWritePointer(0, at), out.getWritePointer(1, at)};
+        player.render(channels, 2, std::min(kBlock, total - at), (double) start / Pattern::kTicksPerBeat + at / spb,
+                      spb, tempoOf(spt, sr));
     }
     return out;
 }
@@ -262,6 +256,13 @@ int ClipEditor::mergeAudio(const std::string& node, const std::vector<int>& ordi
             end = std::max(end, ch->startTick + ch->lengthTicks);
         }
     if (parts.size() < 2 || end <= start) return -1;
+    std::stable_sort(parts.begin(), parts.end(), [cm](const PatternChannel& a, const PatternChannel& b) {
+        return clipops::clipIndexOfId(cm->pattern, a.id) < clipops::clipIndexOfId(cm->pattern, b.id);
+    });
+    const auto warped = std::find_if(parts.begin(), parts.end(), [](const PatternChannel& ch) {
+        return ch.warpMode != (int) PatternChannel::Warp::Off && ch.sourceBpm > 0.0;
+    });
+    const int warpMode = warped != parts.end() ? warped->warpMode : (int) PatternChannel::Warp::Off;
     const auto out = renderParts(parts, start, end, samplesPerTick(), audio_.sampleRate());
     const auto path = writeTake(recording_.recorder().recordingsDir(), node + "-merged", out, audio_.sampleRate());
     if (path.empty()) return -1;
@@ -271,6 +272,10 @@ int ClipEditor::mergeAudio(const std::string& node, const std::vector<int>& ordi
         if (const int at = clipops::clipIndexOfId(cm->pattern, id); at >= 0)
             clipops::removeClip(cm->pattern, at);
     const int made = clipops::addAudioClip(cm->pattern, start, end - start, path, 0);
+    if (auto* ch = clipops::clipChannel(cm->pattern, made); ch && warpMode != (int) PatternChannel::Warp::Off) {
+        ch->warpMode = warpMode;
+        ch->sourceBpm = tempoOf(samplesPerTick(), audio_.sampleRate());
+    }
     doc_.flagDirty();
     patternSync_.syncPattern(node);
     return made;
@@ -286,7 +291,7 @@ std::string ClipEditor::exportFile(const std::string& node, int clip) {
     const double sr = audio_.sampleRate();
     const bool plain = ch->audioOffset == 0 && ch->audioGain == 1.0 && ch->fadeInTicks == 0
                        && ch->fadeOutTicks == 0 && !ch->audioReverse && ch->audioPitch == 0.0
-                       && ch->fadeInCurve == 0.0 && ch->fadeOutCurve == 0.0;
+                       && ch->fadeInCurve == 0.0 && ch->fadeOutCurve == 0.0 && warpRate(*ch, tempoOf(spt, sr)) == 1.0;
     if (plain) {
         juce::AudioFormatManager fm;
         fm.registerBasicFormats();

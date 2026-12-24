@@ -5,9 +5,12 @@
 #include <algorithm>
 #include <climits>
 #include <map>
+#include <set>
+#include <string>
 #include <vector>
 
 #include "core/graph/GraphLayout.h"
+#include "core/graph/PodModel.h"
 
 namespace hum {
 
@@ -21,10 +24,23 @@ std::vector<PatcherCanvas::DisplayNode> PatcherCanvas::arrangeTargets() const {
 
 bool PatcherCanvas::arrangesSelection() const { return arrangeTargets().size() < displayNodes().size(); }
 
-void PatcherCanvas::autoArrange() {
-    const auto disp = arrangeTargets();
-    if (disp.empty()) return;
-    const bool part = arrangesSelection();
+void PatcherCanvas::autoArrange(bool onlySelection) {
+    if (arrangeNodes(onlySelection ? arrangeTargets() : displayNodes())) refresh();
+}
+
+void PatcherCanvas::autoArrangeScope(const std::string& scope) {
+    bool moved = false;
+    {
+        const juce::ScopedValueSetter<std::string> inScope(scope_, scope);
+        moved = arrangeNodes(displayNodes());
+    }
+    if (moved) refresh();
+}
+
+bool PatcherCanvas::arrangeNodes(const std::vector<DisplayNode>& disp) {
+    static_assert(pods::kInnerTopY >= kCrumbH + 16, "a pod's boxes start below its breadcrumb");
+    if (disp.empty()) return false;
+    const bool part = disp.size() < displayNodes().size();
 
     std::vector<LayoutNode> nodes;
     std::map<std::string, int> index;
@@ -52,9 +68,14 @@ void PatcherCanvas::autoArrange() {
         if (si != index.end() && di != index.end() && si->second != di->second)
             edges.push_back({si->second, di->second});
     }
+    for (const auto& c : host_.controlCordsInScope(scope_)) {
+        const auto si = index.find(c.src), di = index.find(c.dst);
+        if (si != index.end() && di != index.end() && si->second != di->second)
+            edges.push_back({si->second, di->second});
+    }
 
     LayoutMetrics metrics;
-    metrics.marginY = 24 + (scope_.empty() ? 16 : kCrumbH + 16);
+    metrics.marginY = scope_.empty() ? 24 + 16 : pods::kInnerTopY;
 
     const auto placed = layoutFlowGraph(nodes, edges, metrics);
 
@@ -81,10 +102,13 @@ void PatcherCanvas::autoArrange() {
     }
 
     host_.pushUndo();
+    std::set<std::string> arranged;
+    for (const auto& d : disp) arranged.insert(d.name);
+    removeBendsAround(arranged);
     for (size_t i = 0; i < disp.size(); ++i)
         host_.setPosition(disp[i].name, {placed[i].first + dx, placed[i].second + dy});
     host_.markDirty();
-    refresh();
+    return true;
 }
 
 }

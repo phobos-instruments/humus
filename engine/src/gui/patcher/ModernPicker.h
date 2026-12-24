@@ -21,11 +21,12 @@
 #include "gui/style/LookAndFeel.h"
 #include "gui/common/Localisation.h"
 #include "gui/patcher/OrganismBlurb.h"
+#include "gui/patcher/PickerSeat.h"
 #include "gui/bricks/RootCollar.h"
 
 namespace hum {
 
-class ModernPicker : public juce::Component, private juce::Timer {
+class ModernPicker : public juce::Component, public DrivablePicker, private juce::Timer {
 public:
     std::function<void(const std::string& cls)> onPick;
 
@@ -42,6 +43,7 @@ public:
     bool selectedOverflowsForTest() const { return overflowPx_ > 0.0f; }
 
     int cellCountForTest() const { return (int) cells_.size(); }
+    int cardsPaintedForTest() const { return cardsPainted_; }
     juce::Rectangle<int> cellBoundsForTest(int i) const { return cells_[(size_t) i].bounds; }
     bool cellIsFolderForTest(int i) const { return cells_[(size_t) i].folder; }
     std::string cellClassForTest(int i) const { return cells_[(size_t) i].l.cls; }
@@ -55,6 +57,10 @@ public:
 
     static void show(juce::Rectangle<int> screenAnchor, std::function<void(const std::string&)> onPick,
                      const PickerScope& scope = {});
+
+    void typeQuery(const juce::String& text) override;
+    std::optional<juce::Rectangle<int>> resultScreenBounds(const std::string& savedClass) override;
+    bool pickClass(const std::string& savedClass) override;
 
     void resized() override;
 
@@ -91,7 +97,9 @@ private:
     struct Grid : juce::Component {
         ModernPicker* owner = nullptr;
         void paint(juce::Graphics& g) override {
-            for (size_t i = 0; i < owner->cells_.size(); ++i) owner->paintCard(g, i);
+            const auto shown = g.getClipBounds();
+            for (size_t i = 0; i < owner->cells_.size(); ++i)
+                if (owner->cells_[i].bounds.intersects(shown)) owner->paintCard(g, i);
             if (owner->cells_.empty()) {
                 g.setColour(Palette::textDim);
                 g.setFont(juce::FontOptions(12.5f));
@@ -117,6 +125,7 @@ private:
     static bool hoverHand(juce::Component& c, juce::Point<int> p);
 
     int cellAt(juce::Point<int> p) const;
+    int cellOfClass(const std::string& savedClass) const;
 
     int crumbAt(juce::Point<int> p) const;
 
@@ -160,6 +169,7 @@ private:
     double selectedSinceMs_ = 0.0;
     float marqueeOffset_ = 0.0f;
     float overflowPx_ = 0.0f;
+    int cardsPainted_ = 0;
 
     juce::Rectangle<int> crumbArea_;
     std::vector<juce::Rectangle<int>> crumbRects_;

@@ -14,7 +14,7 @@ namespace hum::input {
 int StepStripModel::steps() const {
     auto* strip = source();
     const int n = strip != nullptr ? strip->stripSteps() : kDefaultSteps;
-    return n < 1 ? 1 : (30 < n ? 30 : n);
+    return std::clamp(n, 1, kMaxPatternSteps);
 }
 
 int StepStripModel::cellAt(float x, int width) const {
@@ -25,11 +25,11 @@ int StepStripModel::cellAt(float x, int width) const {
 
 void StepStripModel::press(int step) {
     silencing_ = !silenced(step);
-    setMask(silencing_ ? (mask() | (1 << step)) : (mask() & ~(1 << step)));
+    setMask(silencing_ ? (mask() | (Mask(1) << step)) : (mask() & ~(Mask(1) << step)));
 }
 
 bool StepStripModel::sweep(int step) {
-    const int want = silencing_ ? (mask() | (1 << step)) : (mask() & ~(1 << step));
+    const Mask want = silencing_ ? (mask() | (Mask(1) << step)) : (mask() & ~(Mask(1) << step));
     if (want == mask()) return false;
     setMask(want);
     return true;
@@ -59,8 +59,8 @@ bool StepStripModel::rests(std::int64_t absolute) const {
 
 bool StepStripModel::poll() {
     const auto step = absoluteStep();
-    const int rested = restsOfLap(step);
-    const int mute = mask();
+    const std::int64_t rested = restsOfLap(step);
+    const std::int64_t mute = mask();
     unsigned chances = 0;
     for (int s = 0; hasChances() && s < steps(); ++s) chances = chances * 31u + (unsigned) chance(s);
     if (step == lastStep_ && rested == lastRests_ && mute == lastMute_ && chances == lastChances_) return false;
@@ -71,13 +71,13 @@ bool StepStripModel::poll() {
     return true;
 }
 
-int StepStripModel::restsOfLap(std::int64_t absolute) const {
+StepStripModel::Mask StepStripModel::restsOfLap(std::int64_t absolute) const {
     auto* strip = source();
     if (absolute < 0 || strip == nullptr) return 0;
     const int n = steps();
-    int out = 0;
+    Mask out = 0;
     for (int k = 0; k < n; ++k)
-        if (strip->stripStepRests(absolute - absolute % n + k)) out |= 1 << k;
+        if (strip->stripStepRests(absolute - absolute % n + k)) out |= Mask(1) << k;
     return out;
 }
 

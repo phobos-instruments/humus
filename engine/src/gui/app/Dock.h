@@ -17,14 +17,21 @@ namespace hum {
 
 class DockHeaderButton : public juce::Button {
 public:
-    enum Kind { Detach, Close, Up, Down };
+    enum Kind { Detach, Close, Up, Down, Fold };
     explicit DockHeaderButton(Kind k) : juce::Button({}), kind_(k) {}
+    void setKind(Kind k) { kind_ = k; repaint(); }
     void paintButton(juce::Graphics& g, bool over, bool) override {
         auto r = getLocalBounds().toFloat().reduced(5.0f);
         g.setColour(over && isEnabled() ? Palette::accent : Palette::textDim);
         if (kind_ == Close) {
             g.drawLine(r.getX(), r.getY(), r.getRight(), r.getBottom(), 1.4f);
             g.drawLine(r.getX(), r.getBottom(), r.getRight(), r.getY(), 1.4f);
+        } else if (kind_ == Fold) {
+            juce::Path chevron;
+            chevron.startNewSubPath(r.getRight() - r.getWidth() * 0.25f, r.getY());
+            chevron.lineTo(r.getX() + r.getWidth() * 0.25f, r.getCentreY());
+            chevron.lineTo(r.getRight() - r.getWidth() * 0.25f, r.getBottom());
+            g.strokePath(chevron, juce::PathStrokeType(1.6f));
         } else if (kind_ == Up || kind_ == Down) {
             const float tipY = kind_ == Up ? r.getY() + r.getHeight() * 0.25f : r.getBottom() - r.getHeight() * 0.25f;
             const float baseY = kind_ == Up ? r.getBottom() - r.getHeight() * 0.25f : r.getY() + r.getHeight() * 0.25f;
@@ -58,7 +65,20 @@ public:
 
     void applyTexts() {
         detachBtn_.setTooltip(tr("dock.detach-into-a-floating-window", "Detach into a floating window"));
-        closeBtn_.setTooltip(tr("dock.hide-this-pane", "Hide this pane"));
+        closeBtn_.setTooltip(folds_ ? tr("dock.fold-this-list", "Fold this list to the edge")
+                                    : tr("dock.hide-this-pane", "Hide this pane"));
+    }
+
+    void setSolid(bool solid) {
+        solid_ = solid;
+        setOpaque(solid);
+        repaint();
+    }
+
+    void setFolds(bool folds) {
+        folds_ = folds;
+        closeBtn_.setKind(folds ? DockHeaderButton::Fold : DockHeaderButton::Close);
+        applyTexts();
     }
 
     void setContent(juce::Component* c) {
@@ -78,6 +98,7 @@ public:
     }
 
     void paint(juce::Graphics& g) override {
+        if (solid_) g.fillAll(Palette::background);
         g.setColour(Palette::panelLight);
         g.fillRect(0, 0, getWidth(), kHeader);
         g.setColour(Palette::border);
@@ -97,6 +118,8 @@ public:
 private:
     juce::String title_;
     juce::Component* content_ = nullptr;
+    bool folds_ = false;
+    bool solid_ = false;
     DockHeaderButton detachBtn_{DockHeaderButton::Detach}, closeBtn_{DockHeaderButton::Close};
 };
 
@@ -172,6 +195,7 @@ public:
     }
     std::function<void(int delta)> onDrag;
     std::function<void()> onDragEnd;
+    bool isHot() const { return hot_; }
     void paint(juce::Graphics& g) override {
         const auto r = getLocalBounds().toFloat();
         if (hot_) {

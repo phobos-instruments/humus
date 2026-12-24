@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Gabriele Arcangelo Scalici (Phobos Instruments)
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "gui/editor/AutomateMenu.h"
+#include "gui/host/AutomationSwitch.h"
 #include "gui/tracks/SongView.h"
 #include "core/timeline/ClipDrag.h"
 #include "core/packs/Roles.h"
@@ -9,6 +10,7 @@
 #include <cmath>
 #include "gui/tracks/AutoPointPopup.h"
 #include "gui/app/QwertyPiano.h"
+#include "gui/common/Dialogs.h"
 #include "gui/common/Localisation.h"
 
 namespace hum {
@@ -17,9 +19,29 @@ namespace {
 constexpr int kBlockLaneItem = 1000;
 }
 
+bool SongView::hasAutoSwitch(int row) const {
+    if (row < 0 || row >= (int) rows_.size() || autoSwitchBox(row).isEmpty()) return false;
+    return autoswitch::stateOf(host(), rows_[(size_t) row]) != autoswitch::Lanes::None;
+}
+
+const char* SongView::headerMapTarget(int row, juce::Point<int> p) const {
+    if (row < 0 || row >= (int) rows_.size()) return nullptr;
+    const auto& node = rows_[(size_t) row];
+    if (hasAutoSwitch(row) && autoSwitchBox(row).contains(p)) return kAutomationOffParam;
+    if (!hasChannel(node)) return nullptr;
+    if (muteBox(row).contains(p)) return kTrackMuteParam;
+    if (soloBox(row).contains(p)) return kSoloParam;
+    if (recBox(row).contains(p) && recordable(node)) return kArmParam;
+    return nullptr;
+}
+
 void SongView::mouseDownHeader(const juce::MouseEvent& e, int row, juce::Point<int> p) {
     const auto& node = rows_[(size_t) row];
         if (e.mods.isPopupMenu()) {
+            if (const char* target = headerMapTarget(row, p)) {
+                showAutomateMenu(host(), node, target, paneToScreen(p), [this] { repaintAll(); }, false);
+                return;
+            }
             const auto* cm = host().model().byName(node);
             bool hasBoxes = false;
             for (const auto& b : host().automation().boxes())
@@ -100,11 +122,11 @@ void SongView::mouseDownHeader(const juce::MouseEvent& e, int row, juce::Point<i
                         slash == std::string::npos ? std::string() : node.substr(0, slash + 1);
                     const auto leaf =
                         slash == std::string::npos ? node : node.substr(slash + 1);
-                    auto* aw = new juce::AlertWindow(
+                    auto* aw = dialogs::alert(
                         tr("tracks-pane-input.rename-track-title", "Rename Track"),
                         tr("tracks-pane-input.new-name-for", "New name for") + " \""
                             + juce::String(leaf) + "\":",
-                        juce::MessageBoxIconType::NoIcon);
+                        juce::MessageBoxIconType::NoIcon, this);
                     aw->addTextEditor("name", juce::String(leaf));
                     aw->addButton(tr("tracks-pane-input.rename", "Rename"), 1, juce::KeyPress(juce::KeyPress::returnKey));
                     aw->addButton(tr("tracks-pane-input.cancel", "Cancel"), 0, juce::KeyPress(juce::KeyPress::escapeKey));
@@ -167,11 +189,16 @@ void SongView::mouseDownHeader(const juce::MouseEvent& e, int row, juce::Point<i
             });
             return;
         }
-        if (p.x > 18 && p.x < kStripW - 84 && !e.mods.isPopupMenu()) {
-            const bool plain = !e.mods.isShiftDown() && !e.mods.isCommandDown();
-            const bool grabsGroup = plain && selTracks_.count(node) != 0 && selTracks_.size() > 1;
-            if (!grabsGroup) selectTrack(row, e.mods.isShiftDown(), e.mods.isCommandDown());
-            if (plain) armRowDrag(row, p);
+        if (p.x > 18 && p.x < kStripW - 84) {
+            selectFromHeader(e, row, p);
+            return;
+        }
+        if (hasAutoSwitch(row) && autoSwitchBox(row).contains(p)) {
+            host().pushUndo();
+            const bool allOff = autoswitch::stateOf(host(), node) == autoswitch::Lanes::AllOff;
+            host().setParam(node, kAutomationOffParam, allOff ? 0.0 : 1.0);
+            repaintAll();
+            ctx_.patchChanged();
             return;
         }
         if (foldBox(row).contains(p) && hasLanes(row) && !wantsBoxRow(row)) {
@@ -180,23 +207,15 @@ void SongView::mouseDownHeader(const juce::MouseEvent& e, int row, juce::Point<i
             repaintAll();
             return;
         }
-        if (e.mods.isPopupMenu()) {
-            const char* target = muteBox(row).contains(p) ? kTrackMuteParam
-                               : soloBox(row).contains(p) ? kSoloParam
-                               : recBox(row).contains(p) && recordable(node) ? kArmParam : nullptr;
-            if (target != nullptr) {
-                showAutomateMenu(host(), node, target, paneToScreen(p),
-                                 [this] { repaintAll(); }, false);
-                return;
-            }
-        }
-        if (soloBox(row).contains(p) && arrangeable_.count(node) != 0) {
+        if (soloBox(row).contains(p) && hasChannel(node)) {
             soloClick(node, !host().soloed(node), e.mods.isAltDown(), e.mods.isCommandDown());
             return;
         }
-        if (muteBox(row).contains(p)) {
+        if (muteBox(row).contains(p) && hasChannel(node)) {
             muteClick(node, !nodeMuted(node), e.mods.isAltDown());
-        } else if (recBox(row).contains(p) && recordable(node)) {
+            return;
+        }
+        if (recBox(row).contains(p) && recordable(node)) {
             if (host().nodeRecordsMedia(node)) {
                 bool armed = false;
                 if (const auto* cm = host().model().byName(node))
@@ -208,8 +227,17 @@ void SongView::mouseDownHeader(const juce::MouseEvent& e, int row, juce::Point<i
             }
             host().midi().armInlet(node, !host().midi().inletArmed(node));
             repaintRow(row);
+            return;
         }
-        return;
+        selectFromHeader(e, row, p);
+}
+
+void SongView::selectFromHeader(const juce::MouseEvent& e, int row, juce::Point<int> p) {
+    const auto& node = rows_[(size_t) row];
+    const bool plain = !e.mods.isShiftDown() && !e.mods.isCommandDown();
+    const bool grabsGroup = plain && selTracks_.count(node) != 0 && selTracks_.size() > 1;
+    if (!grabsGroup) selectTrack(row, e.mods.isShiftDown(), e.mods.isCommandDown());
+    if (plain) armRowDrag(row, p);
 }
 
 bool SongView::recordable(const std::string& node) const {

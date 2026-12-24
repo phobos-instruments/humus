@@ -6,9 +6,11 @@
 #include <cmath>
 
 #include "gui/app/AppSettings.h"
+#include "gui/common/ScrollDirection.h"
 #include "gui/style/Colours.h"
 #include "gui/style/IconGlyph.h"
 #include "gui/style/LookAndFeel.h"
+#include "gui/common/CopyOnDrawCache.h"
 
 namespace hum {
 
@@ -27,6 +29,28 @@ void PatchView::setZoom(float z, juce::Point<int> anchor) {
     repaint();
 }
 
+void PatchView::setCoveredLeft(int width) {
+    if (coveredLeft_ == std::max(0, width)) return;
+    coveredLeft_ = std::max(0, width);
+    coveredLeftChanged();
+}
+
+int PatchView::coverWithin(const juce::Viewport& vp) const {
+    return juce::jlimit(0, std::max(0, vp.getMaximumVisibleWidth() - 1), coveredLeft_);
+}
+
+juce::Rectangle<int> PatchView::seenArea() const {
+    const auto* vp = findParentComponentOfClass<juce::Viewport>();
+    if (vp == nullptr) return getLocalBounds();
+    return vp->getViewArea().withTrimmedLeft(coverWithin(*vp));
+}
+
+juce::Point<int> PatchView::viewPositionCentring(juce::Point<int> viewPoint, const juce::Viewport& vp) const {
+    const int cover = coverWithin(vp);
+    const int seenW = vp.getMaximumVisibleWidth() - cover;
+    return {std::max(0, viewPoint.x - cover - seenW / 2), std::max(0, viewPoint.y - vp.getMaximumVisibleHeight() / 2)};
+}
+
 void PatchView::resetView() {
     zoom_ = 1.0f;
     updateContentSize();
@@ -36,31 +60,51 @@ void PatchView::resetView() {
     repaint();
 }
 
+PatcherViewModel PatchView::shownView() const {
+    PatcherViewModel v;
+    v.zoom = zoom_;
+    if (auto* vp = findParentComponentOfClass<juce::Viewport>()) {
+        const auto at = modelPos(vp->getViewPosition());
+        v.left = std::max(0, at.x);
+        v.top = std::max(0, at.y);
+    }
+    return v;
+}
+
+void PatchView::showView(const PatcherViewModel& view) {
+    zoom_ = juce::jlimit(kZoomMin, kZoomMax, (float) view.zoom);
+    updateContentSize();
+    zoomBar_.repaint();
+    if (auto* vp = findParentComponentOfClass<juce::Viewport>())
+        vp->setViewPosition(viewPos({std::max(0, view.left), std::max(0, view.top)}));
+    repaint();
+}
+
 void PatchView::frameContent() {
     auto* vp = findParentComponentOfClass<juce::Viewport>();
     if (vp == nullptr || vp->getMaximumVisibleWidth() <= 0) return;
     juce::Rectangle<int> box;
     for (const auto& d : displayNodes())
         box = box.isEmpty() ? nodeBounds(d.name) : box.getUnion(nodeBounds(d.name));
+    if (const auto loose = looseExtent(); !loose.isEmpty()) box = box.isEmpty() ? loose : box.getUnion(loose);
     if (box.isEmpty()) {
         resetView();
         return;
     }
     constexpr int kFramePad = 48;
     box = box.expanded(kFramePad);
-    const float fit = std::min((float) vp->getMaximumVisibleWidth() / (float) box.getWidth(),
+    const float fit = std::min((float) (vp->getMaximumVisibleWidth() - coverWithin(*vp)) / (float) box.getWidth(),
                                (float) vp->getMaximumVisibleHeight() / (float) box.getHeight());
     zoom_ = juce::jlimit(kZoomMin, 1.0f, fit);
     updateContentSize();
     zoomBar_.repaint();
-    const auto centre = viewPos(box.getCentre());
-    vp->setViewPosition(centre.x - vp->getMaximumVisibleWidth() / 2, centre.y - vp->getMaximumVisibleHeight() / 2);
+    vp->setViewPosition(viewPositionCentring(viewPos(box.getCentre()), *vp));
     repaint();
 }
 
 void PatchView::mouseWheelMove(const juce::MouseEvent& e,
                                    const juce::MouseWheelDetails& w) {
-    if (!e.mods.isCommandDown()) { Component::mouseWheelMove(e, w); return; }
+    if (!e.mods.isCommandDown()) { Component::mouseWheelMove(e, scrolling::oriented(w)); return; }
     setZoom(zoom_ * (1.0f + w.deltaY * 0.6f), e.getPosition());
 }
 
@@ -75,6 +119,10 @@ void PatchView::updateContentSize() {
         right = std::max(right, b.getRight());
         bottom = std::max(bottom, b.getBottom());
     }
+    if (const auto loose = looseExtent(); !loose.isEmpty()) {
+        right = std::max(right, loose.getRight());
+        bottom = std::max(bottom, loose.getBottom());
+    }
     int w = (int) std::lround((right + 240) * zoom_);
     int h = (int) std::lround((bottom + 240) * zoom_);
     if (auto* vp = findParentComponentOfClass<juce::Viewport>()) {
@@ -82,7 +130,8 @@ void PatchView::updateContentSize() {
         h = std::max(h, vp->getMaximumVisibleHeight());
     }
     if (w != getWidth() || h != getHeight()) setSize(w, h);
-    setBufferedToImage((long long) w * h <= 6000000);
+    bufferToImage(*this, !liveChildOpen() && (long long) w * h <= 6000000);
+    contentResized();
 }
 
 juce::Point<int> PatchView::viewOffset() const {
@@ -133,11 +182,15 @@ void PatchView::ZoomBar::mouseDown(const juce::MouseEvent& e) {
 }
 
 void PatchView::timerCallback() {
-    if (!isShowing()) return;
+    if (!isShowing()) {
+        videoBackdrop_.follow({}, 0);
+        return;
+    }
     if (const auto stamp = src_.changeStamp(); stamp != paintedStamp_) {
         paintedStamp_ = stamp;
         repaint();
     }
+    serviceVideoBackdrop();
     if (AppSettings::instance().getInt("ui.flowLights", 1) == 0) {
         if (!flow_.empty()) { flow_.clear(); repaint(); }
         return;
@@ -189,10 +242,17 @@ void PatchView::repaintNode(const std::string& name) {
 }
 
 void PatchView::parentHierarchyChanged() {
-    if (auto* vp = findParentComponentOfClass<juce::Viewport>();
-        vp != nullptr && zoomBar_.getParentComponent() != vp) {
+    auto* vp = findParentComponentOfClass<juce::Viewport>();
+    if (vp != nullptr && zoomBar_.getParentComponent() != vp) {
         vp->addAndMakeVisible(zoomBar_);
         zoomBar_.layoutInViewport();
+    }
+    if (backdrop_.getParentComponent() != vp) {
+        if (auto* old = backdrop_.getParentComponent()) old->removeChildComponent(&backdrop_);
+        if (vp != nullptr) {
+            vp->addAndMakeVisible(backdrop_, 0);
+            backdrop_.layoutInViewport();
+        }
     }
 }
 

@@ -12,7 +12,7 @@ namespace hum::browser {
 namespace {
 
 constexpr char kSep = '\n';
-constexpr int kLastType = (int) Place::Type::Folder;
+constexpr int kLastType = (int) Place::Type::Downloads;
 
 bool isFolder(const std::string& path) {
     std::error_code ec;

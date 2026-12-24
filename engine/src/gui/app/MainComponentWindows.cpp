@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Gabriele Arcangelo Scalici (Phobos Instruments)
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "gui/app/MainComponent.h"
+#include "gui/common/Dialogs.h"
 #include "gui/properties/PropertiesPane.h"
 #include "gui/app/SetupWizard.h"
 #include "gui/properties/MetapadView.h"
@@ -44,7 +45,11 @@ void MainComponent::buildWorkspaceRail() {
     viewPatcher_.onClick = [this] { updateDock(); persistDock(); };
     viewProperties_.onClick = [this] { updateDock(); persistDock(); };
     viewAutomation_.onClick = [this] { updateDock(); persistDock(); };
-    viewOrganisms_.onClick = [this] { updateDock(); persistDock(); };
+    viewOrganisms_.onClick = [this] {
+        if (viewOrganisms_.getToggleState() && !left_.floated) viewPatcher_.setToggleState(true, juce::dontSendNotification);
+        updateDock();
+        persistDock();
+    };
     viewMetapad_.onClick = [this] { toggleMetapad(); };
     viewParamControl_.onClick = [this] {
         if (viewParamControl_.getToggleState()) openParameterControl();
@@ -68,8 +73,16 @@ void MainComponent::buildWorkspaceRail() {
     };
 }
 
+namespace {
+constexpr int kSettingsMaxSide = 4096;
+juce::Point<int> settingsSizeThisSession;
+}
+
 std::unique_ptr<juce::Component> MainComponent::makeSettingsContent(int category) {
     auto content = std::make_unique<SettingsComponent>([this] { refreshAppearance(); }, &host_);
+    if (settingsSizeThisSession.x >= SettingsComponent::kMinWidth && settingsSizeThisSession.y >= SettingsComponent::kMinHeight)
+        content->setSize(settingsSizeThisSession.x, settingsSizeThisSession.y);
+    content->onSized = [](int w, int h) { settingsSizeThisSession = {w, h}; };
     content->onPacksChanged = [this] {
         juce::StringArray disabled;
         for (const auto& pack : PackRegistry::instance().packs())
@@ -105,8 +118,10 @@ void MainComponent::openSettings(int category) {
     o.dialogBackgroundColour = Palette::background;
     o.escapeKeyTriggersCloseButton = true;
     o.useNativeTitleBar = true;
-    o.resizable = false;
-    settingsWindow_ = o.launchAsync();
+    o.resizable = true;
+    settingsWindow_ = dialogs::launch(o, this);
+    if (settingsWindow_ != nullptr)
+        settingsWindow_->setResizeLimits(SettingsComponent::kMinWidth, SettingsComponent::kMinHeight, kSettingsMaxSide, kSettingsMaxSide);
 }
 
 void MainComponent::wireGlobalKeys(FreeWindow& w) {
@@ -173,11 +188,10 @@ void MainComponent::openAudioSettings() { openSettings(SettingsComponent::kAudio
 void MainComponent::openAssistant() {
     if (!assistantWin_) {
         assistantWin_ = std::make_unique<AssistantWindow>(host_, [this] {
-            canvas_->refresh();
-            propsPane_->reload();
-            refreshTimelinePanes();
+            refreshAfterOutsideEdit();
             notify(tr("main-windows.assistant-edited-the-patch-one", "Assistant edited the patch (one undo step)"));
-        }, [this](std::unique_ptr<juce::Component> card) { cards::present(host_, std::move(card)); });
+        }, [this](std::unique_ptr<juce::Component> card) { cards::present(host_, std::move(card)); },
+           [this] { openSettings(SettingsComponent::kIntegrations); });
     }
     assistantWin_->setVisible(true);
     assistantWin_->toFront(true);

@@ -47,13 +47,25 @@ bool readSource(BrickHost& host, const std::string& source, const std::string& v
         if (value == vals[i].name) { out = ControlSource::unitOf(vals[i]); return true; }
     return false;
 }
+
+ModControllerSource* storedRoute(PatchDocumentModel& doc, const ModMapEntry& route) {
+    for (auto& c : doc.organisms) {
+        if (c.name != route.organism) continue;
+        for (auto& s : c.modSources)
+            if (s.sourceOrganism == route.source && s.sourceValue == route.value && s.propertyName == route.param)
+                return &s;
+    }
+    return nullptr;
+}
 }
 
 void ModHost::mapRoute(const std::string& source, const std::string& value,
                        const std::string& organism, const std::string& param,
                        double min, double max) {
     if (source == organism && paramSourceName(value) == param && isParamSource(value)) return;
+    const bool fresh = map_.shapeOf(source, value, organism, param) == nullptr;
     map_.set(source, value, organism, param, min, max);
+    if (fresh && newCordShape) map_.dressLast(newCordShape());
     if (const auto* sh = map_.shapeOf(source, value, organism, param))
         if (sh->isDefault())
             if (const auto d = defaultShapeFor(host_, organism, param); !d.isDefault())
@@ -79,6 +91,13 @@ void ModHost::clearForOrganism(const std::string& organism) {
 
 void ModHost::renameOrganism(const std::string& oldName, const std::string& newName) {
     map_.renameOrganism(oldName, newName);
+}
+
+void ModHost::retarget(const std::string& organism,
+                       const std::function<std::string(const std::string&)>& renamed) {
+    map_.retarget(organism, renamed);
+    syncMapToModel();
+    nodes_.syncRoutes();
 }
 
 void ModHost::setShape(const std::string& source, const std::string& value,
@@ -130,6 +149,16 @@ void ModHost::syncMapFromModel() {
             if (!sh.isDefault())
                 map_.setShape(s.sourceOrganism, s.sourceValue, c.name, s.propertyName, sh);
         }
+    map_.changeCords([this](const ModMapEntry& route, CordShape& shape) {
+        if (const auto* s = storedRoute(doc_.document(), route)) shape = s->cord;
+    });
+}
+
+void ModHost::changeCords(const CordChange& change) {
+    map_.changeCords([&](const ModMapEntry& route, CordShape& shape) {
+        change(route, shape);
+        if (auto* s = storedRoute(doc_.document(), route)) s->cord = shape;
+    });
 }
 
 void ModHost::syncMapToModel() {
@@ -148,6 +177,7 @@ void ModHost::syncMapToModel() {
         s.mapMax = e.max;
         s.shape = e.shape;
         s.shape.logScale = false;
+        s.cord = e.cord;
         cm->modSources.push_back(std::move(s));
     }
 }

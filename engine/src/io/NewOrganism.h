@@ -16,5 +16,8 @@ OrganismModel newOrganismModel(const std::string& className, const std::string& 
                                const DefaultValue& defaultValue);
 OrganismModel reclassedOrganismModel(const OrganismModel& old, const std::string& newClass,
                                      const DefaultValue& defaultValue);
+void keepOwnedWhenResized(const OrganismModel& old, OrganismModel& resized);
+void keepTimelineWhenReplaced(const OrganismModel& old, OrganismModel& replaced);
+void clearLanesPast(Pattern& pattern, int lanesPerBank, int lanesKept);
 
 }

@@ -23,6 +23,7 @@ bool FileBrowserView::placeLoading() const {
         case Place::Type::Shelf:
         case Place::Type::Watched:
         case Place::Type::Recordings:
+        case Place::Type::Downloads:
         case Place::Type::Presets: return index_.placePending(place.path);
         default: return false;
     }

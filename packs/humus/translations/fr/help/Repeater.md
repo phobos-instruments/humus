@@ -1,22 +1,28 @@
 # Repeater
 
-Un roll en boucle sur l'audio en direct : maintiens Repeat et le dernier bout de son se répète sur la grille du transport.
+Un roll en boucle sur l'audio en direct, joué comme le roll de la Deck : maintiens un pad et le temps attrapé se répète sur la grille du transport.
 
-Le Repeater écoute en permanence. Appuie sur Repeat et la dernière portion d'audio de durée Length, d'un seizième de mesure à quatre mesures, se joue en répétitions qui tombent sur le temps ; relâche et le signal en direct reprend la main. Par défaut, chaque cycle reprend la fenêtre la plus récente, donc les mouvements de filtre et les changements de motif continuent de passer à travers les répétitions ; Hold verrouille plutôt une seule tranche et la répète jusqu'à ce que tu lâches, même si la source s'arrête. Les bords de la boucle sont en fondu enchaîné, donc la matière mélodique tourne sans clics, et transport arrêté, il répète quand même la dernière Length qui se termine à l'instant. Fais passer un organism Drums ou un Deck à travers lui.
+Le Repeater écoute en permanence. Maintiens l'un des six pads, d'un huitième de temps à quatre temps, et il se répète jusqu'à ce que tu lâches, comme un roll sur la Deck répète la musique devant lui. Un pad plus court qu'un temps part du temps le plus proche, comme le roll de la Deck, donc appuyer un peu tôt ou un peu tard répète quand même la grosse caisse de ce temps : appuyé juste après, le roll part aussitôt ; appuyé juste avant, le son continue en direct à travers le temps et le roll part de là. Un pad d'un temps ou plus continue en direct jusqu'à la prochaine ligne de grille de sa longueur, comptée depuis le début de la mesure, puis le bout commencé sur la ligne d'avant se répète. Appuie sur un autre pad pendant le roll et la longueur change sur la même grille. Straight, Triplet et Dotted donnent le pas des six pads : Triplet fait un roll des deux tiers de la longueur de chaque pad, donc 1/4 devient une double croche de triolet et 1/2 une croche de triolet, et Dotted d'une fois et demie, donc 1/2 devient une croche pointée qui glisse par rapport au temps puis y revient. Les boutons Hold et Run choisissent comment il roule : Hold répète la tranche qu'il a captée, et Run joue chaque tranche deux fois puis passe à la suivante, si bien que quatre tranches de musique en remplissent huit et que les huit retombent sur la piste en direct, en rythme, avant de repartir. Changer pendant le roll repart de la ligne de grille la plus proche. Avec Latch, un appui verrouille plutôt le roll : il continue quand tu lâches, et appuyer de nouveau sur le pad allumé l'arrête. Un pad que tu maintiens affiche un anneau ; un pad verrouillé s'allume. Les bords de la boucle sont en fondu enchaîné, donc la matière mélodique tourne sans clics, et transport arrêté, le roll part de là où tu appuies. Fais passer un organism Drums ou une Deck à travers lui.
 
 ## Paramètres
 
-**Repeat** Lance le roll tant qu'il est enfoncé. Assigne-le à un pad ou à une touche pour jouer en maintenant.
+**Roll_1_8** Affiché 1/8 : un pad de roll d'un huitième de temps. Roll_1_4, Roll_1_2, Roll_1, Roll_2 et Roll_4 font un roll d'un quart, d'un demi, d'un, de deux et de quatre temps. Assigne-les à des pads ou des touches pour jouer le roll à la main.
 
-**Hold** Verrouille la tranche capturée au moment où Repeat a été enfoncé, au lieu de suivre le signal en direct. De quoi figer le son pendant les montées.
+**RollLatch** Affiché Latch : un appui verrouille le roll, qui reste actif quand tu lâches jusqu'à ce que tu appuies de nouveau sur le pad allumé. L'éteindre arrête un roll verrouillé.
 
-**Length** La taille de la fenêtre, de 1/16 de mesure à 4 mesures. Change-la pendant le roll et le roll se redécoupe sur la même grille.
+**Mode** Affiché Hold et Run : Hold répète une tranche, Run joue chaque tranche deux fois et avance, en retombant sur la piste en direct toutes les huit tranches.
 
-**Mix** À 1, le roll remplace le signal ; baisse-le pour superposer le roll à la matière en direct.
+**Feel** Affiché Straight, Triplet et Dotted : la longueur du roll de chaque pad, la sienne, les deux tiers, ou une fois et demie.
+
+**Mix** À 1 le roll remplace le signal ; baisse-le pour superposer le roll à la matière en direct.
 
 ## Recette
 
-**Montée qui se resserre** Câble un organism Drums à l'entrée, Mix 1, Hold désactivé. Assigne Repeat à un pad et, en le maintenant, fais descendre Length de 1 mesure à 1/8 de mesure en passant par 1/2 et 1/4 de mesure pendant les dernières mesures avant un drop, puis relâche sur le premier temps.
+**Montée qui se resserre** Branche un organism Drums, Mix 1, Latch actif. Appuie sur 4 dans les dernières mesures avant un drop, puis 2, 1, 1/2 et 1/4 à mesure que ça se resserre, et appuie de nouveau sur le pad allumé sur le premier temps pour lâcher.
+
+**Stutter à mi-tempo** Drums en entrée, Mix 1, Run. Maintiens 1/4 : chaque double croche joue deux fois, si bien qu'un temps du groove s'étire sur deux, puis il rattrape la piste et bégaie le temps suivant.
+
+**Fill en triolets** Drums en entrée, Mix 1, Triplet. Maintiens 1/2 sur le dernier temps d'une phrase : le temps devient des croches de triolet et glisse dans la mesure suivante quand tu lâches.
 
 ## Organisms associés
 

@@ -8,6 +8,7 @@
 
 #include "core/app/WizardFlow.h"
 #include "gui/settings/MenuStylePreview.h"
+#include "gui/sheet/TallPage.h"
 
 namespace hum {
 
@@ -50,6 +51,7 @@ private:
 
     std::unique_ptr<AudioSettingsPanel> audio_;
     std::unique_ptr<MidiSettingsView> midi_;
+    PageScroll audioScroll_, midiScroll_;
     std::unique_ptr<ThemeGallery> themes_;
     juce::Label hintLabel_, menuStyleLabel_;
     MenuStylePreviewCard classicCard_, modernCard_;

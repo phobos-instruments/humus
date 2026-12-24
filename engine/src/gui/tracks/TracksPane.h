@@ -90,6 +90,9 @@ public:
     double snapChoiceForTest() const { return view_.snapChoice; }
     double gridBeatsForTest() const { return gridBeats(); }
     int clickToolForTest(int i) { ruler_.pressToolbar(tracksgeo::toolBox(i).getCentre()); return (int) tool_; }
+    juce::Point<int> addTrackButtonScreenPoint() const { return ruler_.localPointToGlobal(tracksgeo::addTrackBox().getCentre()); }
+    void openAddTrackMenu() { showAddTrackMenu(addTrackButtonScreenPoint()); }
+    std::string makeTrack(SongView::NewTrack kind) { return song_.makeTrack(kind); }
     juce::Point<int> zoomBoxForTest(int i) const {
         const auto& bar = i / 2 == 0 ? hZoom_ : vZoom_;
         return bar.capBounds(i % 2).getCentre() + bar.getPosition();

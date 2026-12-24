@@ -33,6 +33,13 @@ inline double defaultValue(ModelHost& host, const std::string& organism, const s
     return 0.0;
 }
 
+inline double highestValue(ModelHost& host, const std::string& organism, const std::string& param) {
+    if (const auto* cm = host.model().byName(organism))
+        for (const auto& d : schemaFor(cm->classRaw))
+            if (d.name == param) return d.max;
+    return 0.0;
+}
+
 inline bool holds(ModelHost& host, const std::string& organism, const LayoutCondition& condition) {
     return !condition.empty()
            && condition.holds(

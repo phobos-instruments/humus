@@ -6,6 +6,7 @@
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
+#include "gui/common/Dialogs.h"
 #include "gui/host/EngineHost.h"
 #include "gui/common/Localisation.h"
 #include "io/MediaRefs.h"
@@ -37,13 +38,13 @@ inline juce::String statusLine(int count) {
 inline void show(EngineHost& host, std::function<void()> onChanged) {
     const auto missing = host.missingMedia();
     if (missing.empty()) return;
-    auto* w = new juce::AlertWindow(
+    auto* w = dialogs::alert(
         tr("missing-media.title", "Missing media"),
         tr("missing-media.body",
            "These files were not found where the patch expects them. Locate one and every "
            "file that moved with it is found too; Ignore keeps the patch as it is.")
             + "\n\n" + summary(missing),
-        juce::MessageBoxIconType::WarningIcon);
+        juce::MessageBoxIconType::WarningIcon, nullptr);
     w->addButton(tr("missing-media.locate", "Locate..."), 1, juce::KeyPress(juce::KeyPress::returnKey));
     w->addButton(tr("missing-media.ignore", "Ignore"), 0, juce::KeyPress(juce::KeyPress::escapeKey));
     w->enterModalState(true, juce::ModalCallbackFunction::create([&host, onChanged, first = missing.front(), w](int r) {

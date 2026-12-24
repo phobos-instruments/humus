@@ -70,6 +70,7 @@ public:
     float level() const { return level_; }
 
     void setPicture(const std::string& path) { host_.setParamText(organism_, p_.picture, path); }
+    const std::string& pictureParam() const { return p_.picture; }
 
 private:
     ModelHost& host_;

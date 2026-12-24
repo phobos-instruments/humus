@@ -7,6 +7,7 @@
 #include "gui/bricks/FileTransport.h"
 #include "gui/bricks/RhythmicUnitPicker.h"
 #include "gui/bricks/SoundFileSlot.h"
+#include "gui/editor/BankSlotSpec.h"
 #include "gui/editor/BrickBindings.h"
 #include "gui/editor/KnobModel.h"
 #include "gui/editor/RangeKnob.h"
@@ -56,10 +57,7 @@ std::unique_ptr<RichView> makeJucePickerBrick(juce::Component& parent, EditorHos
         case CT::BankFile:
             return reloadingView(parent,
                                  std::make_unique<BankFileSlot>(
-                                     host, cn, pn,
-                                     banks::Slot{s.extraOr("kind", s.type == CT::ScaleFile ? BankBrowser::kScalesKind
-                                                                                          : "Samples"),
-                                                 s.extraOr("filter"), s.extraOr("factory")},
+                                     host, cn, pn, steppedBankSlot(s),
                                      Bindings(spec, s).assignment(bind::kSelect)),
                                  [](BankFileSlot& w) { w.refresh(); });
         case CT::FileTransport:

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "gui/bricks/ClipCell.h"
 
+#include "core/video/VideoFiles.h"
 #include "gui/style/DropBadge.h"
 
 #include <cmath>
@@ -230,8 +231,7 @@ void ClipCell::itemDropped(const SourceDetails& d) {
 }
 
 bool ClipCell::accepts(const juce::String& path) {
-    const auto ext = juce::File(path).getFileExtension().toLowerCase();
-    return ext == ".mov" || ext == ".mp4" || ext == ".m4v" || ext == ".avi";
+    return videofiles::isVideoPath(path.toStdString());
 }
 
 juce::String ClipCell::clock(double seconds) {

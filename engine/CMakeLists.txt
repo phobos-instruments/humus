@@ -5,7 +5,7 @@ if(APPLE AND NOT CMAKE_OSX_DEPLOYMENT_TARGET)
   set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0")
 endif()
 
-project(Humus VERSION 0.6.0 LANGUAGES C CXX)
+project(Humus VERSION 0.7.0 LANGUAGES C CXX)
 
 # A single-config generator with no build type is -O0 with live asserts, which
 # xruns in a realtime app; a first-time builder following the README gets Release.
@@ -100,6 +100,7 @@ include(cmake/Host.cmake)
 include(cmake/Interface.cmake)
 include(cmake/Plugin.cmake)
 include(cmake/Snapshot.cmake)
+include(cmake/AssistantEval.cmake)
 
 option(HUM_STUDIO "Build the Organism Studio runner from a sibling checkout" OFF)
 set(HUM_STUDIO_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../organism-studio/native"

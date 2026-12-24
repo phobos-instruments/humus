@@ -17,7 +17,8 @@
 namespace hum {
 
 class Helix : public Organism, public StrandStatus, public StrandIntent, public StrandWave,
-              public SessionAudio, public AudioTakes, public WantsNullInlets {
+              public SessionAudio, public SessionAudioExport, public SessionAudioKeep, public AudioTakes,
+              public WantsNullInlets {
 public:
     int numAudioInputs() const override { return 2 + kStrands * 2; }
     int numAudioOutputs() const override { return 2 + kStrands * 2; }
@@ -41,6 +42,10 @@ public:
 
     bool storeSessionAudio(const std::string& pathPrefix,
                            std::vector<std::pair<std::string, std::string>>& out) override;
+    bool exportSessionAudio(const std::string& pathPrefix,
+                            std::vector<std::pair<std::string, std::string>>& out) override;
+    bool keepSessionAudio(const std::string& pathPrefix,
+                          std::vector<std::pair<std::string, std::string>>& out) override;
     void loadSessionAudio() override;
 
     int audioTakeCount() const override { return kStrands; }
@@ -70,6 +75,7 @@ private:
 
     enum class SState { Empty, Rec, Play, Dub, Stopped };
     enum class Pending { None, RecPress, StopPress, PlayPress, RecordPress, DubPress };
+    enum class Store { Save, Export, Keep };
 
     struct Strand {
         std::array<std::vector<float>, 2> buf, undo;
@@ -115,6 +121,9 @@ private:
         std::atomic<int> uiPendingPress {0};
         std::atomic<bool> uiCanUndo {false}, uiCanRedo {false};
         std::string loadedUri;
+        std::atomic<std::uint64_t> edits {0};
+        std::uint64_t storedEdits = 0;
+        std::string storedPath;
     };
 
     struct StrandParams {
@@ -122,8 +131,12 @@ private:
     };
     static std::array<StrandParams, kStrands> makeStrandParams();
 
+    static void touch(Strand& s) { s.edits.fetch_add(1, std::memory_order_relaxed); }
     void clearStrand(Strand& s);
     bool writeStrand(const Strand& s, const std::string& wavPath) const;
+    bool writeSession(const std::string& pathPrefix, std::vector<std::pair<std::string, std::string>>& out,
+                      Store how);
+    std::string storeStrand(const Strand& s, const std::string& wanted, Store how) const;
     void markPeak(Strand& s, std::int64_t at, float l, float r);
     static void holdSlice(Strand& s);
     static void publishWave(Strand& s);
@@ -160,6 +173,7 @@ private:
     int referenceFor(int self) const;
     int syncOf(int t);
     MasterPress masterPresses(bool playAll, bool stopAll);
+    int flipAllSync();
 
     void runStrand(int t, float inL, float inR, int n, int numSamples, bool frozen,
                    float* const* out, int numOut, float& oL, float& oR);
@@ -179,7 +193,8 @@ private:
     double tempoNow_ = 120.0;
     double barBeats_ = 4.0;
     bool prevRolling_ = false;
-    bool prevPlayAll_ = false, prevStopAll_ = false;
+    bool prevPlayAll_ = false, prevStopAll_ = false, prevClearAll_ = false;
+    bool prevRevAll_ = false, prevHalfAll_ = false;
     double expectBeats_ = 0.0;
 };
 

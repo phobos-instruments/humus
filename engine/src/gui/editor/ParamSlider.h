@@ -11,6 +11,8 @@
 #include "gui/editor/juce/PanelScroller.h"
 
 #include "core/params/ParamUnit.h"
+#include "core/params/UnitText.h"
+#include "gui/editor/SpanModel.h"
 #include "core/params/ValueText.h"
 #include "gui/style/Colours.h"
 #include "gui/style/ParamMarks.h"
@@ -49,7 +51,10 @@ public:
             valueFromTextFunction = nullptr;
         } else {
             const double lo = getMinimum(), hi = getMaximum();
-            textFromValueFunction = [u, lo, hi](double v) { return unitFormat(u, v, lo, hi); };
+            if (fixedDecimals_ >= 0)
+                textFromValueFunction = [u, d = fixedDecimals_](double v) { return juce::String(unitTextFixed(u, v, d)); };
+            else
+                textFromValueFunction = [u, lo, hi](double v) { return unitFormat(u, v, lo, hi); };
             valueFromTextFunction = [u, lo, hi](const juce::String& t) {
                 return unitParse(u, t, lo, hi);
             };
@@ -57,6 +62,24 @@ public:
         updateText();
     }
     Unit unit() const { return unit_; }
+
+    void setFixedDecimals(int decimals) {
+        fixedDecimals_ = decimals;
+        setUnit(unit_);
+    }
+
+    void setSpan(double lo, double hi, double step) {
+        if (hi <= lo) return;
+        const double was = getMaximum() - getMinimum();
+        if (step > 0.0) {
+            if (step_ > 0.0) step_ = step;
+            if (fixedDecimals_ >= 0) fixedDecimals_ = span::decimalsFor(step);
+        } else if (step_ > 0.0 && was > 0.0) {
+            step_ *= (hi - lo) / was;
+        }
+        setRange(lo, hi, step > 0.0 ? step : getInterval());
+        setUnit(unit_);
+    }
 
     double getValueFromText(const juce::String& text) override {
         if (isRelativeEntry(text))
@@ -115,8 +138,15 @@ public:
         repaint();
     }
 
+    void setLearning(bool b) {
+        if (learning_ == b) return;
+        learning_ = b;
+        repaint();
+    }
+    bool learningForTest() const { return learning_; }
+
     void paintOverChildren(juce::Graphics& g) override {
-        paintParamMarks(g, getLocalBounds().toFloat(), externallyControlled_, rollLocked_);
+        paintParamMarks(g, getLocalBounds().toFloat(), externallyControlled_, rollLocked_, learning_);
     }
 
     juce::String paramLabel;
@@ -245,9 +275,11 @@ public:
 private:
     bool logarithmic_ = false;
     Unit unit_ = Unit::None;
+    int fixedDecimals_ = -1;
     int meterQ_ = -1;
     std::string node_, param_;
     bool externallyControlled_ = false;
+    bool learning_ = false;
     bool rollLocked_ = false;
     bool rotary_ = false;
     bool fineDrag_ = false;

@@ -66,9 +66,7 @@ inline void paintDestChip(juce::Graphics& g, juce::Rectangle<int> r,
 }
 
 inline juce::String midiDestLabel(const PatchDocumentModel& m, const std::string& node) {
-    std::string dest;
-    for (const auto& c : m.midiConnections)
-        if (c.src == node && c.srcOutlet == 0) { dest = c.dst; break; }
+    const auto dest = cords::midiDestinationOf(m, node);
     return juce::String::fromUTF8("\xe2\x86\x92 ")
            + (dest.empty() ? tr("tracks-pane.dest-nothing", "(nothing)") : juce::String(dest))
            + juce::String::fromUTF8("  \xe2\x96\xbe");
@@ -85,9 +83,7 @@ inline juce::Rectangle<int> midiDestChipRect(juce::Rectangle<int> r,
 inline void paintMidiDestChip(juce::Graphics& g, juce::Rectangle<int> r,
                               const PatchDocumentModel& m, const std::string& node) {
     if (r.getWidth() < 26) return;
-    std::string dest;
-    for (const auto& c : m.midiConnections)
-        if (c.src == node && c.srcOutlet == 0) { dest = c.dst; break; }
+    const auto dest = cords::midiDestinationOf(m, node);
     g.setFont(juce::FontOptions(12.0f));
     g.setColour(Palette::panelLight);
     g.fillRoundedRectangle(r.toFloat(), 2.0f);
@@ -153,6 +149,22 @@ inline void paintHeldBadge(juce::Graphics& g, juce::Rectangle<int> r, bool on = 
     g.setColour(on ? amber.darker(0.9f) : Palette::textDim);
     g.setFont(juce::FontOptions(9.5f));
     g.drawText("H", r, juce::Justification::centred);
+}
+
+inline void paintAutomationSwitch(juce::Graphics& g, juce::Rectangle<int> r, bool someOff, bool allOff) {
+    if (r.getWidth() < 9 || r.getHeight() < 9) return;
+    g.setColour(allOff ? Palette::accent : Palette::panelLight);
+    g.fillRect(r);
+    g.setColour(someOff && !allOff ? Palette::accent : Palette::border);
+    g.drawRect(r, 1);
+    const auto f = r.toFloat().reduced(3.0f, 3.5f);
+    juce::Path curve;
+    curve.startNewSubPath(f.getX(), f.getBottom());
+    curve.lineTo(f.getX() + f.getWidth() * 0.3f, f.getY());
+    curve.lineTo(f.getX() + f.getWidth() * 0.65f, f.getY());
+    curve.lineTo(f.getRight(), f.getBottom());
+    g.setColour(allOff ? Palette::background : someOff ? Palette::accent : Palette::textDim);
+    g.strokePath(curve, juce::PathStrokeType(1.2f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 }
 
 inline void paintRecButton(juce::Graphics& g, juce::Rectangle<float> r, bool armed) {

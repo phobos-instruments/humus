@@ -1,48 +1,30 @@
 // SPDX-FileCopyrightText: 2026 Gabriele Arcangelo Scalici (Phobos Instruments)
 // SPDX-License-Identifier: AGPL-3.0-only
 #pragma once
-#include <functional>
-
 #include <juce_gui_basics/juce_gui_basics.h>
 
 #include "gui/style/Colours.h"
 #include "gui/style/LookAndFeel.h"
 #include "gui/common/Localisation.h"
+#include "gui/settings/PreviewCard.h"
 
 namespace hum {
 
-class MenuStylePreviewCard : public juce::Component {
+class MenuStylePreviewCard : public PreviewCard {
 public:
     bool modern = false;
-    bool selected = false;
-    std::function<void()> onSelect;
 
-    void mouseDown(const juce::MouseEvent&) override {
-        if (onSelect) onSelect();
+protected:
+    juce::String title() const override {
+        return modern ? tr("menu-style-preview.modern-cards", "Modern cards") : tr("menu-style-preview.classic-menus", "Classic menus");
     }
-
-    void paint(juce::Graphics& g) override {
-        auto r = getLocalBounds().toFloat().reduced(1.5f);
-        g.setColour(Palette::panel);
-        g.fillRoundedRectangle(r, 8.0f);
-        g.setColour(selected ? Palette::accent : Palette::border);
-        g.drawRoundedRectangle(r, 8.0f, selected ? 2.0f : 1.0f);
-
-        auto area = getLocalBounds().reduced(12);
-        auto caption = area.removeFromBottom(34);
-        auto mock = area.toFloat().reduced(4.0f);
-        if (modern) drawModernMock(g, mock);
-        else drawClassicMock(g, mock);
-
-        g.setColour(Palette::text);
-        g.setFont(juce::FontOptions(13.0f, juce::Font::bold));
-        g.drawText(modern ? tr("menu-style-preview.modern-cards", "Modern cards") : tr("menu-style-preview.classic-menus", "Classic menus"),
-                   caption.removeFromTop(17), juce::Justification::centredLeft);
-        g.setColour(Palette::textDim);
-        g.setFont(juce::FontOptions(11.0f));
-        g.drawText(modern ? tr("menu-style-preview.cards-with-breadcrumbs-and-search", "Cards with breadcrumbs and search")
-                          : tr("menu-style-preview.nested-submenus-classic-style", "Nested submenus, classic-style"),
-                   caption, juce::Justification::centredLeft);
+    juce::String about() const override {
+        return modern ? tr("menu-style-preview.cards-with-breadcrumbs-and-search", "Cards with breadcrumbs and search")
+                      : tr("menu-style-preview.nested-submenus-classic-style", "Nested submenus, classic-style");
+    }
+    void drawMock(juce::Graphics& g, juce::Rectangle<float> area) override {
+        if (modern) drawModernMock(g, area);
+        else drawClassicMock(g, area);
     }
 
 private:

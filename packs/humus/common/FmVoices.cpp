@@ -23,6 +23,7 @@ void FmVoices::setChipCount(int chips) {
 void FmVoices::reset() {
     bendSemis_.fill(0.0);
     for (auto& c : chip_) c.allOff();
+    resting_.fill(false);
     slots_.fill({});
     program_.fill(0);
     ring_.reset();
@@ -102,6 +103,13 @@ void FmVoices::allNotesOff(int channel) {
         if (slots_[(size_t) v].channel == channel || channel < 0) stop(v);
 }
 
+int FmVoices::chipsAwake() const {
+    int n = 0;
+    for (int c = 0; c < chips_; ++c)
+        if (!resting_[(size_t) c]) ++n;
+    return n;
+}
+
 int FmVoices::sounding() const {
     int n = 0;
     for (int v = 0; v < voiceCapacity(); ++v)
@@ -116,11 +124,16 @@ void FmVoices::render(float* left, float* right, int numSamples, float level) {
         float sumL[kChunk] = {}, sumR[kChunk] = {};
         float chipL[kChunk], chipR[kChunk];
         for (int c = 0; c < chips_; ++c) {
-            chip_[(size_t) c].render(chipL, chipR, kChunk);
+            auto& chip = chip_[(size_t) c];
+            if (resting_[(size_t) c] && !chip.writesPending()) continue;
+            chip.render(chipL, chipR, kChunk);
+            bool silent = true;
             for (int i = 0; i < kChunk; ++i) {
                 sumL[i] += chipL[i];
                 sumR[i] += chipR[i];
+                silent = silent && chipL[i] == 0.0f && chipR[i] == 0.0f;
             }
+            resting_[(size_t) c] = silent && chip.finished();
         }
         for (int i = 0; i < kChunk; ++i) ring_.push(sumL[i], sumR[i]);
     }

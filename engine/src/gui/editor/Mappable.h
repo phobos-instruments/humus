@@ -30,7 +30,14 @@ public:
         this->repaint();
     }
 
+    void setLearning(bool learning) {
+        if (learning_ == learning) return;
+        learning_ = learning;
+        this->repaint();
+    }
+
     bool markedForTest() const { return controlled_; }
+    bool learningForTest() const { return learning_; }
     bool litForTest() const { return lit_; }
 
     void paintOverChildren(juce::Graphics& g) override {
@@ -38,7 +45,7 @@ public:
             g.setColour(Palette::accent.withAlpha(alpha::muted));
             g.fillRoundedRectangle(this->getLocalBounds().toFloat().reduced(1.0f), 4.0f);
         }
-        paintParamMarks(g, this->getLocalBounds().toFloat(), controlled_, locked_);
+        paintParamMarks(g, this->getLocalBounds().toFloat(), controlled_, locked_, learning_);
     }
 
     void lookAndFeelChanged() override {
@@ -56,7 +63,7 @@ public:
     }
 
 private:
-    bool controlled_ = false, locked_ = false, lit_ = false;
+    bool controlled_ = false, locked_ = false, lit_ = false, learning_ = false;
 };
 
 }

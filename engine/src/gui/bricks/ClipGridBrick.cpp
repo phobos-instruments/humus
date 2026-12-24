@@ -6,6 +6,7 @@
 
 #include "core/app/AppPaths.h"
 #include "gui/app/StartDirs.h"
+#include "gui/editor/juce/JuceMediaLibrary.h"
 
 namespace hum {
 
@@ -127,7 +128,7 @@ void ClipGridBrick::choose(int i) {
     const auto key = mediaFolderKey("Videos");
     auto from = keptFolder(key);
     if (!from.isDirectory()) from = juce::File::getSpecialLocation(juce::File::userMoviesDirectory);
-    picker_.pick(pads_.request(i, from.getFullPathName().toStdString()),
+    picker_.pick(pads_.request(i, pathOf(from), JuceMediaLibrary(host_).videoPatterns()),
                  [this, i, key](const std::vector<std::string>& paths) {
         if (paths.empty()) return;
         keepFolder(key, fileAt(paths.front()));

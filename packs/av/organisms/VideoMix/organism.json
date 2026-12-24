@@ -3,13 +3,14 @@
   {
    "class": "VideoMix",
    "category": "Visual",
-   "editor": "layout:videomix-editor.json",
+   "blurb": "Mixes up to eight videos, with a crossfader between two sides and a cue for the next one.",
+   "editor": "gen:videomix",
    "params": [
     {
      "name": "Fade",
      "min": 0.0,
      "max": 1.0,
-     "def": 0.0,
+     "def": 0.5,
      "random": true
     },
     {
@@ -17,6 +18,88 @@
      "min": 0.0,
      "max": 1.0,
      "def": 0.0
+    },
+    {
+     "name": "CutA",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "CutB",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Level_1",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 1.0
+    },
+    {
+     "name": "Side_1",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 0.0,
+     "enum": true
+    },
+    {
+     "name": "Cue_1",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_1",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_1",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Level_2",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 1.0
+    },
+    {
+     "name": "Side_2",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 2.0,
+     "enum": true
+    },
+    {
+     "name": "Cue_2",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_2",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_2",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
     }
    ],
    "canonical": "VideoMix2"
@@ -24,13 +107,14 @@
   {
    "class": "VideoMix2",
    "category": "Visual",
-   "editor": "layout:videomix-editor.json",
+   "hidden": true,
+   "editor": "gen:videomix",
    "params": [
     {
      "name": "Fade",
      "min": 0.0,
      "max": 1.0,
-     "def": 0.0,
+     "def": 0.5,
      "random": true
     },
     {
@@ -38,9 +122,90 @@
      "min": 0.0,
      "max": 1.0,
      "def": 0.0
+    },
+    {
+     "name": "CutA",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "CutB",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Level_1",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 1.0
+    },
+    {
+     "name": "Side_1",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 0.0,
+     "enum": true
+    },
+    {
+     "name": "Cue_1",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_1",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_1",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Level_2",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 1.0
+    },
+    {
+     "name": "Side_2",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 2.0,
+     "enum": true
+    },
+    {
+     "name": "Cue_2",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_2",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_2",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
     }
-   ],
-   "hidden": true
+   ]
   },
   {
    "class": "VideoMix3",
@@ -49,22 +214,139 @@
    "editor": "gen:videomix",
    "params": [
     {
+     "name": "Fade",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.5,
+     "random": true
+    },
+    {
+     "name": "Curve",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0
+    },
+    {
+     "name": "CutA",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "CutB",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
      "name": "Level_1",
      "min": 0.0,
      "max": 1.0,
-     "def": 1.0
+     "def": 1.0,
+     "absent": 1.0
+    },
+    {
+     "name": "Side_1",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 0.0,
+     "enum": true,
+     "absent": 1.0
+    },
+    {
+     "name": "Cue_1",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_1",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_1",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
     },
     {
      "name": "Level_2",
      "min": 0.0,
      "max": 1.0,
-     "def": 0.0
+     "def": 0.0,
+     "absent": 0.0
+    },
+    {
+     "name": "Side_2",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 1.0,
+     "enum": true,
+     "absent": 1.0
+    },
+    {
+     "name": "Cue_2",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_2",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_2",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
     },
     {
      "name": "Level_3",
      "min": 0.0,
      "max": 1.0,
-     "def": 0.0
+     "def": 1.0,
+     "absent": 0.0
+    },
+    {
+     "name": "Side_3",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 2.0,
+     "enum": true,
+     "absent": 1.0
+    },
+    {
+     "name": "Cue_3",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_3",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_3",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
     }
    ]
   },
@@ -75,28 +357,175 @@
    "editor": "gen:videomix",
    "params": [
     {
+     "name": "Fade",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.5,
+     "random": true
+    },
+    {
+     "name": "Curve",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0
+    },
+    {
+     "name": "CutA",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "CutB",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
      "name": "Level_1",
      "min": 0.0,
      "max": 1.0,
-     "def": 1.0
+     "def": 1.0,
+     "absent": 1.0
+    },
+    {
+     "name": "Side_1",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 0.0,
+     "enum": true,
+     "absent": 1.0
+    },
+    {
+     "name": "Cue_1",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_1",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_1",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
     },
     {
      "name": "Level_2",
      "min": 0.0,
      "max": 1.0,
-     "def": 0.0
+     "def": 0.0,
+     "absent": 0.0
+    },
+    {
+     "name": "Side_2",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 1.0,
+     "enum": true,
+     "absent": 1.0
+    },
+    {
+     "name": "Cue_2",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_2",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_2",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
     },
     {
      "name": "Level_3",
      "min": 0.0,
      "max": 1.0,
-     "def": 0.0
+     "def": 0.0,
+     "absent": 0.0
+    },
+    {
+     "name": "Side_3",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 1.0,
+     "enum": true,
+     "absent": 1.0
+    },
+    {
+     "name": "Cue_3",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_3",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_3",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
     },
     {
      "name": "Level_4",
      "min": 0.0,
      "max": 1.0,
-     "def": 0.0
+     "def": 1.0,
+     "absent": 0.0
+    },
+    {
+     "name": "Side_4",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 2.0,
+     "enum": true,
+     "absent": 1.0
+    },
+    {
+     "name": "Cue_4",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_4",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_4",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
     }
    ]
   },
@@ -107,34 +536,211 @@
    "editor": "gen:videomix",
    "params": [
     {
+     "name": "Fade",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.5,
+     "random": true
+    },
+    {
+     "name": "Curve",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0
+    },
+    {
+     "name": "CutA",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "CutB",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
      "name": "Level_1",
      "min": 0.0,
      "max": 1.0,
-     "def": 1.0
+     "def": 1.0,
+     "absent": 1.0
+    },
+    {
+     "name": "Side_1",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 0.0,
+     "enum": true,
+     "absent": 1.0
+    },
+    {
+     "name": "Cue_1",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_1",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_1",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
     },
     {
      "name": "Level_2",
      "min": 0.0,
      "max": 1.0,
-     "def": 0.0
+     "def": 0.0,
+     "absent": 0.0
+    },
+    {
+     "name": "Side_2",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 0.0,
+     "enum": true,
+     "absent": 1.0
+    },
+    {
+     "name": "Cue_2",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_2",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_2",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
     },
     {
      "name": "Level_3",
      "min": 0.0,
      "max": 1.0,
-     "def": 0.0
+     "def": 0.0,
+     "absent": 0.0
+    },
+    {
+     "name": "Side_3",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 1.0,
+     "enum": true,
+     "absent": 1.0
+    },
+    {
+     "name": "Cue_3",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_3",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_3",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
     },
     {
      "name": "Level_4",
      "min": 0.0,
      "max": 1.0,
-     "def": 0.0
+     "def": 1.0,
+     "absent": 0.0
+    },
+    {
+     "name": "Side_4",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 2.0,
+     "enum": true,
+     "absent": 1.0
+    },
+    {
+     "name": "Cue_4",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_4",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_4",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
     },
     {
      "name": "Level_5",
      "min": 0.0,
      "max": 1.0,
-     "def": 0.0
+     "def": 0.0,
+     "absent": 0.0
+    },
+    {
+     "name": "Side_5",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 2.0,
+     "enum": true,
+     "absent": 1.0
+    },
+    {
+     "name": "Cue_5",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_5",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_5",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
     }
    ]
   },
@@ -145,40 +751,247 @@
    "editor": "gen:videomix",
    "params": [
     {
+     "name": "Fade",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.5,
+     "random": true
+    },
+    {
+     "name": "Curve",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0
+    },
+    {
+     "name": "CutA",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "CutB",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
      "name": "Level_1",
      "min": 0.0,
      "max": 1.0,
-     "def": 1.0
+     "def": 1.0,
+     "absent": 1.0
+    },
+    {
+     "name": "Side_1",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 0.0,
+     "enum": true,
+     "absent": 1.0
+    },
+    {
+     "name": "Cue_1",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_1",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_1",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
     },
     {
      "name": "Level_2",
      "min": 0.0,
      "max": 1.0,
-     "def": 0.0
+     "def": 0.0,
+     "absent": 0.0
+    },
+    {
+     "name": "Side_2",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 0.0,
+     "enum": true,
+     "absent": 1.0
+    },
+    {
+     "name": "Cue_2",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_2",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_2",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
     },
     {
      "name": "Level_3",
      "min": 0.0,
      "max": 1.0,
-     "def": 0.0
+     "def": 0.0,
+     "absent": 0.0
+    },
+    {
+     "name": "Side_3",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 0.0,
+     "enum": true,
+     "absent": 1.0
+    },
+    {
+     "name": "Cue_3",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_3",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_3",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
     },
     {
      "name": "Level_4",
      "min": 0.0,
      "max": 1.0,
-     "def": 0.0
+     "def": 1.0,
+     "absent": 0.0
+    },
+    {
+     "name": "Side_4",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 2.0,
+     "enum": true,
+     "absent": 1.0
+    },
+    {
+     "name": "Cue_4",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_4",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_4",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
     },
     {
      "name": "Level_5",
      "min": 0.0,
      "max": 1.0,
-     "def": 0.0
+     "def": 0.0,
+     "absent": 0.0
+    },
+    {
+     "name": "Side_5",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 2.0,
+     "enum": true,
+     "absent": 1.0
+    },
+    {
+     "name": "Cue_5",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_5",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_5",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
     },
     {
      "name": "Level_6",
      "min": 0.0,
      "max": 1.0,
-     "def": 0.0
+     "def": 0.0,
+     "absent": 0.0
+    },
+    {
+     "name": "Side_6",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 2.0,
+     "enum": true,
+     "absent": 1.0
+    },
+    {
+     "name": "Cue_6",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_6",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_6",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
     }
    ]
   },
@@ -189,46 +1002,283 @@
    "editor": "gen:videomix",
    "params": [
     {
+     "name": "Fade",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.5,
+     "random": true
+    },
+    {
+     "name": "Curve",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0
+    },
+    {
+     "name": "CutA",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "CutB",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
      "name": "Level_1",
      "min": 0.0,
      "max": 1.0,
-     "def": 1.0
+     "def": 1.0,
+     "absent": 1.0
+    },
+    {
+     "name": "Side_1",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 0.0,
+     "enum": true,
+     "absent": 1.0
+    },
+    {
+     "name": "Cue_1",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_1",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_1",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
     },
     {
      "name": "Level_2",
      "min": 0.0,
      "max": 1.0,
-     "def": 0.0
+     "def": 0.0,
+     "absent": 0.0
+    },
+    {
+     "name": "Side_2",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 0.0,
+     "enum": true,
+     "absent": 1.0
+    },
+    {
+     "name": "Cue_2",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_2",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_2",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
     },
     {
      "name": "Level_3",
      "min": 0.0,
      "max": 1.0,
-     "def": 0.0
+     "def": 0.0,
+     "absent": 0.0
+    },
+    {
+     "name": "Side_3",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 0.0,
+     "enum": true,
+     "absent": 1.0
+    },
+    {
+     "name": "Cue_3",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_3",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_3",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
     },
     {
      "name": "Level_4",
      "min": 0.0,
      "max": 1.0,
-     "def": 0.0
+     "def": 0.0,
+     "absent": 0.0
+    },
+    {
+     "name": "Side_4",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 1.0,
+     "enum": true,
+     "absent": 1.0
+    },
+    {
+     "name": "Cue_4",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_4",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_4",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
     },
     {
      "name": "Level_5",
      "min": 0.0,
      "max": 1.0,
-     "def": 0.0
+     "def": 1.0,
+     "absent": 0.0
+    },
+    {
+     "name": "Side_5",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 2.0,
+     "enum": true,
+     "absent": 1.0
+    },
+    {
+     "name": "Cue_5",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_5",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_5",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
     },
     {
      "name": "Level_6",
      "min": 0.0,
      "max": 1.0,
-     "def": 0.0
+     "def": 0.0,
+     "absent": 0.0
+    },
+    {
+     "name": "Side_6",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 2.0,
+     "enum": true,
+     "absent": 1.0
+    },
+    {
+     "name": "Cue_6",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_6",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_6",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
     },
     {
      "name": "Level_7",
      "min": 0.0,
      "max": 1.0,
-     "def": 0.0
+     "def": 0.0,
+     "absent": 0.0
+    },
+    {
+     "name": "Side_7",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 2.0,
+     "enum": true,
+     "absent": 1.0
+    },
+    {
+     "name": "Cue_7",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_7",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_7",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
     }
    ]
   },
@@ -239,52 +1289,319 @@
    "editor": "gen:videomix",
    "params": [
     {
+     "name": "Fade",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.5,
+     "random": true
+    },
+    {
+     "name": "Curve",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0
+    },
+    {
+     "name": "CutA",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "CutB",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
      "name": "Level_1",
      "min": 0.0,
      "max": 1.0,
-     "def": 1.0
+     "def": 1.0,
+     "absent": 1.0
+    },
+    {
+     "name": "Side_1",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 0.0,
+     "enum": true,
+     "absent": 1.0
+    },
+    {
+     "name": "Cue_1",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_1",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_1",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
     },
     {
      "name": "Level_2",
      "min": 0.0,
      "max": 1.0,
-     "def": 0.0
+     "def": 0.0,
+     "absent": 0.0
+    },
+    {
+     "name": "Side_2",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 0.0,
+     "enum": true,
+     "absent": 1.0
+    },
+    {
+     "name": "Cue_2",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_2",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_2",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
     },
     {
      "name": "Level_3",
      "min": 0.0,
      "max": 1.0,
-     "def": 0.0
+     "def": 0.0,
+     "absent": 0.0
+    },
+    {
+     "name": "Side_3",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 0.0,
+     "enum": true,
+     "absent": 1.0
+    },
+    {
+     "name": "Cue_3",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_3",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_3",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
     },
     {
      "name": "Level_4",
      "min": 0.0,
      "max": 1.0,
-     "def": 0.0
+     "def": 0.0,
+     "absent": 0.0
+    },
+    {
+     "name": "Side_4",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 0.0,
+     "enum": true,
+     "absent": 1.0
+    },
+    {
+     "name": "Cue_4",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_4",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_4",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
     },
     {
      "name": "Level_5",
      "min": 0.0,
      "max": 1.0,
-     "def": 0.0
+     "def": 1.0,
+     "absent": 0.0
+    },
+    {
+     "name": "Side_5",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 2.0,
+     "enum": true,
+     "absent": 1.0
+    },
+    {
+     "name": "Cue_5",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_5",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_5",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
     },
     {
      "name": "Level_6",
      "min": 0.0,
      "max": 1.0,
-     "def": 0.0
+     "def": 0.0,
+     "absent": 0.0
+    },
+    {
+     "name": "Side_6",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 2.0,
+     "enum": true,
+     "absent": 1.0
+    },
+    {
+     "name": "Cue_6",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_6",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_6",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
     },
     {
      "name": "Level_7",
      "min": 0.0,
      "max": 1.0,
-     "def": 0.0
+     "def": 0.0,
+     "absent": 0.0
+    },
+    {
+     "name": "Side_7",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 2.0,
+     "enum": true,
+     "absent": 1.0
+    },
+    {
+     "name": "Cue_7",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_7",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_7",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
     },
     {
      "name": "Level_8",
      "min": 0.0,
      "max": 1.0,
-     "def": 0.0
+     "def": 0.0,
+     "absent": 0.0
+    },
+    {
+     "name": "Side_8",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 2.0,
+     "enum": true,
+     "absent": 1.0
+    },
+    {
+     "name": "Cue_8",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Mute_8",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
+    },
+    {
+     "name": "Solo_8",
+     "min": 0.0,
+     "max": 1.0,
+     "def": 0.0,
+     "bool": true
     }
    ]
   }

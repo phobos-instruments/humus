@@ -8,6 +8,7 @@
 #include "Bus/Bus.h"
 #include "Crossfader/Crossfader.h"
 #include "FileRecorder/FileRecorder.h"
+#include "Matrix/Matrix.h"
 #include "Send/Send.h"
 #include "Gain/Gain.h"
 #include "Invert/Invert.h"
@@ -69,6 +70,12 @@ void hum_register_pack_core(Registry& r) {
     r.registerClass("Send",  [] { return std::make_unique<Send>(); });
 
     r.registerClass("Crossfader", [] { return std::make_unique<Crossfader>(); });
+
+    r.registerClass(Matrix::kFamily, [] { return std::make_unique<Matrix>(Matrix::Size{4, 4}); });
+    for (int ins = 1; ins <= Matrix::kMaxSide; ++ins)
+        for (int outs = 1; outs <= Matrix::kMaxSide; ++outs)
+            r.registerClass(Matrix::classFor({ins, outs}),
+                            [ins, outs] { return std::make_unique<Matrix>(Matrix::Size{ins, outs}); });
 
     r.registerClass("FileRecorder", [] { return std::make_unique<FileRecorder>(2); });
     for (int n = 1; n <= 32; ++n)

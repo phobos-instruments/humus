@@ -123,9 +123,7 @@ bool ClipEditor::adoptNotes(const std::string& src, int clipId, const std::strin
     }
     if (!gridTarget(dst)) return false;
 
-    int lanes = 0;
-    for (const auto& d : schemaFor(doc_.document().byName(dst)->classRaw))
-        if (d.name.rfind("Note_", 0) == 0) ++lanes;
+    const int lanes = noteLaneCount(doc_.document().byName(dst)->classRaw);
     if (lanes <= 0) return false;
     host_.patterns().ensure(dst, lanes);
     for (int k = 0; k < lanes; ++k) host_.patterns().clearChannel(dst, k);

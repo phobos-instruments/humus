@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include "gui/app/RecentFiles.h"
+#include "gui/common/Dialogs.h"
 #include "gui/patcher/PatcherCanvas.h"
 #include "gui/properties/PropertiesPane.h"
 #include "gui/tracks/TracksPane.h"
@@ -166,19 +167,26 @@ juce::String MainComponent::strayWarning() const {
                          "{n} cords reach past a pod boundary (amber pins)", n);
 }
 
+std::string MainComponent::openPatchFile() const { return currentFile_.toStdString(); }
+
+bool MainComponent::saveOpenPatch(std::string& error) {
+    UiWatchdog::Suspend noStall(UiWatchdog::active());
+    if (!host_.saveFile(currentFile_.toStdString(), error)) return false;
+    clearAutosave();
+    history_.saved(currentFile_, currentFile_, nowMs());
+    notify(tr("main-files.saved", "saved {name}", {{"name", juce::File(currentFile_).getFileName()}}));
+    telemetryCount(telemetry::kPatchSaved);
+    return true;
+}
+
 void MainComponent::savePatch(std::function<void()> onSaved) {
     if (currentFile_.isEmpty()) { savePatchAs(std::move(onSaved)); return; }
-    UiWatchdog::Suspend noStall(UiWatchdog::active());
     std::string err;
-    if (host_.saveFile(currentFile_.toStdString(), err)) {
-        clearAutosave();
-        history_.saved(currentFile_, currentFile_, nowMs());
-        notify(tr("main-files.saved", "saved {name}", {{"name", juce::File(currentFile_).getFileName()}}));
-        telemetryCount(telemetry::kPatchSaved);
-        if (onSaved) onSaved();
-    } else {
+    if (!saveOpenPatch(err)) {
         notifyError(tr("main-files.save-failed", "save failed: {reason}", {{"reason", juce::String(err)}}));
+        return;
     }
+    if (onSaved) onSaved();
 }
 
 void MainComponent::savePatchAs(std::function<void()> onSaved) {
@@ -195,7 +203,7 @@ void MainComponent::savePatchAs(std::function<void()> onSaved) {
             f = f.withFileExtension(kPatchExt);
         const juce::File landing(juce::String(project::landingFor(f.getFullPathName().toStdString())));
         if (landing == f || !landing.existsAsFile()) { savePatchInto(f, onSaved); return; }
-        juce::AlertWindow::showOkCancelBox(
+        dialogs::okCancel(
             juce::MessageBoxIconType::QuestionIcon,
             tr("main-files.replace-title", "Replace the patch?"),
             tr("main-files.replace-in-project", "There is already a patch with this name in {project}.",
@@ -208,12 +216,17 @@ void MainComponent::savePatchAs(std::function<void()> onSaved) {
 }
 
 void MainComponent::savePatchInto(const juce::File& chosen, std::function<void()> onSaved) {
-    UiWatchdog::Suspend noStall(UiWatchdog::active());
     std::string err, landed;
-    if (!host_.saveIntoProject(chosen.getFullPathName().toStdString(), landed, err)) {
+    if (!savePatchAt(pathOf(chosen), landed, err)) {
         notifyError(tr("main-files.save-failed", "save failed: {reason}", {{"reason", juce::String(err)}}));
         return;
     }
+    if (onSaved) onSaved();
+}
+
+bool MainComponent::savePatchAt(const std::string& chosen, std::string& landed, std::string& error) {
+    UiWatchdog::Suspend noStall(UiWatchdog::active());
+    if (!host_.saveIntoProject(chosen, landed, error)) return false;
     const auto f = fileAt(landed);
     const auto previous = currentFile_;
     currentFile_ = f.getFullPathName();
@@ -223,7 +236,7 @@ void MainComponent::savePatchInto(const juce::File& chosen, std::function<void()
     noteOpened(f);
     menuItemsChanged();
     notify(tr("main-files.saved", "saved {name}", {{"name", f.getFileName()}}));
-    if (onSaved) onSaved();
+    return true;
 }
 
 void MainComponent::confirmDiscardThenRun(std::function<void()> action) {
@@ -233,8 +246,8 @@ void MainComponent::confirmDiscardThenRun(std::function<void()> action) {
         ? tr("main-files.save-changes-to-this-patch", "Save changes to this patch before continuing?")
         : tr("main-files.save-changes-before-continuing", "Save changes to {name} before continuing?",
              {{"name", juce::File(currentFile_).getFileName()}});
-    auto* aw = new juce::AlertWindow(tr("main-files.unsaved-changes", "Unsaved Changes"), question,
-                                     juce::MessageBoxIconType::QuestionIcon);
+    auto* aw = dialogs::alert(tr("main-files.unsaved-changes", "Unsaved Changes"), question,
+                              juce::MessageBoxIconType::QuestionIcon, this);
     aw->addButton(tr("main-files.save", "Save"), 1, juce::KeyPress(juce::KeyPress::returnKey));
     aw->addButton(tr("main-files.don-t-save", "Don't Save"), 2);
     aw->addButton(tr("main-files.cancel", "Cancel"), 0, juce::KeyPress(juce::KeyPress::escapeKey));
@@ -302,6 +315,7 @@ void MainComponent::bounce() {
     }
     offer.folder = startDirFor(DirPurpose::Recording);
     offer.stem = bounceStem(currentFile_, juce::Time::getCurrentTime());
+    offer.song = juce::File(currentFile_).getFileNameWithoutExtension();
 
     auto content = std::make_unique<BounceWindow>(offer);
     content->onBounce = [this](const BounceWants& wants) {
@@ -317,7 +331,7 @@ void MainComponent::bounce() {
     o.escapeKeyTriggersCloseButton = true;
     o.useNativeTitleBar = true;
     o.resizable = false;
-    o.launchAsync();
+    dialogs::launch(o, this);
 }
 
 void MainComponent::closeBounceWindow() {

@@ -1,9 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Gabriele Arcangelo Scalici (Phobos Instruments)
 // SPDX-License-Identifier: AGPL-3.0-only
 #pragma once
+#include <algorithm>
 #include <cmath>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "core/packs/PackRegistry.h"
 #include "core/params/Randomize.h"
@@ -132,6 +134,36 @@ inline void resetParam(BrickHost& host, const std::string& name, const std::stri
         host.noteNodeRolled(name);
         return;
     }
+}
+
+inline bool resetsToDefault(const ParamDesc& d) {
+    return !d.isText && !d.defRandom;
+}
+
+inline bool nodeHasDefaults(BrickHost& host, const std::string& name) {
+    const auto* cm = host.model().byName(name);
+    if (cm == nullptr) return false;
+    const auto& schema = schemaFor(cm->classRaw);
+    return std::any_of(schema.begin(), schema.end(), resetsToDefault);
+}
+
+inline void resetNode(BrickHost& host, const std::string& name) {
+    const auto* cm = host.model().byName(name);
+    if (cm == nullptr) return;
+    std::vector<const ParamDesc*> moved;
+    for (const auto& d : schemaFor(cm->classRaw)) {
+        if (!resetsToDefault(d)) continue;
+        const bool atDefault = host.liveParamValue(name, d.name) == d.def
+                               && (!d.isRange || host.liveParamMax(name, d.name) == d.defMax);
+        if (!atDefault) moved.push_back(&d);
+    }
+    if (moved.empty()) return;
+    host.pushParamStep();
+    for (const auto* d : moved) {
+        if (d->isRange) host.setParamRange(name, d->name, d->def, d->defMax);
+        else host.setParam(name, d->name, d->def);
+    }
+    host.noteNodeRolled(name);
 }
 
 inline std::vector<rollscope::Candidate> rollCandidates(BrickHost& host) {

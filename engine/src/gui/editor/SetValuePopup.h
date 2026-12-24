@@ -140,6 +140,12 @@ public:
         return entered();
     }
 
+    void applyForTest(const juce::String& typed) {
+        box1_.clear();
+        box1_.insertTextAtCaret(typed);
+        apply();
+    }
+
     void parentHierarchyChanged() override {
         juce::MessageManager::callAsync(
             [safe = juce::Component::SafePointer<SetValuePopup>(this)] {

@@ -6,7 +6,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Source-SHA256: "
-"1a0201b852e420d9efc2bb6c23cc3f30190a6aea0a43dc7bcf23b7101c7ec412\n"
+"50bc43b2d388f1c18ea0682a7bf8ef167e614203aabb70810d1786f57d85d2ad\n"
 "Report-Msgid-Bugs-To: \n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
@@ -14,7 +14,7 @@ msgstr ""
 "X-Generator: Translate Toolkit 3.20.0\n"
 "Language: it\n"
 "X-Template-SHA256: "
-"1a0201b852e420d9efc2bb6c23cc3f30190a6aea0a43dc7bcf23b7101c7ec412\n"
+"50bc43b2d388f1c18ea0682a7bf8ef167e614203aabb70810d1786f57d85d2ad\n"
 "X-Language-Name: Italiano\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
@@ -84,6 +84,14 @@ msgstr ""
 "Una riga della timeline che suona le sue clip audio e registra take di ciò "
 "che le arriva."
 
+#: packs/humus/organisms/Binaural/organism.json
+msgctxt "organism.Binaural.blurb"
+msgid "Lowers the left ear and raises the right by half the Spread, so on headphones any sound beats at exactly that many hertz, and pulses when heard in mono."
+msgstr ""
+"Abbassa l'orecchio sinistro e alza il destro di metà dello Spread, così in "
+"cuffia qualsiasi suono batte esattamente a quel numero di hertz, e pulsa "
+"quando lo ascolti in mono."
+
 #: packs/humus/organisms/Board/organism.json
 msgctxt "organism.Board.blurb"
 msgid "A microcontroller on a serial cable: its inputs arrive as control, its pins follow yours."
@@ -104,6 +112,14 @@ msgid "Audio in, MIDI notes out: a pitch tracker that hears a line or a chord as
 msgstr ""
 "Audio in ingresso, note MIDI in uscita: un rilevatore di intonazione che "
 "sente una melodia o un accordo mentre suoni."
+
+#: packs/humus/organisms/Director/organism.json
+msgctxt "organism.Director.blurb"
+msgid "A cue list you play live: each cue sets or glides any controls in the patch, fired by GO, its own button or a note."
+msgstr ""
+"Una lista di cue da suonare dal vivo: ogni cue imposta, di colpo o "
+"gradualmente, qualsiasi controllo della patch, e parte con GO, con il suo "
+"pulsante o con una nota."
 
 #: packs/humus/organisms/Halogen/organism.json
 msgctxt "organism.Halogen.blurb"
@@ -144,6 +160,11 @@ msgid "An oscilloscope with a glowing trace: the wave standing still, or left dr
 msgstr ""
 "Un oscilloscopio con una traccia luminosa: l'onda ferma, o il canale "
 "sinistro disegnato contro il destro."
+
+#: packs/humus/organisms/Setlist/organism.json
+msgctxt "organism.Setlist.blurb"
+msgid "Rows of parts launched on the bar from the faceplate or a pad grid, each part at its own tempo, with the whole patch able to glide to each row's tempo."
+msgstr "Righe di parti lanciate sulla battuta dal pannello o da una griglia di pad, ogni parte al suo tempo, con tutta la patch che può scivolare al tempo di ogni riga."
 
 #: packs/humus/organisms/Spark/organism.json
 msgctxt "organism.Spark.blurb"

@@ -3,6 +3,7 @@
 #pragma once
 #include <algorithm>
 #include <cmath>
+#include <functional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -23,6 +24,12 @@ struct ControlShape {
     double threshold = 0.5;
     bool logScale = false;
 
+    bool operator==(const ControlShape& o) const {
+        return type == o.type && button == o.button && fader == o.fader && encoder == o.encoder
+               && step == o.step && smoothing == o.smoothing && curve == o.curve && inverted == o.inverted
+               && threshold == o.threshold && logScale == o.logScale;
+    }
+    bool operator!=(const ControlShape& o) const { return !(*this == o); }
     bool isButton() const { return type == ControlType::Button; }
     bool isEncoder() const { return type == ControlType::Encoder; }
     bool isFader() const { return type == ControlType::Fader; }
@@ -48,6 +55,8 @@ struct ControlShape {
         return curve.back().second;
     }
 };
+
+using CurrentValueFn = std::function<double(const std::string&, const std::string&)>;
 
 struct ControlShapeState {
     double smoothed = -1.0;
@@ -179,6 +188,22 @@ inline double rangeToShaped(const ControlShape& s, double min, double max, doubl
     if (s.logScale && min > 0.0 && max > 0.0 && value > 0.0 && std::abs(max - min) > 1e-12)
         return std::log(value / min) / std::log(max / min);
     return std::abs(max - min) > 1e-12 ? (value - min) / (max - min) : 0.0;
+}
+
+inline bool togglePressStarts(const ControlShape& s, const ControlShapeState& st, double t) {
+    if (!s.isButton() || s.button != ButtonMode::Toggle) return false;
+    const bool pressed = (t > s.threshold) != s.inverted;
+    const bool wasPressed = st.lastOut >= 0.0 && st.wasAbove != s.inverted;
+    return pressed && !wasPressed;
+}
+
+template <typename MapEntry>
+void toggleFromCurrent(MapEntry& e, double t, const CurrentValueFn& currentOf) {
+    if (!currentOf || !togglePressStarts(e.shape, e.state, t)) return;
+    const double current = currentOf(e.organism, e.param);
+    if (std::isnan(current)) return;
+    e.state.lastOut = -1.0;
+    seedToggle(e.shape, e.state, rangeToShaped(e.shape, e.min, e.max, current));
 }
 
 inline ControlUpdate controlUpdate(const std::string& organism, const std::string& param,

@@ -3,6 +3,7 @@
 #pragma once
 #include <memory>
 #include <string>
+#include <vector>
 
 #include <juce_audio_formats/juce_audio_formats.h>
 #include <juce_gui_basics/juce_gui_basics.h>
@@ -15,6 +16,8 @@
 #include "gui/editor/juce/JuceMediaLibrary.h"
 #include "gui/host/BrickHost.h"
 #include "gui/host/EngineHostClips.h"
+#include "gui/integrations/CommandMenu.h"
+#include "gui/integrations/GetMenu.h"
 #include "gui/style/DropBadge.h"
 #include "gui/style/IconButton.h"
 #include "gui/style/LookAndFeel.h"
@@ -27,6 +30,10 @@ class SoundFileSlot : public juce::Component,
                       public juce::FileDragAndDropTarget,
                       public juce::DragAndDropTarget {
 public:
+    static constexpr int kAddToLibrary = 1;
+    static constexpr int kFirstGetItem = 100;
+    static constexpr int kFirstCommandItem = 1000;
+
     SoundFileSlot(BrickHost& host, std::string organism, std::string param,
                   std::string wildcard = {}, std::string title = {},
                   std::string kind = {}, bool saving = false)
@@ -78,24 +85,42 @@ public:
 
     void mouseDown(const juce::MouseEvent& e) override {
         if (!e.mods.isPopupMenu()) return;
-        const juce::String cur = juce::String::fromUTF8(files::stripScheme(slot_.raw()).c_str());
-        if (cur.isEmpty() || !juce::File(cur).existsAsFile()) return;
-        const juce::File f(cur);
-        if (f.isAChildOf(library::root())) return;
+        const auto addable = fileToAdd();
+        const bool gets = !slot_.saving();
+        const auto get = integrations::slotGetOffer(host_, name_, slot_.param(), gets && slot_.takesSound(),
+                                                    gets && slot_.takesVideo());
+        std::vector<std::string> kinds;
+        if (gets && slot_.takesSound()) kinds.push_back("sound");
+        if (gets && slot_.takesVideo()) kinds.push_back("video");
+        const auto commands = integrations::slotCommandOffer(host_, name_, slot_.param(), kinds);
         juce::PopupMenu m;
-        m.addItem(1, tr("sound-file-slot.add-to-library", "Add to Library"));
-        m.showMenuAsync(juce::PopupMenu::Options(), [this, f](int r) {
-            if (r != 1) return;
-            const auto dir = kindDir();
-            dir.createDirectory();
-            auto target = dir.getChildFile(f.getFileName());
-            if (target.existsAsFile() && target.getSize() != f.getSize())
-                target = target.getNonexistentSibling();
-            if (target.existsAsFile() || f.copyFileTo(target)) {
-                slot_.take(target.getFullPathName().toStdString());
-                refresh();
-            }
+        if (addable != juce::File()) m.addItem(kAddToLibrary, tr("sound-file-slot.add-to-library", "Add to Library"));
+        integrations::addGetItems(m, get, kFirstGetItem);
+        integrations::addCommandItems(m, commands, kFirstCommandItem);
+        if (m.getNumItems() == 0) return;
+        m.showMenuAsync(juce::PopupMenu::Options(), [this, addable, get, commands](int r) {
+            if (r == kAddToLibrary) addToLibrary(addable);
+            else if (!integrations::runGetItem(host_, get, r, kFirstGetItem, getScreenBounds()))
+                integrations::runCommandItem(host_, commands, r, kFirstCommandItem, getScreenBounds());
         });
+    }
+
+    juce::File fileToAdd() const {
+        const juce::String cur = juce::String::fromUTF8(files::stripScheme(slot_.raw()).c_str());
+        if (cur.isEmpty() || !juce::File(cur).existsAsFile()) return {};
+        const juce::File f(cur);
+        return f.isAChildOf(library::root()) ? juce::File() : f;
+    }
+
+    void addToLibrary(const juce::File& f) {
+        const auto dir = kindDir();
+        dir.createDirectory();
+        auto target = dir.getChildFile(f.getFileName());
+        if (target.existsAsFile() && target.getSize() != f.getSize()) target = target.getNonexistentSibling();
+        if (target.existsAsFile() || f.copyFileTo(target)) {
+            slot_.take(target.getFullPathName().toStdString());
+            refresh();
+        }
     }
 
     void mouseDrag(const juce::MouseEvent& e) override {

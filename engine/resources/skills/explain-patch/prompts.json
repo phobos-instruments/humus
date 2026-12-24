@@ -1,0 +1,57 @@
+{
+  "about": "Prompts this skill should handle: each one routes to it (assistant-skill-turn) and hum_assistant_eval --skill-prompts runs them on the suite's fixtures.",
+  "prompts": [
+    {
+      "id": "silent",
+      "split": "dev",
+      "fixture": "beat",
+      "ask": "why is the bass silent?",
+      "checks": [
+        {
+          "unchanged": true
+        },
+        {
+          "reply_any": [
+            "bass",
+            "acid"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "what",
+      "split": "dev",
+      "fixture": "beat",
+      "ask": "what does this patch do",
+      "checks": [
+        {
+          "unchanged": true
+        },
+        {
+          "reply_any": [
+            "kick",
+            "bass",
+            "hat"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "filter",
+      "split": "held",
+      "fixture": "beat",
+      "ask": "how does the filter work on the bass",
+      "checks": [
+        {
+          "unchanged": true
+        },
+        {
+          "reply_any": [
+            "cutoff",
+            "filter"
+          ]
+        }
+      ]
+    }
+  ]
+}

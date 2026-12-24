@@ -67,12 +67,12 @@ public:
         const auto abs = strip_.absoluteStep();
         const int cur = abs < 0 ? -1 : (int) (abs % steps);
         const auto lap = abs < 0 ? 0 : abs - abs % steps;
-        const int mute = strip_.mask();
+        const auto mute = strip_.mask();
         for (int k = 0; k < steps; ++k) {
             auto cell = juce::Rectangle<float>(r.getX() + k * cellW, r.getY(),
                                                cellW - 2.0f, r.getHeight());
             const bool rests = abs >= 0 && strip_.rests(lap + k);
-            if (((mute >> k) & 1) != 0) {
+            if (((mute >> k) & 1u) != 0) {
                 g.setColour(Palette::background.darker(0.7f));
                 g.fillRoundedRectangle(cell, 2.0f);
                 g.setColour(Palette::panel);
@@ -95,7 +95,7 @@ public:
                 g.setColour(Palette::border);
                 g.drawRoundedRectangle(cell.reduced(0.5f), 2.0f, 1.0f);
             }
-            if (((mute >> k) & 1) == 0) stepgrid::paintChanceTag(g, cell.withTrimmedTop(1.0f), strip_.chance(k), Palette::textDim);
+            if (((mute >> k) & 1u) == 0) stepgrid::paintChanceTag(g, cell.withTrimmedTop(1.0f), strip_.chance(k), Palette::textDim);
         }
         if (chanceCell_ >= 0) {
             const auto held = juce::Rectangle<float>(r.getX() + chanceCell_ * cellW, r.getY(), cellW - 2.0f, r.getHeight());

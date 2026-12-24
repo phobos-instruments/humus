@@ -67,6 +67,12 @@ public:
         stamp = touchStamp_.load(std::memory_order_acquire);
         return touched_.load(std::memory_order_relaxed);
     }
+    std::string paramLabel(int index) const override;
+    std::string paramText(int index) const override {
+        const auto& ps = instance_->getParameters();
+        return index >= 0 && index < ps.size() ? ps[index]->getCurrentValueAsText().trim().toStdString() : std::string();
+    }
+    unsigned labelStamp() const override { return labelStamp_.load(std::memory_order_acquire); }
 
 private:
     struct TransportPlayHead : juce::AudioPlayHead {
@@ -115,6 +121,19 @@ private:
     std::atomic<unsigned> touchStamp_{0};
     TouchListener touchListener_{*this};
     std::vector<float> lastSentParams_;
+
+    struct InfoListener : juce::AudioProcessorListener {
+        explicit InfoListener(HostedPlugin& owner) : owner_(owner) {}
+        void audioProcessorParameterChanged(juce::AudioProcessor*, int, float) override {}
+        void audioProcessorChanged(juce::AudioProcessor*, const ChangeDetails& details) override {
+            if (details.parameterInfoChanged) owner_.namesMoved();
+        }
+        HostedPlugin& owner_;
+    };
+    void namesMoved() { labelStamp_.fetch_add(1, std::memory_order_release); }
+    std::vector<std::string> bornNames_;
+    std::atomic<unsigned> labelStamp_{0};
+    InfoListener infoListener_{*this};
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(HostedPlugin)
 };

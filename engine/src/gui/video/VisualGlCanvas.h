@@ -9,6 +9,7 @@
 #include <set>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <juce_gui_basics/juce_gui_basics.h>
@@ -23,7 +24,9 @@
 
 #include "gui/style/Colours.h"
 #include "gui/video/SceneAssemble.h"
+#include "gui/video/ProgramShelf.h"
 #include "gui/video/SceneCompile.h"
+#include "gui/video/UniformShapes.h"
 #include "gui/video/VideoPreviewStore.h"
 #include "gui/video/VisualPlan.h"
 #include "gui/common/Localisation.h"
@@ -49,8 +52,12 @@ public:
     }
 
     void setPaused(bool paused);
+    void setRenderLines(int lines) { renderLines_.store(lines); }
+    std::pair<int, int> drawnSizeForTest() const { return {drawnW_.load(), drawnH_.load()}; }
 
     void pump() { ctx_.triggerRepaint(); }
+    void releaseContext() { ctx_.detach(); }
+    void resumeContext() { ctx_.attachTo(*this); }
 
     void requestGrab(int w, int h);
 
@@ -104,6 +111,7 @@ public:
     void setStoreScope(std::string scope) { storeScope_ = std::move(scope); }
 
     unsigned renderCount() const { return renders_.load(); }
+    unsigned compileCount() const { return compiles_.load(); }
 
     void setPreviewSize(int w, int h);
 
@@ -123,13 +131,25 @@ private:
         visual::SceneSpec compiled;
         juce::String error;
         std::vector<HealedUniform> healed;
+        std::map<std::string, UniformShape> shapes;
         struct Feedback { unsigned int tex[2] = {0, 0}; int cur = 0; };
         std::vector<Feedback> feedback;
         std::vector<std::unique_ptr<juce::OpenGLTexture>> imageTex;
         unsigned int under = 0;
         unsigned int finalTex = 0;
         int texW = 0, texH = 0;
+        int framesDrawn = 0;
+        bool built = false;
     };
+
+    struct BuiltScene {
+        std::unique_ptr<juce::OpenGLShaderProgram> program;
+        juce::String error;
+        std::vector<HealedUniform> healed;
+        std::map<std::string, UniformShape> shapes;
+    };
+
+    BuiltScene buildScene(const visual::SceneSpec& spec);
 
     static constexpr int kUnderUnit = 3;
     static constexpr int kFeedbackUnit0 = 4;
@@ -169,7 +189,7 @@ private:
 
     void uploadCompressedDeck(DeckTex& dt, const VideoLayer::Frame& f);
 
-    void renderDeck(const visual::Step& s);
+    void renderDeck(const visual::Step& s, int w, int h);
 
     void renderMix(const visual::Step& s);
 
@@ -186,11 +206,14 @@ private:
         deckYCoCgProgram_, layerProgram_,
         mixProgram_, fxProgram_, presentProgram_;
     std::map<std::string, SceneProg> scenePrograms_;
+    ProgramShelf<BuiltScene> shelf_;
+    std::atomic<unsigned> compiles_{0};
     std::map<std::string, DeckTex> deckTex_;
     struct FlashState { unsigned count = 0; double startMs = 0.0; bool seen = false; };
     std::map<std::string, FlashState> flashes_;
     std::vector<Fbo> fbos_;
     int fboW_ = 0, fboH_ = 0;
+    unsigned int vao_ = 0;
     unsigned int quad_ = 0, texWave_ = 0, texFft_ = 0, texBlack_ = 0, texLut_ = 0;
     std::shared_ptr<const lut::Cube> lutShown_;
     unsigned int passFbo_ = 0;
@@ -204,6 +227,8 @@ private:
     int previewTick_ = 0;
 
     bool paused_ = false;
+    std::atomic<int> renderLines_{0};
+    std::atomic<int> drawnW_{0}, drawnH_{0};
 
     juce::SpinLock lock_;
     std::shared_ptr<const visual::Plan> plan_;

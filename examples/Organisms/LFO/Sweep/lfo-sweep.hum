@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<humus-document version="1">
+  <patch>
+    <clock tempo="90.0" loop-start="0.0" loop-end="0.0" loop-enabled="0"/>
+    <contraption class="SoundOut" name="SoundOut">
+      <properties>
+        <property index="0" name="Channel">
+          <int>1</int>
+        </property>
+        <property index="1" name="Gain">
+          <double>1</double>
+        </property>
+        <property index="2" name="DcGuard">
+          <bool>1</bool>
+        </property>
+      </properties>
+      <presets current-preset-dirty="0"/>
+      <modulation-sources/>
+    </contraption>
+    <contraption class="ClockPseudoSP" name="Clock">
+      <properties/>
+      <presets current-preset-dirty="0"/>
+      <modulation-sources/>
+    </contraption>
+    <contraption class="Substrate" name="Pad">
+      <properties>
+        <property index="0" name="Drone">
+          <bool>0</bool>
+        </property>
+        <property index="1" name="Note">
+          <int>36</int>
+        </property>
+        <property index="2" name="Layers">
+          <int>2</int>
+        </property>
+        <property index="3" name="Interval">
+          <double>12</double>
+        </property>
+        <property index="4" name="Spread">
+          <double>12</double>
+        </property>
+        <property index="5" name="Motion">
+          <double>0.5</double>
+        </property>
+        <property index="6" name="Cutoff">
+          <double>1400</double>
+        </property>
+        <property index="7" name="Attack">
+          <double>1200</double>
+        </property>
+        <property index="8" name="Release">
+          <double>2500</double>
+        </property>
+        <property index="9" name="Level">
+          <double>0.75</double>
+        </property>
+        <property index="10" name="BendRange">
+          <int>2</int>
+        </property>
+        <property index="11" name="Mode">
+          <enum>2</enum>
+        </property>
+        <property index="-1" name="Pattern">
+          <pattern duration="768" matrix-resolution="1/16">
+            <pattern-channel channel-type="time-signatures">
+              <time-signature-timepoints>0&#9;4&#9;|&#9;4
+</time-signature-timepoints>
+            </pattern-channel>
+            <pattern-channel channel-type="note-events" start="0" length="1536" loop="1" clip-id="1">0 45 360 90
+0 52 360 85
+0 59 360 80
+0 60 360 80
+384 41 360 90
+384 48 360 85
+384 52 360 80
+384 57 360 80
+768 48 360 90
+768 55 360 85
+768 59 360 80
+768 64 360 80
+1152 43 360 90
+1152 50 360 85
+1152 52 360 80
+1152 59 360 80
+</pattern-channel>
+          </pattern>
+        </property>
+      </properties>
+      <presets current-preset-dirty="1" current-preset-name="Fifths" current-preset-source="shipped"/>
+      <modulation-sources>
+        <property-sources property-name="Cutoff" property-index="6">
+          <mod-controller source-organism="Sweep" source-value="wave" map-minimum="250.0"
+                          map-maximum="3500.0" control-type="fader"/>
+        </property-sources>
+      </modulation-sources>
+    </contraption>
+    <contraption class="LFO" name="Sweep">
+      <properties>
+        <property index="0" name="Rate">
+          <double>1</double>
+        </property>
+        <property index="1" name="Waveform">
+          <enum>0</enum>
+        </property>
+        <property index="2" name="Amplitude">
+          <double>1</double>
+        </property>
+        <property index="3" name="Offset">
+          <double>0</double>
+        </property>
+        <property index="4" name="Sync">
+          <bool>1</bool>
+        </property>
+        <property index="5" name="SyncBeats">
+          <double>8</double>
+        </property>
+        <property index="6" name="Function">
+          <double>0</double>
+        </property>
+        <property index="7" name="FunctionKind">
+          <enum>0</enum>
+        </property>
+        <property index="8" name="Formula">
+          <text>sin(tau*phase)</text>
+        </property>
+        <property index="9" name="Table">
+          <text></text>
+        </property>
+        <property index="10" name="X">
+          <double>0.5</double>
+        </property>
+        <property index="11" name="Y">
+          <double>0.5</double>
+        </property>
+        <property index="12" name="Z">
+          <double>0.5</double>
+        </property>
+        <property index="13" name="W">
+          <double>0.5</double>
+        </property>
+        <property index="14" name="Position">
+          <double>0</double>
+        </property>
+      </properties>
+      <presets current-preset-dirty="1"/>
+      <modulation-sources/>
+    </contraption>
+    <audio-connection from="Pad" from-outlet="0" to="SoundOut" to-inlet="0"/>
+    <audio-connection from="Pad" from-outlet="1" to="SoundOut" to-inlet="1"/>
+  </patch>
+  <contraption-views>
+    <contraption-view contraption-name="SoundOut" patcher-x="361" patcher-y="212"/>
+    <contraption-view contraption-name="Clock" patcher-x="40" patcher-y="40"/>
+    <contraption-view contraption-name="Pad" patcher-x="361" patcher-y="126"/>
+    <contraption-view contraption-name="Sweep" patcher-x="361" patcher-y="40"/>
+  </contraption-views>
+  <automation-views/>
+  <performance-boxes/>
+  <annotations>
+    <note id="note-1" x="560" y="40" w="320" size="title">Filter sweep</note>
+    <note id="note-2" x="560" y="100" w="360" card="1">Press play, then open Pad.
+Sweep is an LFO locked to the tempo: one slow sine every two bars opens the Pad's Cutoff from 250 to 3500 Hz and closes it again, once for each chord.
+Try: set Sweep's Waveform to S&amp;H for a new brightness every two bars, or SQR for a hard open and shut.
+Try: set SyncBeats to 1 for a sweep on every beat.</note>
+  </annotations>
+</humus-document>

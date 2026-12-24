@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<humus-document version="1">
+  <patch>
+    <clock tempo="100.0" loop-start="0.0" loop-end="0.0" loop-enabled="0"/>
+    <contraption class="SoundOut" name="SoundOut">
+      <properties>
+        <property index="0" name="Channel">
+          <int>1</int>
+        </property>
+        <property index="1" name="Gain">
+          <double>1</double>
+        </property>
+        <property index="2" name="DcGuard">
+          <bool>1</bool>
+        </property>
+      </properties>
+      <presets current-preset-dirty="0"/>
+      <modulation-sources/>
+    </contraption>
+    <contraption class="ClockPseudoSP" name="Clock">
+      <properties/>
+      <presets current-preset-dirty="0"/>
+      <modulation-sources/>
+    </contraption>
+    <contraption class="Math" name="Voice">
+      <properties>
+        <property index="0" name="Expression">
+          <text>harm(freq, 1 + x*15, y*2) * vel * env(gate, 0.005 + z*0.1, 0.3) * 0.5</text>
+        </property>
+        <property index="1" name="X">
+          <double>0.6</double>
+        </property>
+        <property index="2" name="Y">
+          <double>0.5</double>
+        </property>
+        <property index="3" name="Z">
+          <double>0.1</double>
+        </property>
+        <property index="4" name="W">
+          <double>0.5</double>
+        </property>
+        <property index="5" name="Auto">
+          <bool>0</bool>
+        </property>
+        <property index="6" name="Freq">
+          <double>220</double>
+        </property>
+        <property index="7" name="Vars">
+          <double>0</double>
+        </property>
+        <property index="-1" name="Pattern">
+          <pattern duration="768" matrix-resolution="1/16">
+            <pattern-channel channel-type="time-signatures">
+              <time-signature-timepoints>0&#9;4&#9;|&#9;4
+</time-signature-timepoints>
+            </pattern-channel>
+            <pattern-channel channel-type="note-events" start="0" length="768" loop="1" clip-id="1">0 60 43 100
+48 63 22 85
+72 67 22 90
+96 70 43 100
+144 67 43 85
+192 65 67 95
+264 63 22 80
+288 60 86 90
+384 55 43 95
+432 58 22 80
+456 60 22 85
+480 63 43 95
+528 65 43 85
+576 67 134 100
+</pattern-channel>
+          </pattern>
+        </property>
+      </properties>
+      <presets current-preset-dirty="0" current-preset-name="Harmonics" current-preset-source="shipped"/>
+      <modulation-sources>
+        <property-sources property-name="X" property-index="1">
+          <mod-controller source-organism="Drift" source-value="out" map-minimum="0.1"
+                          map-maximum="0.9" control-type="fader"/>
+        </property-sources>
+      </modulation-sources>
+    </contraption>
+    <contraption class="Math" name="Drift">
+      <properties>
+        <property index="0" name="Expression">
+          <text>walk := walk*(1 - (1 + x)*rate*dt/2) + sqrt(3*(1 + x)*rate*dt)*noise(); soft := soft + (walk - soft)*20*rate*dt; tanh((0.5 + 0.7*x)*soft)</text>
+        </property>
+        <property index="1" name="X">
+          <double>0.5</double>
+        </property>
+        <property index="2" name="Y">
+          <double>0.5</double>
+        </property>
+        <property index="3" name="Z">
+          <double>0.5</double>
+        </property>
+        <property index="4" name="W">
+          <double>0.5</double>
+        </property>
+        <property index="5" name="Auto">
+          <bool>1</bool>
+        </property>
+        <property index="6" name="Freq">
+          <double>220</double>
+        </property>
+        <property index="7" name="Vars">
+          <double>0</double>
+        </property>
+      </properties>
+      <presets current-preset-dirty="0" current-preset-name="Wander" current-preset-source="shipped"/>
+      <modulation-sources/>
+    </contraption>
+    <audio-connection from="Voice" from-outlet="0" to="SoundOut" to-inlet="0"/>
+    <audio-connection from="Voice" from-outlet="1" to="SoundOut" to-inlet="1"/>
+  </patch>
+  <contraption-views>
+    <contraption-view contraption-name="SoundOut" patcher-x="310" patcher-y="212"/>
+    <contraption-view contraption-name="Clock" patcher-x="40" patcher-y="40"/>
+    <contraption-view contraption-name="Voice" patcher-x="310" patcher-y="126"/>
+    <contraption-view contraption-name="Drift" patcher-x="310" patcher-y="40"/>
+  </contraption-views>
+  <automation-views/>
+  <performance-boxes/>
+  <annotations>
+    <note id="note-1" x="540" y="40" w="320" size="title">Formula voice</note>
+    <note id="note-2" x="540" y="100" w="380" card="1">Press play, then open Voice.
+Voice is a Math playing the melody from one line of formula: harm() stacks harmonics on each note, X sets how many and Y tilts them darker or brighter.
+Drift is a Math too, on the Wander preset: it roams like a hand on a knob and moves Voice's X, so each pass of the melody has its own colour.
+Try: change Voice's formula to harm(freq, 3, 0) * vel * env(gate, 0.005, 0.3) * 0.5 for a soft organ.
+Try: delete the cord from Drift and set X by hand, or raise Drift's X for a wilder hand.</note>
+  </annotations>
+</humus-document>

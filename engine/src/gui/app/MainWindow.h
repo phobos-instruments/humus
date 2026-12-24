@@ -7,6 +7,7 @@
 #include "core/app/WindowGeometry.h"
 #include "gui/app/AppSettings.h"
 #include "gui/app/MainComponent.h"
+#include "gui/common/Dialogs.h"
 #include "gui/common/Localisation.h"
 
 namespace hum {
@@ -19,6 +20,7 @@ public:
         : juce::DocumentWindow(tr("main.untitled", "Untitled") + "  -  Humus",
                                juce::Colours::black,
                                juce::DocumentWindow::allButtons) {
+        setComponentID(dialogs::kMainWindowId);
         setUsingNativeTitleBar(true);
         setContentOwned(new MainComponent(), true);
         setResizable(true, true);

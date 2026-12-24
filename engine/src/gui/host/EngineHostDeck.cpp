@@ -231,22 +231,25 @@ const BeatTrigger kBeatLoops[] = {
     {"BeatLoop_1", 1.0}, {"BeatLoop_4", 4.0}, {"BeatLoop_8", 8.0},
 };
 
-const BeatTrigger kRolls[] = {
-    {"Roll_1_8", 0.125}, {"Roll_1_4", 0.25}, {"Roll_1_2", 0.5}, {"Roll_1", 1.0},
-};
-
 }
 
 bool DeckHost::fireTrigger(const std::string& name, const std::string& param, double value) {
     if (audio_.graph() == nullptr) return false;
     if (dynamic_cast<DeckControl*>(audio_.graph()->find(name)) == nullptr) return false;
 
-    for (const auto& r : kRolls) {
-        if (param != r.param) continue;
-        const auto p = schemaParams();
-        if (value >= 0.5) beginLoopRoll(name, p, r.beats);
-        else endLoopRoll(name, p);
+    if (const int pad = RollPads::padOf(param); pad >= 0) {
+        auto& pads = rollPads_[name];
+        const int was = pads.active();
+        pads.press(pad, value >= 0.5, host_.liveParamValue(name, RollPads::kLatchParam) >= 0.5);
+        playRollPad(name, was);
         return true;
+    }
+    if (param == RollPads::kLatchParam) {
+        auto& pads = rollPads_[name];
+        const int was = pads.active();
+        pads.setLatch(value >= 0.5);
+        playRollPad(name, was);
+        return false;
     }
     for (const auto& b : kBends) {
         if (param != b.param) continue;
@@ -295,6 +298,17 @@ bool DeckHost::fireTrigger(const std::string& name, const std::string& param, do
     return false;
 }
 
+void DeckHost::playRollPad(const std::string& name, int was) {
+    const auto& pads = rollPads_[name];
+    if (pads.active() == was) return;
+    const auto p = schemaParams();
+    if (pads.active() < 0) endLoopRoll(name, p);
+    else beginLoopRoll(name, p, pads.beats());
+}
+int DeckHost::rollingPad(const std::string& name) const {
+    const auto it = rollPads_.find(name);
+    return it == rollPads_.end() ? -1 : it->second.active();
+}
 void DeckHost::beginLoopRoll(const std::string& name, const DeckParams& p, double beats) {
     LiveControlHold live(doc_);
     setBeatLoop(name, p, beats);

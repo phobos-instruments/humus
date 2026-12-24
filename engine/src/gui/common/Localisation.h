@@ -61,4 +61,8 @@ inline juce::String trn(const char* key, const char* one, const char* other, lon
     return juce::String::fromUTF8(trFilled(text, args, &count).c_str());
 }
 
+inline juce::String capitalised(const juce::String& text) {
+    return text.substring(0, 1).toUpperCase() + text.substring(1);
+}
+
 }

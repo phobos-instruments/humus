@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #pragma once
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include <string>
 
@@ -34,6 +35,10 @@ struct Setup {
     bool showsValueInLabel = false;
     int meterChannel = -1;
     bool centreFill = false;
+    bool precise = false;
+    bool shown = false;
+    double shownLo = 0.0, shownHi = 1.0;
+    bool shownWhole = false;
     ControlArt art;
 };
 
@@ -76,6 +81,16 @@ inline Setup setupFor(const LayoutSpec::Control& control, const std::string& org
     s.showsValueInLabel = shown == "1" || shown == "true";
     const auto centre = control.extraOr("centre-fill");
     s.centreFill = centre == "1" || centre == "true";
+    const auto precise = control.extraOr("precise");
+    s.precise = precise == "1" || precise == "true";
+    if (const auto range = control.extraOr("shown-range"); !range.empty()) {
+        char* rest = nullptr;
+        s.shownLo = std::strtod(range.c_str(), &rest);
+        s.shownHi = rest != nullptr && *rest == ',' ? std::strtod(rest + 1, nullptr) : s.shownLo;
+        s.shown = true;
+        const auto whole = control.extraOr("shown-whole");
+        s.shownWhole = whole == "1" || whole == "true";
+    }
     if (const auto meter = control.extraOr("meter"); !meter.empty())
         s.meterChannel = std::atoi(meter.c_str());
     for (const auto& d : schemaFor(className))
@@ -97,7 +112,20 @@ inline double liveValueOf(ModelHost& host, const Setup& setup) {
     return host.liveParamValue(setup.organism, setup.param);
 }
 
+inline double shownValue(const Setup& setup, double value) {
+    const double unit = setup.hi == setup.lo ? 0.0 : (value - setup.lo) / (setup.hi - setup.lo);
+    const double v = setup.shownLo + unit * (setup.shownHi - setup.shownLo);
+    return setup.shownWhole ? std::round(v) : v;
+}
+
+inline double valueShown(const Setup& setup, double shownAs) {
+    const double span = setup.shownHi - setup.shownLo;
+    const double unit = span == 0.0 ? 0.0 : (shownAs - setup.shownLo) / span;
+    return setup.lo + std::clamp(unit, 0.0, 1.0) * (setup.hi - setup.lo);
+}
+
 inline std::string textOf(const Setup& setup, double value) {
+    if (setup.shown) return smartValueText(shownValue(setup, value));
     return setup.unit == Unit::None ? smartValueText(value)
                                     : unitText(setup.unit, value, setup.lo, setup.hi);
 }

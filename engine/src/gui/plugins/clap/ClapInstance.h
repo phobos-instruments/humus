@@ -59,6 +59,7 @@ private:
     static BusesProperties busesFor(const PortLayout& ports);
     void buildParameters();
     void refreshParameterValues();
+    bool refreshParameterNames();
     void activate();
     void deactivate();
     void flushOnMessageThread();

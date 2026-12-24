@@ -65,3 +65,11 @@ elseif(NOT HUM_FFMPEG_FOUND AND NOT APPLE AND NOT WIN32)
     "libswresample-dev): VideoPlayer will play HAP videos only in this build, and "
     "no video will give up its sound.")
 endif()
+
+# Only FFmpeg reads an animated GIF, so a build without it does not offer one
+# as a video. hum_models holds that rule and is defined before this file runs.
+if(HUM_FFMPEG_FOUND)
+  target_compile_definitions(hum_models PRIVATE HUM_FFMPEG_READS_GIF=1)
+else()
+  target_compile_definitions(hum_models PRIVATE HUM_FFMPEG_READS_GIF=0)
+endif()

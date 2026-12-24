@@ -34,6 +34,11 @@ public:
         (void) param;
         return false;
     }
+    virtual bool isLearnTarget(const std::string& organism, const std::string& param) const {
+        (void) organism;
+        (void) param;
+        return false;
+    }
 
     virtual void editParam(const std::string& organism, const std::string& param, double value) = 0;
     virtual void beginParamDrag(const std::string& organism, const std::string& param) = 0;

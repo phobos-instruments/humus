@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Gabriele Arcangelo Scalici (Phobos Instruments)
 // SPDX-License-Identifier: AGPL-3.0-only
 #include <algorithm>
+#include <cstddef>
+#include <string>
+#include <vector>
 #include "gui/host/EngineHost.h"
 
 #include "core/params/ValueText.h"
@@ -43,24 +46,31 @@ bool EngineHost::socketShown(const std::string& name, const std::string& param) 
     return pins == nullptr || pins->controlInlet(param);
 }
 
+std::vector<std::string> EngineHost::controlInletParams(const std::string& name) const {
+    std::vector<std::string> out;
+    const auto* cm = model_.byName(name);
+    if (cm == nullptr) return out;
+    std::vector<std::string> driven;
+    for (const auto& e : mod_.map().entries())
+        if (e.organism == name && !isParamSource(e.value)) driven.push_back(e.param);
+    const auto isDriven = [&](const std::string& param) {
+        return std::find(driven.begin(), driven.end(), param) != driven.end();
+    };
+    for (const auto& d : schemaFor(cm->classRaw))
+        if (d.socket ? socketShown(name, d.name) : isDriven(d.name)) out.push_back(d.name);
+    return out;
+}
+
 int EngineHost::controlInletsOf(const std::string& name) const {
     if (pods::isPod(model_, name)) return (int) pods::controlPortRefs(model_, name, true).size();
-    const auto* cm = model_.byName(name);
-    if (cm == nullptr) return 0;
-    int n = 0;
-    for (const auto& d : schemaFor(cm->classRaw)) n += d.socket && socketShown(name, d.name) ? 1 : 0;
-    return n;
+    return (int) controlInletParams(name).size();
 }
 
 std::string EngineHost::controlInletParam(const std::string& name, int inlet) const {
     if (pods::isPod(model_, name))
         return inlet >= 0 && inlet < controlInletsOf(name) ? pods::kControlPortParam : std::string();
-    const auto* cm = model_.byName(name);
-    if (cm == nullptr) return {};
-    int n = 0;
-    for (const auto& d : schemaFor(cm->classRaw))
-        if (d.socket && socketShown(name, d.name) && n++ == inlet) return d.name;
-    return {};
+    const auto params = controlInletParams(name);
+    return inlet >= 0 && inlet < (int) params.size() ? params[(size_t) inlet] : std::string();
 }
 
 int EngineHost::controlOutletsOf(const std::string& name) {
@@ -125,7 +135,7 @@ std::vector<EngineHost::ControlCord> EngineHost::controlCordsInScope(const std::
         const std::string sn = s.kind == pods::Surface::Box ? s.box : c.src;
         const std::string dn = d.kind == pods::Surface::Box ? d.box : c.dst;
         if (sn == dn) continue;
-        out.push_back({sn, s.pin, dn, d.pin});
+        out.push_back({sn, s.pin, dn, d.pin, c.shape});
     }
     return out;
 }
@@ -165,6 +175,18 @@ void EngineHost::disconnectControl(const std::string& srcIn, int outletIn, const
     if (onTopologyChanged) onTopologyChanged();
 }
 
+std::vector<AssistantHost::ControlRoute> EngineHost::controlRoutes() {
+    std::vector<ControlRoute> out;
+    for (const auto& e : mod_.map().entries()) out.push_back({e.source, paramSourceName(e.value), e.organism, e.param, e.min, e.max});
+    return out;
+}
+
+std::vector<std::string> EngineHost::controlOutputNames(const std::string& name) {
+    std::vector<std::string> out;
+    for (int i = 0, n = controlOutletsOf(name); i < n; ++i) out.push_back(controlOutletValue(name, i));
+    return out;
+}
+
 std::vector<EngineHost::ControlCord> EngineHost::controlCords() {
     std::vector<ControlCord> out;
     for (const auto& e : mod_.map().entries()) {
@@ -177,7 +199,7 @@ std::vector<EngineHost::ControlCord> EngineHost::controlCords() {
         for (int i = 0, n = controlOutletsOf(e.source); i < n; ++i)
             if (controlOutletValue(e.source, i) == e.value) { srcOutlet = i; break; }
         if (srcOutlet < 0) continue;
-        out.push_back({e.source, srcOutlet, e.organism, dstInlet});
+        out.push_back({e.source, srcOutlet, e.organism, dstInlet, e.cord});
     }
     return out;
 }

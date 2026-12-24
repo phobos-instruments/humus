@@ -35,6 +35,8 @@ public:
     enum class VideoOffer { No, Also, Only };
 
     void offersVideos(VideoOffer m) { vids_ = m; }
+    bool takesSound() const { return vids_ != VideoOffer::Only; }
+    bool takesVideo() const { return vids_ != VideoOffer::No; }
 
     SoundSlotModel(ModelHost& host, MediaLibrary& media, std::string organism, std::string param, std::string patterns,
                    std::string title, std::string kind, bool saving)

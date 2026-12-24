@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Gabriele Arcangelo Scalici (Phobos Instruments)
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "gui/video/VisualGlCanvas.h"
+#include "gui/video/SceneErrorStore.h"
+#include "gui/video/UniformShapes.h"
 
 namespace hum {
 
@@ -14,6 +16,7 @@ void GlCanvas::releaseSceneTextures(SceneProg& sp) {
     if (sp.under != 0) { glDeleteTextures(1, &sp.under); sp.under = 0; }
     if (sp.finalTex != 0) { glDeleteTextures(1, &sp.finalTex); sp.finalTex = 0; }
     sp.texW = sp.texH = 0;
+    sp.framesDrawn = 0;
 }
 
 unsigned int GlCanvas::makeSceneTexture(int w, int h, bool floatFmt) {
@@ -60,6 +63,19 @@ void GlCanvas::ensureSceneTextures(SceneProg& sp, const visual::SceneSpec& spec,
     glBindFramebuffer(GL_FRAMEBUFFER, (GLuint) prevFbo);
 }
 
+GlCanvas::BuiltScene GlCanvas::buildScene(const visual::SceneSpec& spec) {
+    BuiltScene b;
+    if (spec.broken) return b;
+    compiles_.fetch_add(1);
+    const auto builtin = juce::String(humPreamble()) + builtinScene();
+    b.program = spec.fragment.isNotEmpty()
+                    ? compileScene(ctx_, spec.fragment, &b.error, nullptr, nullptr, &b.healed)
+                    : build(builtin.toRawUTF8(), &b.error);
+    if (b.program == nullptr && b.error.isEmpty()) b.error = "the scene did not compile";
+    if (b.program != nullptr) b.shapes = uniformShapes(b.program->getProgramID());
+    return b;
+}
+
 void GlCanvas::renderScene(const visual::Step& s, int w, int h, juce::String& firstError) {
     using namespace juce::gl;
     bool anyLayer = false;
@@ -91,18 +107,20 @@ void GlCanvas::renderScene(const visual::Step& s, int w, int h, juce::String& fi
     }
 
     auto& sp = scenePrograms_[s.node];
-    if (sp.program == nullptr || !(sp.compiled == s.scene)) {
-        juce::String err;
-        const auto builtin = juce::String(humPreamble()) + builtinScene();
+    if (!sp.built || !(sp.compiled == s.scene)) {
         releaseSceneTextures(sp);
-        sp.healed.clear();
-        sp.program = s.scene.fragment.isNotEmpty()
-                         ? compileScene(ctx_, s.scene.fragment, &err, nullptr,
-                                        nullptr, &sp.healed)
-                         : build(builtin.toRawUTF8(), &err);
-        if (sp.program == nullptr) sp.program = build(builtin.toRawUTF8(), nullptr);
+        if (sp.program != nullptr)
+            shelf_.keep(std::move(sp.compiled), {std::move(sp.program), sp.error, std::move(sp.healed), std::move(sp.shapes)});
+        auto built = shelf_.take(s.scene);
+        if (!built) built = buildScene(s.scene);
+        sp.program = std::move(built->program);
+        sp.error = built->error;
+        sp.healed = std::move(built->healed);
+        sp.shapes = std::move(built->shapes);
         sp.compiled = s.scene;
-        sp.error = err;
+        sp.built = true;
+        if (!s.scene.broken)
+            SceneErrorStore::instance().report(storeScope_ + s.node, s.scene.label, sp.error);
     }
     if (sp.error.isNotEmpty() && firstError.isEmpty())
         firstError = juce::String(s.node) + ": " + sp.error;
@@ -142,6 +160,7 @@ void GlCanvas::renderScene(const visual::Step& s, int w, int h, juce::String& fi
         if (l >= 0) glUniform1fv(l, visual::kBands, s.bands.band);
     }
     set1("hum_Time", s.time);
+    set1("syn_MediaType", anyLayer ? ssf::kMediaIsVideo : ssf::kNoMedia);
     set1("hum_Beat", s.beat);
     set1("hum_BPM", s.bpm);
     set1("hum_OnBeat", s.onBeat);
@@ -153,8 +172,6 @@ void GlCanvas::renderScene(const visual::Step& s, int w, int h, juce::String& fi
     set1("hum_Knob4", s.knob[3]);
     set1("TIME", s.time);
     set1("TIMEDELTA", s.timeDelta);
-    set1i("FRAMEINDEX", s.frameIndex);
-    set1("FRAMECOUNT", (float) s.frameIndex);
     set1i("PASSINDEX", 0);
     {
         const auto l = loc("DATE");
@@ -171,11 +188,8 @@ void GlCanvas::renderScene(const visual::Step& s, int w, int h, juce::String& fi
     for (const auto& u : s.extra) {
         const auto l = loc(u.name);
         if (l < 0) continue;
-        if (u.isInt) glUniform1i(l, (int) u.v[0]);
-        else if (u.comps == 1) glUniform1f(l, u.v[0]);
-        else if (u.comps == 2) glUniform2f(l, u.v[0], u.v[1]);
-        else if (u.comps == 3) glUniform3f(l, u.v[0], u.v[1], u.v[2]);
-        else glUniform4f(l, u.v[0], u.v[1], u.v[2], u.v[3]);
+        const auto known = sp.shapes.find(u.name);
+        setFitted(l, known != sp.shapes.end() ? known->second : UniformShape{u.comps, u.isInt}, u);
     }
     if (s.scene.audioTex.isNotEmpty())
         uploadTex(pid, texWave_, s.wave, visual::kWaveTex, 1, s.scene.audioTex);
@@ -183,12 +197,15 @@ void GlCanvas::renderScene(const visual::Step& s, int w, int h, juce::String& fi
         uploadTex(pid, texFft_, s.fft, visual::kFftTex, 2, s.scene.fftTex);
 
     ensureSceneTextures(sp, s.scene, w, h);
+    const int drawn = ++sp.framesDrawn;
+    set1i("FRAMEINDEX", drawn);
+    set1("FRAMECOUNT", (float) drawn);
 
     if (s.scene.wantsUnder && sp.under != 0) {
         glActiveTexture((GLenum) (GL_TEXTURE0 + kUnderUnit));
         glBindTexture(GL_TEXTURE_2D, sp.under);
         glCopyTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 0, 0, w, h);
-        for (const char* name : {"u_texture", "hum_Input"})
+        for (const char* name : {"u_texture", "hum_Input", "syn_Media"})
             if (const auto l = loc(name); l >= 0) glUniform1i(l, kUnderUnit);
     }
 

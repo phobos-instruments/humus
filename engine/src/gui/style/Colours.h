@@ -134,4 +134,10 @@ inline const juce::Colour bars[] = {
 inline const juce::Colour ground{0xff101010};
 }
 
+namespace depthScene {
+inline const juce::Colour sky{0xff8fb8e8};
+inline const juce::Colour field{0xff4a6b2a};
+inline const juce::Colour stone{0xff8a5a3a};
+}
+
 }

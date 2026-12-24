@@ -8,6 +8,7 @@
 
 #include "hum/caps/Files.h"
 #include "hum/caps/Midi.h"
+#include "hum/Meter.h"
 #include "hum/Organism.h"
 #include "hum/NoteSchedule.h"
 #include "hum/Pattern.h"
@@ -68,6 +69,7 @@ private:
     Pattern pattern_;
     std::vector<noteschedule::Voice> clips_;
     bool clipsDirty_ = true;
+    Meter songMeter_{};
     int bank_ = 0;
     bool patternEdited_ = false;
     bool wasPlaying_ = false;

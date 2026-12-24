@@ -18,10 +18,22 @@ juce::File AppSettings::file() {
 
 AppSettings::AppSettings() {
     existedAtBoot_ = file().existsAsFile();
+    read();
+}
+
+void AppSettings::read() {
+    root_.reset();
     if (auto xml = juce::XmlDocument::parse(file()))
         root_ = std::move(xml);
     if (!root_ || !root_->hasTagName("settings"))
         root_ = std::make_unique<juce::XmlElement>("settings");
+    dirtyKeys_.clear();
+    dirty_ = false;
+}
+
+void AppSettings::useFile(const juce::File& f) {
+    fileForTesting() = f;
+    read();
 }
 
 void AppSettings::save() {

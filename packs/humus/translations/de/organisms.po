@@ -6,7 +6,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Source-SHA256: "
-"1a0201b852e420d9efc2bb6c23cc3f30190a6aea0a43dc7bcf23b7101c7ec412\n"
+"50bc43b2d388f1c18ea0682a7bf8ef167e614203aabb70810d1786f57d85d2ad\n"
 "Report-Msgid-Bugs-To: \n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
@@ -15,7 +15,7 @@ msgstr ""
 "Language: de\n"
 "X-Language-Name: Deutsch\n"
 "X-Template-SHA256: "
-"1a0201b852e420d9efc2bb6c23cc3f30190a6aea0a43dc7bcf23b7101c7ec412\n"
+"50bc43b2d388f1c18ea0682a7bf8ef167e614203aabb70810d1786f57d85d2ad\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 msgctxt "category.Control"
@@ -84,6 +84,13 @@ msgstr ""
 "Eine Timeline-Zeile, die ihre Audio-Clips abspielt und Takes von dem "
 "aufnimmt, was bei ihr ankommt."
 
+#: packs/humus/organisms/Binaural/organism.json
+msgctxt "organism.Binaural.blurb"
+msgid "Lowers the left ear and raises the right by half the Spread, so on headphones any sound beats at exactly that many hertz, and pulses when heard in mono."
+msgstr ""
+"Senkt das linke Ohr und hebt das rechte um den halben Spread, sodass jeder "
+"Klang im Kopfhörer mit genau so vielen Hertz schwebt und in Mono pulsiert."
+
 #: packs/humus/organisms/Board/organism.json
 msgctxt "organism.Board.blurb"
 msgid "A microcontroller on a serial cable: its inputs arrive as control, its pins follow yours."
@@ -104,6 +111,14 @@ msgid "Audio in, MIDI notes out: a pitch tracker that hears a line or a chord as
 msgstr ""
 "Audio rein, MIDI-Noten raus: eine Tonhöhenerkennung, die eine Linie oder "
 "einen Akkord heraushört, während du spielst."
+
+#: packs/humus/organisms/Director/organism.json
+msgctxt "organism.Director.blurb"
+msgid "A cue list you play live: each cue sets or glides any controls in the patch, fired by GO, its own button or a note."
+msgstr ""
+"Eine Cue-Liste zum Live-Spielen: Jeder Cue setzt Bedienelemente im Patch "
+"oder lässt sie gleiten, ausgelöst durch GO, seinen eigenen Knopf oder eine "
+"Note."
 
 #: packs/humus/organisms/Halogen/organism.json
 msgctxt "organism.Halogen.blurb"
@@ -146,6 +161,11 @@ msgid "An oscilloscope with a glowing trace: the wave standing still, or left dr
 msgstr ""
 "Ein Oszilloskop mit leuchtendem Strahl: die Welle als stehendes Bild oder "
 "links gegen rechts gezeichnet."
+
+#: packs/humus/organisms/Setlist/organism.json
+msgctxt "organism.Setlist.blurb"
+msgid "Rows of parts launched on the bar from the faceplate or a pad grid, each part at its own tempo, with the whole patch able to glide to each row's tempo."
+msgstr "Zeilen aus Teilen, auf den Takt gestartet vom Bedienfeld oder einem Pad-Raster, jeder Teil in seinem eigenen Tempo, und der ganze Patch kann zum Tempo jeder Zeile gleiten."
 
 #: packs/humus/organisms/Spark/organism.json
 msgctxt "organism.Spark.blurb"

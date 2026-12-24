@@ -162,10 +162,9 @@ struct SoundBytes {
     bool empty() const { return frames() <= 0 || chans() <= 0; }
 };
 
-inline bool loadSoundBytes(const std::string& uri, SoundBytes& out) {
+inline bool loadSoundBytes(const std::string& uri, SoundBytes& out, SoundFileInfo& info) {
     out = SoundBytes{};
     juce::AudioBuffer<float> buf;
-    SoundFileInfo info;
     if (!loadSoundFile(uri, buf, info) || buf.getNumSamples() <= 0) return false;
     out.sampleRate = info.sampleRate;
     out.channels.resize((std::size_t) buf.getNumChannels());
@@ -173,6 +172,11 @@ inline bool loadSoundBytes(const std::string& uri, SoundBytes& out) {
         out.channels[(std::size_t) c].assign(buf.getReadPointer(c),
                                              buf.getReadPointer(c) + buf.getNumSamples());
     return true;
+}
+
+inline bool loadSoundBytes(const std::string& uri, SoundBytes& out) {
+    SoundFileInfo info;
+    return loadSoundBytes(uri, out, info);
 }
 
 inline std::string soundFileStamp(const juce::File& f, int track = 0) {

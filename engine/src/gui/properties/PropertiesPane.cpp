@@ -5,9 +5,13 @@
 #include "gui/properties/PropertiesPane.h"
 
 #include <algorithm>
+#include <cmath>
+#include <cstddef>
 #include <vector>
 
 #include "gui/app/AppSettings.h"
+#include "gui/editor/Faceplate.h"
+#include "gui/editor/LayoutEditor.h"
 #include "gui/patcher/ClassPickerMenu.h"
 #include "gui/style/LookAndFeel.h"
 #include "gui/style/HandCursors.h"
@@ -35,7 +39,10 @@ void PropertiesPane::Surface::paint(juce::Graphics& g) {
 }
 
 void PropertiesPane::Surface::mouseDown(const juce::MouseEvent& e) {
-    if (!e.mods.isPopupMenu()) return;
+    if (!e.mods.isPopupMenu()) {
+        owner_.beginBand(e.getScreenPosition(), e.mods.isShiftDown() || e.mods.isCommandDown());
+        return;
+    }
     if (modernMenusEnabled()) {
         const auto sp = e.getScreenPosition();
         showCreatePicker({sp.x, sp.y, 1, 1}, [owner = &owner_](const std::string& cls) {
@@ -73,9 +80,22 @@ void PropertiesPane::buildModeStrip() {
     addAndMakeVisible(arrangeBtn_);
     arrangeBtn_.setTooltip(tr("properties-pane.lay-the-boxes-out-in-rows", "Lay the boxes out in rows at their own size"));
     arrangeBtn_.onClick = [this] { autoArrangeFree(); };
-    modeSwitch_.setTooltip(tr("properties.layout-modes",
-                              "Layout - Rack: stacked units, right edge snaps full/half."
-                              "  Free: place and resize boxes anywhere"));
+    addAndMakeVisible(snapBtn_);
+    snapBtn_.setClickingTogglesState(true);
+    snapBtn_.setTooltip(tr("properties-pane.snap-tip", "Snap boxes to the grid and keep them from overlapping"));
+    snapBtn_.onClick = [this] { setSnap(snapBtn_.getToggleState()); };
+    snap_ = AppSettings::instance().getInt("properties.freeSnap", 1) != 0;
+    snapBtn_.setToggleState(snap_, juce::dontSendNotification);
+    addAndMakeVisible(columnsBox_);
+    columnsBox_.setTooltip(tr("properties-pane.columns-tip",
+                              "How many columns the rack has; Auto adds one whenever each can stay at full size"));
+    columnsBox_.addItem(tr("properties-pane.columns-auto", "Auto columns"), 1);
+    for (int n = 1; n <= kMostColumns; ++n)
+        columnsBox_.addItem(trn("properties-pane.columns", "{n} column", "{n} columns", n), n + 1);
+    rackColumns_ = juce::jlimit(0, kMostColumns, AppSettings::instance().getInt("properties.rackColumns", 0));
+    columnsBox_.setSelectedId(rackColumns_ + 1, juce::dontSendNotification);
+    columnsBox_.onChange = [this] { setRackColumns(columnsBox_.getSelectedId() - 1); };
+    modeSwitch_.setTips(tr("properties-pane.rack-mode", "Rack Mode"), tr("properties-pane.free-mode", "Free Mode"));
     modeSwitch_.onChange = [this](bool second) {
         setLayoutMode(second ? LayoutMode::Blocks : LayoutMode::Rack);
     };
@@ -88,10 +108,23 @@ void PropertiesPane::buildModeStrip() {
 void PropertiesPane::setLayoutMode(LayoutMode m) {
     mode_ = m;
     arrangeBtn_.setVisible(m == LayoutMode::Blocks);
+    snapBtn_.setVisible(m == LayoutMode::Blocks);
+    columnsBox_.setVisible(m == LayoutMode::Rack);
     placedFree_.clear();
+    group_.clear();
+    if (!selected_.empty()) group_.insert(selected_);
+    showGroup();
     modeSwitch_.set(m == LayoutMode::Blocks);
     AppSettings::instance().set("properties.rackMode", m == LayoutMode::Rack ? 1 : 0);
     layoutBlocks();
+}
+
+int PropertiesPane::columnsBoxWidth() {
+    const auto font = columnsBox_.getLookAndFeel().getComboBoxFont(columnsBox_);
+    float widest = 0.0f;
+    for (int i = 0; i < columnsBox_.getNumItems(); ++i)
+        widest = juce::jmax(widest, juce::TextLayout::getStringWidth(font, columnsBox_.getItemText(i)));
+    return (int) std::ceil(widest) + kComboArrowRoom;
 }
 
 void PropertiesPane::paint(juce::Graphics& g) {
@@ -108,83 +141,28 @@ void PropertiesPane::resized() {
     modeSwitch_.setBounds(strip.removeFromLeft(64));
     strip.removeFromLeft(6);
     arrangeBtn_.setVisible(mode_ == LayoutMode::Blocks);
-    arrangeBtn_.setBounds(strip.removeFromLeft(64));
+    arrangeBtn_.setBounds(strip.removeFromLeft(juce::jmax(64, arrangeBtn_.getBestWidthForHeight(strip.getHeight()))));
+    strip.removeFromLeft(4);
+    snapBtn_.setVisible(mode_ == LayoutMode::Blocks);
+    snapBtn_.setBounds(strip.removeFromLeft(juce::jmax(52, snapBtn_.getBestWidthForHeight(strip.getHeight()))));
+    columnsBox_.setVisible(mode_ == LayoutMode::Rack);
+    columnsBox_.setBounds(modeSwitch_.getRight() + 6, strip.getY(), columnsBoxWidth(), strip.getHeight());
     map_.setBounds(a.removeFromRight(kMapW));
-    viewport_.setBounds(a);
+    viewArea_ = a;
+    placeView();
     layoutBlocks();
 }
 
-float PropertiesPane::RackMap::scaleY() const {
-    const int surfH = juce::jmax(1, owner_.surface_.getHeight());
-    return (float) juce::jmax(1, getHeight() - 2 * kInset) / (float) surfH;
+void PropertiesPane::visitBoxes(const BoxMap::Visit& visit) const {
+    for (auto& [n, w] : windows_) visit(w->getBounds(), n == selected_);
 }
 
-juce::Rectangle<float> PropertiesPane::RackMap::toMap(juce::Rectangle<int> r) const {
-    const int surfW = juce::jmax(1, owner_.surface_.getWidth());
-    const float sx = (float) juce::jmax(1, getWidth() - 2 * kInset) / (float) surfW;
-    const float sy = scaleY();
-    return {kInset + (float) r.getX() * sx, kInset + (float) r.getY() * sy,
-            juce::jmax(3.0f, (float) r.getWidth() * sx),
-            juce::jmax(2.0f, (float) r.getHeight() * sy)};
-}
-
-void PropertiesPane::RackMap::paint(juce::Graphics& g) {
-    g.fillAll(Palette::panel);
-    g.setColour(Palette::border);
-    g.drawVerticalLine(0, 0.0f, (float) getHeight());
-    for (auto& [n, w] : owner_.windows_) {
-        const bool sel = n == owner_.selected_;
-        g.setColour(sel ? Palette::accent : Palette::textDim.withAlpha(alpha::dim));
-        g.fillRoundedRectangle(toMap(w->getBounds()), 1.5f);
-    }
-    const auto lens = toMap(owner_.viewport_.getViewArea());
-    g.setColour(Palette::text.withAlpha(alpha::wash));
-    g.fillRoundedRectangle(lens, 2.0f);
-    g.setColour(Palette::accent.withAlpha(alpha::heavy));
-    g.drawRoundedRectangle(lens.reduced(0.5f), 2.0f, 1.2f);
-}
-
-juce::Rectangle<float> PropertiesPane::RackMap::lens() const {
-    return toMap(owner_.viewport_.getViewArea());
-}
-
-void PropertiesPane::RackMap::scrollBy(int mapDelta) {
-    const auto view = owner_.viewport_.getViewArea();
-    const int viewY = grabViewY_ + juce::roundToInt((float) mapDelta / scaleY());
-    owner_.viewport_.seekTo(view.getX(), juce::jmax(0, viewY));
-}
-
-void PropertiesPane::RackMap::pressAt(juce::Point<int> p) {
-    const auto held = lens();
-    const bool onHandle = (float) p.y >= held.getY() - kGrabSlack
-                          && (float) p.y <= held.getBottom() + kGrabSlack;
-    if (!onHandle) {
-        const auto view = owner_.viewport_.getViewArea();
-        const int surfaceY = (int) ((float) (p.y - kInset) / scaleY());
-        owner_.viewport_.seekTo(view.getX(), juce::jmax(0, surfaceY - view.getHeight() / 2));
-    }
-    grabMapY_ = p.y;
-    grabViewY_ = owner_.viewport_.getViewPositionY();
-}
-
-void PropertiesPane::RackMap::dragAt(juce::Point<int> p) { scrollBy(p.y - grabMapY_); }
-
-void PropertiesPane::RackMap::mouseDown(const juce::MouseEvent& e) {
-    setMouseCursor(grabbingHandCursor());
-    juce::Desktop::getInstance().getMainMouseSource().forceMouseCursorUpdate();
-    pressAt(e.getPosition());
-}
-
-void PropertiesPane::RackMap::mouseDrag(const juce::MouseEvent& e) { dragAt(e.getPosition()); }
-
-void PropertiesPane::RackMap::mouseUp(const juce::MouseEvent&) {
-    setMouseCursor(juce::MouseCursor::DraggingHandCursor);
-    juce::Desktop::getInstance().getMainMouseSource().forceMouseCursorUpdate();
-}
-
-void PropertiesPane::RackMap::mouseWheelMove(const juce::MouseEvent&,
-                                             const juce::MouseWheelDetails& w) {
-    owner_.viewport_.smoothWheel(w.deltaY, w.isReversed);
+void PropertiesPane::placeView() {
+    auto a = viewArea_;
+    const bool across = surface_.getWidth() > a.getWidth();
+    mapAcross_.setVisible(across);
+    if (across) mapAcross_.setBounds(a.removeFromBottom(kMapW));
+    if (viewport_.getBounds() != a) viewport_.setBounds(a);
 }
 
 void PropertiesPane::openFor(const std::string& name) {
@@ -205,7 +183,7 @@ void PropertiesPane::openFor(const std::string& name) {
     w->onOpenPluginUI = [this](const std::string& nm) { if (onOpenPluginUI) onOpenPluginUI(nm); };
     w->onMoved = [this](const std::string& nm, juce::Point<int>) { droppedAt(nm); };
     w->onSelect = [this](const std::string& nm) {
-        setSelected(nm);
+        select(nm, false);
         if (onSelect) onSelect(nm);
     };
     w->onAutomationChanged = [this] { if (onAutomationChanged) onAutomationChanged(); };
@@ -217,7 +195,16 @@ void PropertiesPane::openFor(const std::string& name) {
         handleResizeGesture(nm, pw, ph, done);
     };
     w->onDragPreview = [this](const std::string& nm) { showDropPreview(nm); };
-    host_.setEditorState(name, w->getPosition(), true);
+    w->onDragStep = [this](const std::string& nm, juce::Point<int> at) { followDrag(nm, at); };
+    w->onDragBegin = [this](const std::string& nm) { beginGroupDrag(nm); };
+    w->onDragTo = [this](const std::string& nm, juce::Point<int> want) { return dragGroupTo(nm, want); };
+    w->onAddToSelection = [this](const std::string& nm) { toggleInGroup(nm); };
+    w->onClicked = [this](const std::string& nm) {
+        group_ = {nm};
+        showGroup();
+    };
+    const auto stored = host_.editorPosition(name);
+    host_.setEditorState(name, stored.x >= 0 ? stored : w->getPosition(), true);
     surface_.addAndMakeVisible(*w);
     windows_[name] = std::move(w);
     layoutBlocks();
@@ -226,6 +213,7 @@ void PropertiesPane::openFor(const std::string& name) {
 }
 
 void PropertiesPane::closeFor(const std::string& name) {
+    detachedAlone_.erase(name);
     auto it = windows_.find(name);
     if (it == windows_.end()) return;
     if (auto fit = floating_.find(name); fit != floating_.end()) {
@@ -237,6 +225,8 @@ void PropertiesPane::closeFor(const std::string& name) {
     host_.setEditorState(name, keep, false);
     windows_.erase(it);
     placedFree_.erase(name);
+    group_.erase(name);
+    groupFrom_.erase(name);
     if (selected_ == name) selected_.clear();
     if (mode_ == LayoutMode::Rack) layoutBlocks();
     else updateSurfaceSize();
@@ -257,6 +247,28 @@ void PropertiesPane::syncFromModel() {
     prune();
     for (const auto& n : unopenedInStoredOrder()) openFor(n);
     layoutBlocks();
+}
+
+void PropertiesPane::followRename(const std::string& from, const std::string& to) {
+    if (windows_.count(from) == 0) return;
+    const auto rekey = [&](std::set<std::string>& names) {
+        if (names.erase(from) > 0) names.insert(to);
+    };
+    rekey(placedFree_);
+    rekey(detachedAlone_);
+    auto group = group_;
+    rekey(group);
+    const auto selected = selected_ == from ? to : selected_;
+    const auto slot = std::find(order_.begin(), order_.end(), from) - order_.begin();
+    syncFromModel();
+    if (auto it = std::find(order_.begin(), order_.end(), to); it != order_.end()) {
+        order_.erase(it);
+        order_.insert(order_.begin() + std::min<std::ptrdiff_t>(slot, (std::ptrdiff_t) order_.size()), to);
+        layoutBlocks();
+    }
+    group_ = std::move(group);
+    selected_ = selected;
+    showGroup();
 }
 
 void PropertiesPane::reload() {
@@ -291,6 +303,8 @@ void PropertiesPane::clearAll() {
     floating_.clear();
     windows_.clear();
     placedFree_.clear();
+    group_.clear();
+    groupFrom_.clear();
     selected_.clear();
     updateSurfaceSize();
 }
@@ -301,6 +315,8 @@ void PropertiesPane::prune() {
         if (!host_.model().byName(it->first)) {
             if (selected_ == it->first) selected_.clear();
             placedFree_.erase(it->first);
+            group_.erase(it->first);
+            groupFrom_.erase(it->first);
             if (auto fit = floating_.find(it->first); fit != floating_.end()) {
                 fit->second->releaseContent();
                 floating_.erase(fit);
@@ -330,38 +346,19 @@ void PropertiesPane::releaseEmbeddedEditorsWhere(
         if (doomed(n)) w->releaseEmbedded();
 }
 
-void PropertiesPane::setSelected(const std::string& name) {
-    selected_ = name;
-    for (auto& [n, w] : windows_) w->setSelected(n == name);
-    map_.repaint();
-    auto it = windows_.find(name);
-    if (it == windows_.end()) return;
-    if (auto fit = floating_.find(name); fit != floating_.end()) { fit->second->toFront(true); return; }
-    it->second->toFront(true);
-    viewport_.cancelGlide();
-    {
-        const auto b = it->second->getBounds();
-        const auto view = viewport_.getViewArea();
-        if (b.getX() < view.getX())
-            viewport_.setViewPosition(juce::jmax(0, b.getX() - 4),
-                                      viewport_.getViewPositionY());
-        else if (b.getRight() > view.getRight())
-            viewport_.setViewPosition(juce::jmax(0, b.getRight() - view.getWidth() + 4),
-                                      viewport_.getViewPositionY());
-    }
-    viewport_.glideTo([this, name] { return revealYFor(name); });
+std::optional<juce::Rectangle<int>> PropertiesPane::controlScreenBounds(const std::string& organism,
+                                                                       const std::string& param) const {
+    const auto it = windows_.find(organism);
+    if (it == windows_.end()) return std::nullopt;
+    auto* editor = dynamic_cast<LayoutEditor*>(it->second->editor());
+    if (editor == nullptr || !editor->isShowing()) return std::nullopt;
+    const auto r = editor->face().placedBounds(param);
+    if (!r || r->w <= 0 || r->h <= 0) return std::nullopt;
+    return editor->localAreaToGlobal(juce::Rectangle<int>(r->x, r->y, r->w, r->h));
 }
 
-int PropertiesPane::revealYFor(const std::string& name) {
-    const auto view = viewport_.getViewArea();
-    auto it = windows_.find(name);
-    if (it == windows_.end()) return view.getY();
-    const auto b = it->second->getBounds();
-    if (b.getY() < view.getY() || b.getHeight() + 8 > view.getHeight())
-        return juce::jmax(0, b.getY() - 4);
-    if (b.getBottom() > view.getBottom())
-        return juce::jmax(0, b.getBottom() - view.getHeight() + 4);
-    return view.getY();
+std::optional<juce::Rectangle<int>> PropertiesPane::reclassScreenBounds(const std::string& organism) const {
+    return controlScreenBounds(organism, Faceplate::kReclassSlot);
 }
 
 }

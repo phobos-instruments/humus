@@ -13,6 +13,7 @@
 #include "core/params/ParamSchema.h"
 #include "core/assistant/PresetGenie.h"
 #include "gui/assistant/AiClient.h"
+#include "gui/common/Dialogs.h"
 #include "gui/style/Colours.h"
 #include "gui/style/IconButton.h"
 #include "gui/host/PropertiesHost.h"
@@ -237,7 +238,7 @@ private:
             : (mine ? tr("presets.delete-named-from-patch", "Delete \"{name}\" from this patch?", {{"name", nm}})
                     : tr("presets.delete-named-from-user-presets", "Delete \"{name}\" from your user presets?",
                          {{"name", nm}}));
-        juce::AlertWindow::showOkCancelBox(
+        dialogs::okCancel(
             juce::MessageBoxIconType::QuestionIcon,
             tr("presets.delete-preset", "Delete preset"),
             question,

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #pragma once
 #include <functional>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -13,17 +14,19 @@
 #include "gui/style/Colours.h"
 #include "gui/style/LookAndFeel.h"
 #include "gui/patcher/OrganismBlurb.h"
+#include "gui/patcher/PickerSeat.h"
 #include "gui/help/TextHighlight.h"
 #include "gui/common/Localisation.h"
 #include "gui/common/CategoryText.h"
 
 namespace hum {
 
-class QuickAddPalette : public juce::Component, private juce::ListBoxModel {
+class QuickAddPalette : public juce::Component, public DrivablePicker, private juce::ListBoxModel {
 public:
     std::function<void(const std::string& cls)> onPick;
 
     explicit QuickAddPalette(const ClassFilter& keep = {}) {
+        openPickerSeat() = this;
         for (const auto& origin : classPickerGroups(keep))
             for (const auto& group : origin.second)
                 for (const auto& cls : group.second) {
@@ -78,6 +81,22 @@ public:
         });
     }
 
+    void typeQuery(const juce::String& text) override {
+        search_.setText(text, false);
+        refilter();
+    }
+    std::optional<juce::Rectangle<int>> resultScreenBounds(const std::string& savedClass) override {
+        const int row = rowOfClass(savedClass);
+        if (row < 0) return std::nullopt;
+        list_.selectRow(row);
+        return list_.localAreaToGlobal(list_.getRowPosition(row, true));
+    }
+    bool pickClass(const std::string& savedClass) override {
+        const int row = rowOfClass(savedClass);
+        if (row < 0) return false;
+        pick(row);
+        return true;
+    }
     std::vector<std::string> resultsForTest(const juce::String& q) {
         search_.setText(q, false);
         refilter();
@@ -87,6 +106,11 @@ public:
     }
 
 private:
+    int rowOfClass(const std::string& savedClass) const {
+        for (size_t i = 0; i < shown_.size(); ++i)
+            if (sameClass(shown_[i].cls, savedClass)) return (int) i;
+        return -1;
+    }
     static constexpr int kRowH = 24;
     static constexpr int kMaxRows = 10;
 

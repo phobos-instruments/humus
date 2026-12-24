@@ -14,6 +14,7 @@
 #include "gui/style/LookAndFeel.h"
 #include "gui/common/Localisation.h"
 
+#include "hum/Meter.h"
 #include "hum/PatternMatrix.h"
 #include "hum/dsp/DspMath.h"
 
@@ -43,10 +44,25 @@ void PianoRollEditor::buildToolbar() {
         if (bars <= 0) return;
         host_.pushUndo();
         host_.setParam(name_, params_.bars, bars);
-        writeNotes(model_.notes(), bars * 4 * Pattern::kTicksPerBeat);
+        writeNotes(model_.notes(), bars * barTicks());
         repaint();
     };
     addAndMakeVisible(bars_);
+
+    meter_.addItem(tr("piano-roll-editor.song-meter", "Song"), 1);
+    for (int i = 0; i < meter::kChoiceCount; ++i) meter_.addItem(meterText(meter::kChoices[i]), i + 2);
+    meter_.setTooltip(tr("piano-roll-editor.meter-tip", "The meter of this roll's bars; Song follows the song's time signature"));
+    meter_.onChange = [this] {
+        const int choice = meter_.getSelectedId() - 1;
+        if (choice < 0 || params_.meter.empty() || choice == meterChoice()) return;
+        const int bars = juce::jmax(1, bars_.getSelectedId());
+        host_.pushUndo();
+        host_.setParam(name_, params_.meter, choice);
+        writeNotes(model_.notes(), bars * barTicks());
+        repaint();
+    };
+    meter_.setVisible(!params_.meter.empty());
+    addChildComponent(meter_);
 
     snap_.addItem(tr("tracks-pane.snap-free", "Free"), kSnapFreeId);
     int id = 1;
@@ -101,13 +117,24 @@ void PianoRollEditor::reloadValues() {
     const int count = (int) host_.clips().list(name_).size();
     if (bankShown() > 0) clip_ = 0;
     else if (count > 0 && clip_ >= count) clip_ = count - 1;
-    showBars(juce::jlimit(1, 64,
-        (durationTicks() + 2 * Pattern::kTicksPerBeat) / (4 * Pattern::kTicksPerBeat)));
+    showMeter();
+    showBars(juce::jlimit(1, 64, (durationTicks() + barTicks() / 2) / barTicks()));
     repaint();
 }
 
+int PianoRollEditor::meterChoice() const {
+    if (params_.meter.empty()) return 0;
+    return juce::jlimit(0, meter::kChoiceCount, (int) std::lround(host_.liveParamValue(name_, params_.meter)));
+}
+
+Meter PianoRollEditor::rollMeter() const { return meter::chosen(meterChoice(), host_.automation().timeSig()); }
+
+int PianoRollEditor::barTicks() const { return meter::barTicks(rollMeter(), Pattern::kTicksPerBeat); }
+
+void PianoRollEditor::showMeter() { meter_.setSelectedId(meterChoice() + 1, juce::dontSendNotification); }
+
 void PianoRollEditor::showBars(int bars) {
-    std::vector<int> lengths{1, 2, 4, 8, 16, 32, 64};
+    std::vector<int> lengths{1, 2, 3, 4, 5, 6, 7, 8, 12, 16, 32, 64};
     if (std::find(lengths.begin(), lengths.end(), bars) == lengths.end()) {
         lengths.push_back(bars);
         std::sort(lengths.begin(), lengths.end());
@@ -148,6 +175,10 @@ void PianoRollEditor::resized() {
     r.removeFromLeft(8);
     barsLabel_.setBounds(r.removeFromLeft(30));
     bars_.setBounds(r.removeFromLeft(58));
+    if (meter_.isVisible()) {
+        r.removeFromLeft(4);
+        meter_.setBounds(r.removeFromLeft(64));
+    }
     r.removeFromLeft(8);
     snapLabel_.setBounds(r.removeFromLeft(32));
     snap_.setBounds(r.removeFromLeft(64));
@@ -162,7 +193,7 @@ void PianoRollEditor::resized() {
 std::vector<roll::ClipSpan> PianoRollEditor::clipSpans() const {
     if (const int bank = bankShown(); bank > 0) {
         const int length = host_.patterns().bankLength(name_, bank);
-        return {{0, length > 0 ? length : 4 * 4 * Pattern::kTicksPerBeat, true}};
+        return {{0, length > 0 ? length : 4 * barTicks(), true}};
     }
     std::vector<roll::ClipSpan> spans;
     for (const auto& c : host_.clips().list(name_)) spans.push_back({c.startTick, c.lengthTicks, c.looped});
@@ -172,7 +203,7 @@ std::vector<roll::ClipSpan> PianoRollEditor::clipSpans() const {
 int PianoRollEditor::durationTicks() const {
     const auto* cm = host_.model().byName(name_);
     const int patternTicks = cm != nullptr && cm->pattern.present ? cm->pattern.duration : 0;
-    return roll::durationOf(clipSpans(), clip_, patternTicks);
+    return roll::durationOf(clipSpans(), clip_, patternTicks, 4 * barTicks());
 }
 
 double PianoRollEditor::playheadClipTick() const { return roll::clipTick(clipSpans(), clip_, host_.positionBeats()); }

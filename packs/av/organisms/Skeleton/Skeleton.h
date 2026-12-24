@@ -18,6 +18,7 @@
 #include "hum/caps/Video.h"
 #include "hum/Organism.h"
 #include "hum/dsp/Prepared.h"
+#include "hum/dsp/SteadyControl.h"
 
 namespace hum {
 
@@ -27,6 +28,16 @@ class Skeleton : public Organism, public MidiNode, public CamPreviewSource,
 public:
     static constexpr int kLive = bodypose::kPerBody;
     static constexpr int kSignals = kLive + gvec::kSlots;
+    enum class CcValues { All, HeadAndHands, Hands, Body };
+    static bool sendsCc(CcValues choice, int signal) {
+        switch (choice) {
+            case CcValues::HeadAndHands: return signal <= bodypose::kSigHandRY;
+            case CcValues::Hands: return signal >= bodypose::kSigHandLX && signal <= bodypose::kSigHandRY;
+            case CcValues::Body: return signal >= bodypose::kSigRaiseL && signal <= bodypose::kSigStance;
+            case CcValues::All: break;
+        }
+        return true;
+    }
 
     Skeleton();
     ~Skeleton() override;
@@ -150,6 +161,7 @@ private:
                                           0, 0, 0, 0};
     std::array<std::atomic<float>, kSignals> oscOut_{};
     std::array<int, kSignals> lastCcSent_;
+    std::array<dsp::OneEuro, kLive> steady_{};
     std::array<bool, gvec::kSlots> noteOn_{};
     std::array<int, gvec::kSlots> noteNum_{};
 };

@@ -49,6 +49,12 @@ public:
     void loadFrom(const OrganismState& state) override;
     void queueMidiMessage(const juce::MidiMessage& m) override;
     bool hasEditor() const override { return hasEditor_; }
+    int touchedParam(unsigned& stamp) const override {
+        stamp = touchStamp_.load(std::memory_order_acquire);
+        return touched_.load(std::memory_order_relaxed);
+    }
+    std::string paramLabel(int index) const override;
+    unsigned labelStamp() const override { return labelStamp_.load(std::memory_order_acquire); }
     float paramValue(int index) const override;
     bool responding() const override {
         return !dead_ && responding_.load() && !client_->crashed();
@@ -74,6 +80,7 @@ private:
     void countMiss();
     void respawn();
     void wireEditor();
+    void wireWatch();
     void writeSubmitSlot(const float* const* in, int numIn, int numSamples,
                          const Transport& transport, BridgeClient* c,
                          BridgeShmHeader* h, uint32_t seq);
@@ -90,6 +97,12 @@ private:
     std::atomic<bool> latencyChanged_{false};
     int preparedBlock_ = 512;
     double preparedSampleRate_ = kDefaultSampleRate;
+
+    std::atomic<int> touched_{-1};
+    std::atomic<unsigned> touchStamp_{0};
+    juce::SpinLock labelsLock_;
+    std::vector<std::string> labels_;
+    std::atomic<unsigned> labelStamp_{0};
 
     std::unique_ptr<BridgeClient> client_;
     std::atomic<BridgeClient*> activeClient_{nullptr};

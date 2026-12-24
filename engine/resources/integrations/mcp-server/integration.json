@@ -1,0 +1,22 @@
+{
+  "id": "mcp-server",
+  "name": "MCP server",
+  "version": "1.0.0",
+  "description": "Lets an AI client on this computer change the open patch while it plays. Every change is one Undo.",
+  "author": "Phobos Instruments",
+  "api": "1.2",
+  "protocol": "1",
+  "permissions": ["read", "listen", "files", "edit", "transport", "network", "commands", "save"],
+  "runtime": {"kind": "built-in"},
+  "settings": [
+    {
+      "key": "port",
+      "type": "number",
+      "title": "Port",
+      "description": "Where AI clients on this computer reach it; choose another if a different app uses this one",
+      "minimum": 1024,
+      "maximum": 65535,
+      "default": 9178
+    }
+  ]
+}

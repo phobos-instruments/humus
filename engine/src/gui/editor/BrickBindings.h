@@ -37,16 +37,23 @@ inline constexpr std::string_view kInPrefix = "in-prefix";
 inline constexpr std::string_view kOutPrefix = "out-prefix";
 inline constexpr std::string_view kLoopPrefix = "loop-prefix";
 inline constexpr std::string_view kLaunchPrefix = "launch-prefix";
+inline constexpr std::string_view kTempoPrefix = "tempo-prefix";
 inline constexpr std::string_view kEdits = "edits";
 inline constexpr std::string_view kMutePrefix = "mute-prefix";
 inline constexpr std::string_view kHitsPrefix = "hits-prefix";
 inline constexpr std::string_view kTurnPrefix = "turn-prefix";
 inline constexpr std::string_view kView = "view";
+inline constexpr std::string_view kList = "list";
 inline constexpr std::string_view kChancePrefix = "chance-prefix";
 inline constexpr std::string_view kSoloPrefix = "solo-prefix";
 inline constexpr std::string_view kSlicePrefix = "slice-prefix";
 inline constexpr std::string_view kNudgePrefix = "nudge-prefix";
 inline constexpr std::string_view kRowPrefix = "row-prefix";
+inline constexpr std::string_view kLoopStartPrefix = "loop-start-prefix";
+inline constexpr std::string_view kLoopBeatsPrefix = "loop-beats-prefix";
+inline constexpr std::string_view kTempoClipPrefix = "tempo-clip-prefix";
+inline constexpr std::string_view kStopRowPrefix = "stop-row-prefix";
+inline constexpr std::string_view kStopColumnPrefix = "stop-column-prefix";
 inline constexpr std::string_view kChord = "chord";
 inline constexpr std::string_view kMute = "mute";
 inline constexpr std::string_view kEnablePrefix = "enable-prefix";
@@ -59,6 +66,7 @@ inline constexpr std::string_view kNudge = "nudge";
 inline constexpr std::string_view kTranspose = "transpose";
 inline constexpr std::string_view kBank = "bank";
 inline constexpr std::string_view kBars = "bars";
+inline constexpr std::string_view kMeter = "meter";
 inline constexpr std::string_view kSwing = "swing";
 inline constexpr std::string_view kSwingFollow = "swing-follow";
 inline constexpr std::string_view kSwingUnit = "swing-unit";
@@ -128,7 +136,18 @@ inline const std::vector<BrickBinding>& brickBindings(LayoutSpec::ControlType ty
     static const std::vector<BrickBinding> clipGrid{
         {bind::kFilePrefix, family}, {bind::kInPrefix, family}, {bind::kOutPrefix, family},
         {bind::kLoopPrefix, family}, {bind::kLaunchPrefix, family}};
+    static const std::vector<BrickBinding> launchGrid{{bind::kFilePrefix, family},
+                                                      {bind::kTempoPrefix, family, true},
+                                                      {bind::kLaunchPrefix, family, true},
+                                                      {bind::kRowPrefix, family, true},
+                                                      {bind::kLoopStartPrefix, family, true},
+                                                      {bind::kLoopBeatsPrefix, family, true},
+                                                      {bind::kTempoClipPrefix, family, true},
+                                                      {bind::kStopRowPrefix, family, true},
+                                                      {bind::kStopColumnPrefix, family, true}};
     static const std::vector<BrickBinding> sliceMap{{bind::kEdits}};
+    static const std::vector<BrickBinding> itemList{{bind::kList, param}, {bind::kView, param, true}};
+    static const std::vector<BrickBinding> itemNext{{bind::kList, param}};
     static const std::vector<BrickBinding> strands{
         {bind::kFilePrefix, family}, {bind::kMutePrefix, family}, {bind::kSoloPrefix, family},
         {bind::kSlicePrefix, family}, {bind::kNudgePrefix, family, true}};
@@ -150,7 +169,7 @@ inline const std::vector<BrickBinding>& brickBindings(LayoutSpec::ControlType ty
     static const std::vector<BrickBinding> stepGrid{{bind::kNudge, param, true}, {bind::kTranspose, param, true},
                                                     {bind::kView, param, true}, {bind::kChancePrefix, family, true}};
     static const std::vector<BrickBinding> pianoRoll{
-        {bind::kBars}, {bind::kSwing, param, true}, {bind::kSwingFollow, param, true},
+        {bind::kBars}, {bind::kMeter, param, true}, {bind::kSwing, param, true}, {bind::kSwingFollow, param, true},
         {bind::kSwingUnit, param, true}, {bind::kRecord, param, true}, {bind::kLoop, param, true},
         {bind::kQuantize, param, true}, {bind::kBank, param, true}};
     static const std::vector<BrickBinding> pictureField{
@@ -179,6 +198,9 @@ inline const std::vector<BrickBinding>& brickBindings(LayoutSpec::ControlType ty
         case CT::DeckControls: return deckControls;
         case CT::HandGestures: return gestures;
         case CT::ClipGrid: return clipGrid;
+        case CT::LaunchGrid: return launchGrid;
+        case CT::ItemList: return itemList;
+        case CT::ItemNext: return itemNext;
         case CT::SliceMap: return sliceMap;
         case CT::Strands: return strands;
         case CT::IntervalRows: return intervalRows;

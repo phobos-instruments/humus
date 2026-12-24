@@ -22,7 +22,7 @@
 
 namespace hum {
 
-class HandGestureBrick : public juce::Component, private juce::Timer {
+class HandGestureBrick : public juce::Component, public juce::TooltipClient, private juce::Timer {
 public:
     HandGestureBrick(BrickHost& host, std::string organism, const Bindings& bound)
         : model_(host, std::move(organism),
@@ -31,17 +31,19 @@ public:
         for (int k = 0; k < gvec::kSlots; ++k) {
             auto& learn = learn_[(size_t) k];
             learn.setButtonText(tr("hand-gesture.learn", "Learn"));
+            learn.setTooltip(tr("hand-gesture.learn-tip",
+                                "Hold a pose in front of the camera and press Learn to keep it in this slot."));
             learn.onClick = [this, k] { startLearn(k, false); };
             addAndMakeVisible(learn);
             auto& reinf = reinforce_[(size_t) k];
-            reinf.setButtonText(tr("hand-gesture.reinf", "Reinf"));
-            reinf.setTooltip(tr("hand-gesture.reinforce",
-                                "Capture a variation of the same pose and fold it "
-                                "into the template (running average)"));
+            reinf.setButtonText(tr("hand-gesture.add", "Add"));
+            reinf.setTooltip(tr("hand-gesture.add-tip",
+                                "Add another take of the same pose, so it is recognised more reliably."));
             reinf.onClick = [this, k] { startLearn(k, true); };
             addAndMakeVisible(reinf);
             auto& clear = clear_[(size_t) k];
             clear.setButtonText(juce::String::fromUTF8("\xc3\x97"));
+            clear.setTooltip(tr("hand-gesture.clear-tip", "Forget this pose."));
             clear.onClick = [this, k] { clearSlot(k); };
             addAndMakeVisible(clear);
         }
@@ -88,7 +90,8 @@ public:
             } else {
                 g.setColour(Palette::textDim);
                 g.setFont(juce::FontOptions(10.0f));
-                g.drawText(tr("hand-gesture.empty", "empty"), bar.toNearestInt(), juce::Justification::centred);
+                g.drawText(tr("hand-gesture.no-pose", "No pose yet - hold one and press Learn"), bar.toNearestInt(),
+                           juce::Justification::centred);
             }
             g.setColour(Palette::border);
             g.drawRoundedRectangle(bar, 3.0f, 1.0f);
@@ -101,6 +104,18 @@ public:
             g.setFont(juce::FontOptions(10.5f));
             g.drawText(juce::String(noteName(model_.note(k))), nr, juce::Justification::centred);
         }
+    }
+
+    juce::String getTooltip() override {
+        const auto at = getMouseXYRelative();
+        for (int k = 0; k < gvec::kSlots; ++k) {
+            if (barBounds(k).expanded(0, 3).contains(at))
+                return tr("hand-gesture.bar-tip", "How closely the hand matches this pose. Drag to move the white "
+                                                  "mark: past it, the pose counts and its note plays.");
+            if (noteRect(k).contains(at))
+                return tr("hand-gesture.note-tip", "The note this pose plays. Drag up or down, or scroll, to change it.");
+        }
+        return {};
     }
 
     void resized() override {

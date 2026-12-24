@@ -8,6 +8,7 @@
 
 #if JUCE_MAC
 #include <CoreServices/CoreServices.h>
+#include "gui/common/Dialogs.h"
 #include "gui/common/Localisation.h"
 #endif
 
@@ -65,12 +66,12 @@ void offerDefaultPatchHandlerOnce() {
         return;
     }
 
-    auto* aw = new juce::AlertWindow(
+    auto* aw = dialogs::alert(
         tr("default-patch-handler.open-hum-patches", "Open .hum patches with Humus?"),
         tr("default-patch-handler.double-click",
            "Humus can open .hum patches when you double-click them.\n\n"
            "You can change this later in Finder: Get Info on a patch, then Open With."),
-        juce::MessageBoxIconType::QuestionIcon);
+        juce::MessageBoxIconType::QuestionIcon, nullptr);
     aw->addButton(tr("default-patch-handler.use-humus", "Use Humus"), 1, juce::KeyPress(juce::KeyPress::returnKey));
     aw->addButton(tr("default-patch-handler.not-now", "Not Now"), 0, juce::KeyPress(juce::KeyPress::escapeKey));
     aw->enterModalState(true, juce::ModalCallbackFunction::create([us](int r) {

@@ -1,8 +1,8 @@
 # DNA
 
-A generative sequencer that plays a sixteen-base genome as MIDI notes.
+A generative sequencer that plays a genome of 1 to 32 bases as MIDI notes.
 
-Sixteen bases, A, C, G and T, loop at Rate against the transport, and each base sounds its interval over Root: the Chord voicing's, or one of your own set on the base keys at the bottom of the editor. Every bar there is a Mutate chance that one base flips, so the line slowly evolves as it plays, while the same Seed always grows the same starting strand. The strip above the base rows shows the playing step and the rests of the current pass; click a cell to silence that step outright, drag to sweep several, right-click for the whole strand. Cord the MIDI outlet into an Acid, a Mineral or a Substrate.
+Length bases, sixteen to start with, each one A, C, G or T, loop at Rate against the transport, and each base sounds its interval over Root: the Chord voicing's, or one of your own set on the base keys at the bottom of the editor. Every bar there is a Mutate chance that one base flips, so the line slowly evolves as it plays, while the same Seed always grows the same starting strand. The strip above the base rows shows the playing step and the rests of the current pass; click a cell to silence that step outright, drag to sweep several, right-click for the whole strand. Cord the MIDI outlet into an Acid, a Mineral or a Substrate.
 
 **Step chance** Cmd-drag a cell of the strip up or down (Ctrl-drag on Windows and Linux) to set how often that step plays, from never to every time in steps of 5%, on top of Rest. A step below 100% draws fainter and shows its chance. Right-click a cell for quick chances, the strip's own actions, and MIDI Learn for that step's chance. The dice belong to the box: a patch plays the same steps on every play and every export.
 
@@ -14,11 +14,13 @@ Sixteen bases, A, C, G and T, loop at Rate against the transport, and each base 
 
 **Rate** The step length, from 1/64 up to 1/1, with triplet and dotted values in between.
 
+**Length** How many bases play before the strand loops, 1 to 32. Twelve sixteenth-triplets fill two beats; 5 or 7 run against the bar. The first sixteen bases are the ones a Seed always grew, so a patch made before Length sounds as it did.
+
 **Gate** Note length as a fraction of the step.
 
 **Rest** How much of the strand is thinned into rests. Rests fall by Seed, and turning Rest up only ever adds rests to the same line.
 
-**Mute** The steps silenced by hand on the strip, as a bit per step. A muted step never sounds whatever Rest or Mutate do.
+**Mute** The steps silenced by hand on the strip, as a bit per step, up to 32. A muted step never sounds whatever Rest or Mutate do.
 
 **Octaves** With 2 or 3, some steps jump an octave up for range. 1 keeps every base in place.
 
@@ -40,7 +42,9 @@ Sixteen bases, A, C, G and T, loop at Rate against the transport, and each base 
 
 **Swing** Delays every second step towards a triplet feel. Used only while SwingFollow is off.
 
-**Chance_1 to Chance_16** How often each step plays, from 0 to 100%.
+**SwingTriplets** Off, the default, plays triplet steps straight whatever Swing or the patch groove says. On, swing delays every second triplet step as it does every second sixteenth.
+
+**Chance_1 to Chance_32** How often each step plays, from 0 to 100%.
 
 **Bank** Which of the eight strands plays, A to H. Each bank keeps its own Seed, Mute, base intervals and step chances; Root, Chord, Rate and the knobs are shared. A bank you have not used yet starts as a copy of the one shown.
 

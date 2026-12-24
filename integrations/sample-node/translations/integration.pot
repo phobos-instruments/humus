@@ -1,0 +1,113 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Humus\n"
+"POT-Creation-Date: 2026-01-01 00:00+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Source-SHA256: 068888a9fca43da703387b9e2e52f424a5a2adf65c75cee7782c872cef3f27cd\n"
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.name"
+msgid "Sample (JavaScript)"
+msgstr ""
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.description"
+msgid "The sample integration in JavaScript: makes a test tone for a sound slot, describes a box, and fits the tempo to a length."
+msgstr ""
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.command.make-tone.title"
+msgid "Make a test tone"
+msgstr ""
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.command.make-tone.description"
+msgid "A steady tone at one note, to check a chain with."
+msgstr ""
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.command.make-tone.input.note.title"
+msgid "Note"
+msgstr ""
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.command.make-tone.input.note.description"
+msgid "A name such as A3 or C#4, or a MIDI number"
+msgstr ""
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.command.make-tone.input.seconds.title"
+msgid "Seconds"
+msgstr ""
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.command.make-tone.input.shape.title"
+msgid "Shape"
+msgstr ""
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.command.describe-box.title"
+msgid "Describe this box"
+msgstr ""
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.command.describe-box.description"
+msgid "Says what the box is and how many controls it has."
+msgstr ""
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.command.fit-tempo.title"
+msgid "Fit the tempo to a length"
+msgstr ""
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.command.fit-tempo.description"
+msgid "Sets the tempo so that a number of bars lasts a number of seconds."
+msgstr ""
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.command.fit-tempo.input.bars.title"
+msgid "Bars"
+msgstr ""
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.command.fit-tempo.input.seconds.title"
+msgid "Seconds"
+msgstr ""
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.command.check.title"
+msgid "Check"
+msgstr ""
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.command.check.description"
+msgid "Says which Node.js runs the integration."
+msgstr ""
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.setting.node.title"
+msgid "Node.js"
+msgstr ""
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.setting.node.description"
+msgid "The Node.js 18 or later that runs this integration"
+msgstr ""
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.setting.level.title"
+msgid "Tone level (dB)"
+msgstr ""
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.action.check.title"
+msgid "Check"
+msgstr ""
+
+#: integrations/sample-node/integration.json
+msgctxt "integration.sample-node.section.audio.title"
+msgid "Test tone"
+msgstr ""

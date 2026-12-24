@@ -108,6 +108,7 @@ private:
             case Place::Type::Recent: return tr("browser.place-recent", "Recent");
             case Place::Type::Favourites: return tr("browser.place-favourites", "Favourites");
             case Place::Type::Projects: return tr("browser.place-projects", "Projects");
+            case Place::Type::Downloads: return tr("browser.place-downloads", "Downloads");
             default: return juce::String::fromUTF8(item.label.c_str());
         }
     }

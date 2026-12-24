@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Gabriele Arcangelo Scalici (Phobos Instruments)
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "gui/properties/PresetRail.h"
+#include "gui/common/Dialogs.h"
 #include "gui/common/Localisation.h"
+#include "gui/host/NodeRandomize.h"
 
 namespace hum {
 
@@ -168,7 +170,7 @@ void PresetRail::confirmClear(const presets::Ref& ref) {
                 : tr("preset.delete-this-from-user-presets", "Delete this preset from your user presets?"))
         : (mine ? tr("preset.delete-named-from-patch", "Delete \"{name}\" from this patch?", {{"name", nm}})
                 : tr("preset.delete-named-from-user-presets", "Delete \"{name}\" from your user presets?", {{"name", nm}}));
-    juce::AlertWindow::showOkCancelBox(
+    dialogs::okCancel(
         juce::MessageBoxIconType::QuestionIcon,
         tr("preset.delete-preset", "Delete preset"),
         question,
@@ -305,13 +307,13 @@ void PresetRail::importPreset() {
             const auto cls = presetlib::parsePresetFile(
                 f.loadFileAsString().toStdString(), def);
             if (cls.empty() || parseClassString(cls).display != c->displayClass) {
-                juce::AlertWindow::showMessageBoxAsync(
+                dialogs::message(
                     juce::MessageBoxIconType::WarningIcon, tr("preset.import-preset", "Import preset"),
                     cls.empty()
                         ? juce::String(tr("preset.this-is-not-a-humus", "This is not a Humus preset file."))
                         : tr("preset.belongs-to-other-organism", "This preset belongs to {owner}, not {organism}.",
                              {{"owner", juce::String(parseClassString(cls).display)},
-                              {"organism", juce::String(c->displayClass)}}));
+                              {"organism", juce::String(c->displayClass)}}), sp.getComponent());
                 return;
             }
             sp->adoptDef(def);
@@ -325,12 +327,12 @@ void PresetRail::promptSaveToLibrary() {
     for (const auto& pm : c->presets)
         if (pm.number == c->currentPreset && !pm.name.empty())
             initial = juce::String(pm.name);
-    auto* aw = new juce::AlertWindow(
+    auto* aw = dialogs::alert(
         tr("preset.save-to-library", "Save to Library"),
         tr("preset.name-these-settings",
            "Name these settings. Library presets appear in every new {organism}. Saving to an existing name replaces it.",
            {{"organism", juce::String(c->displayClass)}}),
-        juce::MessageBoxIconType::NoIcon);
+        juce::MessageBoxIconType::NoIcon, this);
     aw->addTextEditor("name", initial);
     aw->addButton(tr("preset.save", "Save"), 1, juce::KeyPress(juce::KeyPress::returnKey));
     aw->addButton(tr("preset.cancel", "Cancel"), 0, juce::KeyPress(juce::KeyPress::escapeKey));
@@ -350,6 +352,7 @@ void PresetRail::actMenu(juce::Point<int> at) {
     juce::PopupMenu m;
     if (!evolve_.isVisible()) { m.addItem(kEvolve, tr("preset.evolve", "Evolve")); m.addSeparator(); }
     m.addItem(kGenerate, tr("preset.generate-with-ai", "Generate with AI..."));
+    m.addItem(kReset, tr("preset.reset", "Reset"), nodeHasDefaults(host_, node_));
     m.addSeparator();
     m.addItem(kRecall, tr("preset.recall", "Recall"), has);
     m.addItem(kStore, tr("preset.store", "Store"), has);
@@ -377,6 +380,7 @@ void PresetRail::actMenu(juce::Point<int> at) {
             case kEvolve:   evolveNode(h, n); sp->changed(); break;
             case kGenerate: presets::showGenie(h, n,
                                 [sp] { if (sp) sp->changed(); }); break;
+            case kReset:    resetNode(h, n); sp->changed(); break;
             case kRecall:   presets::recallBracketed(h, n,
                                 [&h, &n, cur] { h.presets().recall(n, cur); });
                             sp->changed(); break;

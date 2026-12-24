@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Gabriele Arcangelo Scalici (Phobos Instruments)
 // SPDX-License-Identifier: AGPL-3.0-only
 #pragma once
+#include <atomic>
 #include <functional>
 #include <map>
 #include <memory>
@@ -79,13 +80,19 @@ private:
     struct PaletteFacts { std::string vendor; bool instrument = false; };
     const PaletteFacts* paletteFactsFor(const std::string& classRaw);
 public:
-    void invalidatePaletteFacts() { factsCache_.clear(); factsCount_ = -1; }
+    void invalidatePaletteFacts() {
+        factsCache_.clear();
+        factsCount_ = -1;
+        paletteGeneration_.fetch_add(1);
+    }
+    unsigned paletteGeneration() const { return paletteGeneration_.load(); }
 
 private:
     juce::AudioPluginFormatManager formats_;
     juce::KnownPluginList list_;
     std::unordered_map<std::string, PaletteFacts> factsCache_;
     int factsCount_ = -1;
+    std::atomic<unsigned> paletteGeneration_{0};
     std::unordered_map<std::string, std::vector<ParamDesc>> schemaCache_;
     std::unordered_map<std::string, PluginIoFacts> ioCache_;
     juce::File bridgeExe_;

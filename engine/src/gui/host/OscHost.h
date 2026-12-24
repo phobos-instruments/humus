@@ -3,6 +3,7 @@
 #pragma once
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <string>
 
@@ -33,12 +34,14 @@ public:
                       const std::string& param) override;
     void clearForOrganism(const std::string& organism) override;
     void renameOrganism(const std::string& oldName, const std::string& newName) override;
+    void retarget(const std::string& organism, const std::function<std::string(const std::string&)>& renamed);
     const OscControlMap& map() const override { return map_; }
     void setShape(const std::string& address, const std::string& organism,
                   const std::string& param, const ControlShape& shape) override;
     std::vector<OscParamUpdate> tickSmoothing(double dt) { return map_.tick(dt); }
 
     void inject(const std::string& address, double value01) override;
+    void deliver(const std::string& address, double value01) override;
 
     std::string lastAddress() const override { return lastAddress_.toStdString(); }
     void clearLastAddress() override { lastAddress_.clear(); }

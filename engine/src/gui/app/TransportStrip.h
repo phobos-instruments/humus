@@ -2,111 +2,66 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #pragma once
 #include <functional>
+#include <vector>
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
-#include "gui/host/EngineHost.h"
-#include "gui/style/IconButton.h"
-#include "gui/style/LookAndFeel.h"
 #include "gui/app/TempoSlider.h"
-#include "gui/app/ToolbarLadder.h"
+#include "gui/app/TransportControl.h"
 #include "gui/app/TransportWidgets.h"
-#include "gui/common/UiTicker.h"
-#include "gui/common/Localisation.h"
+#include "gui/editor/Mappable.h"
+#include "gui/style/IconButton.h"
 
 namespace hum {
+
+class EngineHost;
 
 class TransportStrip : public juce::Component {
 public:
     static constexpr int kHeight = 30;
+    static constexpr int kMinWidth = 360;
 
-    explicit TransportStrip(EngineHost& host) : host_(host) {
-        play_.setLead(true);
-        for (auto* b : {&fromStart_, &play_, &stop_, &record_, &loop_}) addAndMakeVisible(*b);
-        fromStart_.onClick = [this] { if (onPlayFromStart) onPlayFromStart(); };
-        play_.onClick      = [this] { if (onPlay) onPlay(); };
-        stop_.onClick      = [this] { if (onStop) onStop(); };
-        record_.onClick    = [this] { if (onRecord) onRecord(); };
-        loop_.onClick      = [this] { if (onLoop) onLoop(); };
+    explicit TransportStrip(EngineHost& host);
+    ~TransportStrip() override;
 
-        addAndMakeVisible(tempo_);
-        tempo_.setSliderStyle(juce::Slider::IncDecButtons);
-        tempo_.setRange(kTempoMin, kTempoMax, 0.1);
-        tempo_.setTextValueSuffix(" BPM");
-        tempo_.setTextBoxStyle(juce::Slider::TextBoxLeft, false, kTempoTextW, 22);
-        tempo_.setValue(host_.liveTempo(), juce::dontSendNotification);
-        tempo_.onValueChange = [this] { host_.performTempo(tempo_.getValue()); };
-        tempo_.onPopup = [this](juce::Point<int> at) { if (onTempoMenu) onTempoMenu(at); };
-
-        addAndMakeVisible(tsig_);
-        tsig_.get = [this] { return host_.automation().meterAt(host_.positionBeats()); };
-        tsig_.set = [this](Meter m) { host_.automation().setTimeSignature(m.beats, m.unit); };
-        tsig_.automated = [this] { return host_.automation().meterAutomated(); };
-        tsig_.setAutomated = [this](bool on) { host_.automation().setMeterAutomated(on); };
-
-        addAndMakeVisible(clock_);
-        tickId_ = UiTicker::instance().add([this] { tick(); });
-    }
-    ~TransportStrip() override { UiTicker::instance().remove(tickId_); }
-
-    std::function<void()> onPlay, onPlayFromStart, onStop, onRecord, onLoop;
+    std::function<void(TransportControl)> onPress;
+    std::function<void(TransportControl, juce::Point<int>)> onMenu;
     std::function<void(juce::Point<int>)> onTempoMenu;
 
-    void paint(juce::Graphics& g) override {
-        g.setColour(Palette::panel);
-        g.fillAll();
-        g.setColour(Palette::border);
-        g.drawHorizontalLine(getHeight() - 1, 0.0f, (float) getWidth());
-    }
+    void applyTexts();
+    void paint(juce::Graphics& g) override;
+    void resized() override;
 
-    static constexpr int kTempoTextW = TempoSlider::kNumberW;
-
-    void resized() override {
-        auto r = getLocalBounds().reduced(4, 3);
-        auto put = [&r](juce::Component& c, int w) {
-            c.setBounds(r.removeFromLeft(w).reduced(1, 0));
-        };
-        put(fromStart_, 26);
-        put(play_, 34);
-        put(stop_, 26);
-        put(record_, 28);
-        put(loop_, 26);
-        r.removeFromLeft(10);
-        constexpr int kClockW = 110;
-        if (r.getWidth() >= toolbar::kTempoW + toolbar::kTsigW + kClockW)
-            clock_.setBounds(r.removeFromRight(kClockW));
-        else
-            clock_.setBounds({});
-        put(tempo_, juce::jmin(r.getWidth(), toolbar::kTempoW));
-        if (r.getWidth() >= toolbar::kTsigW) put(tsig_, toolbar::kTsigW);
-        else tsig_.setBounds({});
-    }
+    juce::Button& buttonForTest(TransportControl c) { return button(c); }
+    bool foldedForTest(TransportControl c) const { return folded(c); }
+    bool overflowShownForTest() const { return overflow_.isVisible(); }
+    void tickForTest() { tick(); }
 
 private:
-    void tick() {
-        if (!isShowing()) return;
-        play_.setOn(host_.isPlaying());
-        loop_.setOn(host_.automation().loopEnabled());
-        const bool preRoll = host_.record().preRolling();
-        const bool armed = host_.record().armed() || preRoll;
-        const bool pending = preRoll || (armed && !host_.isPlaying());
-        record_.setOn(armed && (!pending || (++blink_ / 15) % 2 == 0));
-        clock_.setPosition(host_.positionBar(), host_.positionBeat(), host_.positionSeconds());
-        tsig_.repaint();
-        if (const double bpm = host_.liveTempo();
-            !tempo_.userDragging() && std::abs(tempo_.getValue() - bpm) > 0.01)
-            tempo_.setValue(bpm, juce::dontSendNotification);
-    }
+    juce::Button& button(TransportControl c);
+    Mappable<IconButton>* icon(TransportControl c);
+    bool folded(TransportControl c) const;
+    void press(TransportControl c) { if (onPress) onPress(c); }
+    void fold(int width);
+    void showOverflow();
+    void tick();
 
     EngineHost& host_;
-    IconButton fromStart_{IconButton::Glyph::PlayFromStart, tr("transport-strip.play-from-start", "Play From Start")};
-    IconButton play_{IconButton::Glyph::Play, tr("transport-strip.play-space", "Play (Space)")};
-    IconButton stop_{IconButton::Glyph::Stop, tr("transport-strip.stop", "Stop")};
-    IconButton record_{IconButton::Glyph::Record, tr("transport-strip.record-the-performance", "Record the performance")};
-    IconButton loop_{IconButton::Glyph::Loop, tr("transport-strip.enable-automation-loop", "Enable Automation Loop")};
+    Mappable<IconButton> goStart_{IconButton::Glyph::GoToStart, {}};
+    Mappable<IconButton> fromStart_{IconButton::Glyph::PlayFromStart, {}};
+    Mappable<IconButton> play_{IconButton::Glyph::Play, {}};
+    Mappable<IconButton> stop_{IconButton::Glyph::Stop, {}};
+    Mappable<IconButton> record_{IconButton::Glyph::Record, {}};
+    Mappable<IconButton> loop_{IconButton::Glyph::Loop, {}};
+    Mappable<juce::TextButton> click_;
+    Mappable<IconButton> undo_{IconButton::Glyph::Undo, {}};
+    Mappable<IconButton> redo_{IconButton::Glyph::Redo, {}};
+    Mappable<IconButton> panic_{IconButton::Glyph::Panic, {}};
+    IconButton overflow_{IconButton::Glyph::Overflow, {}};
     TempoSlider tempo_;
     TimeSigChip tsig_;
     ClockReadout clock_;
+    std::vector<TransportControl> folded_;
     int tickId_ = 0;
     int blink_ = 0;
 };

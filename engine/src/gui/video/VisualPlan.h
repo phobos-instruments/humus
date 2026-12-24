@@ -40,11 +40,13 @@ struct SceneSpec {
     bool wantsUnder = false;
     bool wantsFinal = false;
     std::vector<SceneImage> images;
+    juce::String label;
+    bool broken = false;
     bool operator==(const SceneSpec& o) const {
         return fragment == o.fragment && audioTex == o.audioTex && fftTex == o.fftTex
                && passes == o.passes && buffers == o.buffers
                && wantsUnder == o.wantsUnder && wantsFinal == o.wantsFinal
-               && images == o.images;
+               && images == o.images && label == o.label && broken == o.broken;
     }
 };
 struct UniformValue {
@@ -98,7 +100,6 @@ struct Step {
     float brightness = 1.0f;
     float knob[4] = {0.5f, 0.5f, 0.5f, 0.5f};
     float timeDelta = 1.0f / 30.0f;
-    int frameIndex = 0;
     float date[4] = {};
     std::vector<UniformValue> extra;
     float wave[kWaveTex] = {};
@@ -109,14 +110,16 @@ struct Step {
     int mixA = -1, mixB = -1;
     float mixFade = 0.0f;
     float mixCurve = 0.0f;
-    bool mixSum = false;
+    enum class MixLaw { Dissolve, Stack, Add } mixLaw = MixLaw::Dissolve;
     FxParams fx;
     std::vector<Stamp> stamps;
     float opacity = 1.0f;
+    int scaling = 0;
+    float screenAspect = 0.0f;
 };
 inline std::pair<float, float> mixGains(const Step& s) {
     const float fade = std::min(1.0f, std::max(0.0f, s.mixFade));
-    if (s.mixSum) return {1.0f, fade};
+    if (s.mixLaw != Step::MixLaw::Dissolve) return {1.0f, fade};
     return {fadeGain(1.0f - fade, s.mixCurve), fadeGain(fade, s.mixCurve)};
 }
 

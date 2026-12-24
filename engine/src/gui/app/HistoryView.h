@@ -7,6 +7,7 @@
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
+#include "gui/common/Dialogs.h"
 #include "gui/common/Localisation.h"
 #include "gui/style/Colours.h"
 #include "gui/style/LookAndFeel.h"
@@ -172,9 +173,9 @@ private:
             return;
         }
         const Entry chosen = *e;
-        auto* aw = new juce::AlertWindow(tr("history.keep-title", "Keep this version"),
-                                         tr("history.keep-message", "Give it a name you will recognise later."),
-                                         juce::MessageBoxIconType::NoIcon);
+        auto* aw = dialogs::alert(tr("history.keep-title", "Keep this version"),
+                                  tr("history.keep-message", "Give it a name you will recognise later."),
+                                  juce::MessageBoxIconType::NoIcon, this);
         aw->addTextEditor("name", tr("history.keep-default", "Good version"));
         aw->addButton(tr("history.keep-button", "Keep"), 1, juce::KeyPress(juce::KeyPress::returnKey));
         aw->addButton(tr("history.cancel", "Cancel"), 0, juce::KeyPress(juce::KeyPress::escapeKey));
@@ -187,11 +188,11 @@ private:
     }
 
     void askToClear() {
-        auto* aw = new juce::AlertWindow(tr("history.clear-title", "Clear history"),
-                                         tr("history.clear-message",
-                                            "Every snapshot of this patch goes, except the ones you kept. "
-                                            "The patch stays as it is and becomes the first snapshot again."),
-                                         juce::MessageBoxIconType::WarningIcon);
+        auto* aw = dialogs::alert(tr("history.clear-title", "Clear history"),
+                                  tr("history.clear-message",
+                                     "Every snapshot of this patch goes, except the ones you kept. "
+                                     "The patch stays as it is and becomes the first snapshot again."),
+                                  juce::MessageBoxIconType::WarningIcon, this);
         aw->addButton(tr("history.clear-button", "Clear"), 1, juce::KeyPress(juce::KeyPress::returnKey));
         aw->addButton(tr("history.cancel", "Cancel"), 0, juce::KeyPress(juce::KeyPress::escapeKey));
         juce::Component::SafePointer<HistoryView> safe(this);

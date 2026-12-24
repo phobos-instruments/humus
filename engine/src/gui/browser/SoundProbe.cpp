@@ -9,11 +9,10 @@
 
 #include <juce_audio_formats/juce_audio_formats.h>
 
-#include "core/analysis/BeatDetector.h"
-#include "core/analysis/KeyDetector.h"
 #include "core/app/AppPaths.h"
 #include "core/browser/FileKind.h"
 #include "core/browser/NameFacts.h"
+#include "gui/integrations/Hearing.h"
 #include "gui/video/VideoProbe.h"
 
 namespace hum::browser {
@@ -47,15 +46,16 @@ std::vector<std::uint8_t> peaksOf(juce::AudioFormatReader& reader) {
     return out;
 }
 
-void detectLoopFacts(juce::AudioFormatReader& reader, Facts& f) {
+void detectLoopFacts(juce::AudioFormatReader& reader, const std::string& path, Facts& f) {
     const int n = (int) std::min<std::int64_t>(reader.lengthInSamples, (std::int64_t) (reader.sampleRate * kAnalysedSeconds));
     if (n <= 0) return;
     juce::AudioBuffer<float> buf((int) std::max(1u, reader.numChannels), n);
     reader.read(&buf, 0, n, 0, true, true);
-    if (f.bpm <= 0.0)
-        if (const auto beat = detectBeat(buf, reader.sampleRate); beat.confidence > 0.0) f.bpm = std::round(beat.bpm * 10.0) / 10.0;
-    if (f.key.empty())
-        if (const auto key = detectKey(buf, reader.sampleRate); key.confidence >= kSureKey) f.key = key.name;
+    const integrations::HearWants wants{f.bpm <= 0.0, f.key.empty()};
+    if (!wants.beat && !wants.key) return;
+    const auto heard = integrations::hearSound(buf, reader.sampleRate, path, wants);
+    if (wants.beat && heard.beat.confidence > 0.0) f.bpm = std::round(heard.beat.bpm * 10.0) / 10.0;
+    if (wants.key && heard.key.confidence >= kSureKey) f.key = heard.key.name;
 }
 
 }
@@ -78,7 +78,7 @@ Facts probeSound(const std::string& path) {
     f.seconds = (double) reader->lengthInSamples / reader->sampleRate;
     if (f.seconds <= kPeaksLongest) f.peaks = peaksOf(*reader);
     if (f.seconds >= kLoopShortest && f.seconds <= kLoopLongest && kindOfFile(path) == Kind::Sound)
-        detectLoopFacts(*reader, f);
+        detectLoopFacts(*reader, path, f);
     return f;
 }
 

@@ -13,7 +13,7 @@ Die obere Linie unter jedem Bild ist das ganze Band, mit dem Abschnitt von In bi
 
 ## Parameter
 
-**File1** Der Clip auf Pad 1, und so weiter für 2 bis 8.
+**File1** Der Clip auf Pad 1, und so weiter für 2 bis 8. Auch ein animiertes GIF spielt als Clip, vorerst nicht unter Windows.
 
 **Launch1** Startet Pad 1. Tastend; ein Rechtsklick auf ein Pad bietet Start-Steuerung, um es zuzuweisen, und so weiter für 2 bis 8.
 

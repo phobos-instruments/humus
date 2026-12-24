@@ -75,6 +75,13 @@ public:
     virtual const char* gestureAbsentPrompt() const { return "step into view..."; }
 };
 
+class VideoPortNames {
+public:
+    virtual ~VideoPortNames() = default;
+    virtual std::string videoInletName(int) const { return {}; }
+    virtual std::string videoOutletName(int) const { return {}; }
+};
+
 class VideoNode {
 public:
     virtual ~VideoNode() = default;

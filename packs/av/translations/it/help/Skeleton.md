@@ -4,9 +4,13 @@ Un tracker di tutto il corpo che trasforma postura e movimento in MIDI e valori 
 
 Mettiti davanti alla videocamera e la tua testa, le mani, le braccia alzate, l'inclinazione, l'accovacciamento e l'apertura delle gambe diventano segnali smussati su un'unica uscita MIDI, senza audio. Collegalo a un organism synth o a un MidiOut, oppure fai clic destro su una manopola e scegli Skeleton sotto Controlla con per guidarla senza cavo. Dodici valori viaggiano sui CC da base +0 a +11: testa X e Y, mano sinistra X e Y, mano destra X e Y, braccio sinistro e destro alzati, inclinazione, accovacciamento, apertura delle gambe e presenza. Sinistra e destra sono le tue, comunque Mirror ribalti l'immagine. Si traccia un solo performer alla volta, inquadrato dalle ginocchia o dai piedi in su, e una lettura con le articolazioni nascoste tiene il suo ultimo valore. L'ingresso video accetta un cavo da CameraIn, VideoPlayer o qualsiasi organism video; finché è collegato, il tracker legge quell'immagine e la sua videocamera resta chiusa.
 
+## Cosa manda
+
+Il riquadro Sending mostra ogni valore in movimento dal vivo, con il numero di CC su cui esce, così vedi quale numero mappare prima di mapparlo.
+
 ## Imparare le pose
 
-Premi Impara su uno slot e tieni la posa, braccia incrociate o un pugno alzato, per circa un secondo e mezzo; la forma media diventa il modello e viene salvata nella patch. Premi Rinf e rifalla da un altro punto per aggiungerla al modello. Una posa è la geometria delle braccia, non una posizione nell'inquadratura, quindi scatta ovunque ti trovi. Il segno sulla barra di corrispondenza è la soglia di attivazione, e la corrispondenza migliore esclude le altre.
+Premi Impara su uno slot e tieni la posa, braccia incrociate o un pugno alzato, per circa un secondo e mezzo; la forma media diventa il modello e viene salvata nella patch. Premi Altra e rifalla da un altro punto per aggiungerla al modello. Una posa è la geometria delle braccia, non una posizione nell'inquadratura, quindi scatta ovunque ti trovi. Il segno sulla barra di corrispondenza è la soglia di attivazione, e la corrispondenza migliore esclude le altre.
 
 ## Parametri
 
@@ -18,11 +22,13 @@ Premi Impara su uno slot e tieni la posa, braccia incrociate o un pugno alzato, 
 
 **Confidence** Quanto deve essere sicuro il tracker prima di accettare una persona. Alzalo se un mobile o un poster continua a essere scambiato per una persona, abbassalo con poca luce.
 
-**Smooth** Smussamento della risposta in millisecondi. Più alto è più calmo e più lento.
+**Smooth** Quanto restano calmi i valori mentre stai fermo, in millisecondi: più alto è più calmo, e un corpo in movimento risponde comunque in fretta (vedi Quick). Anche Present e le note delle pose si assestano in questo tempo. Un CC parte solo quando il suo valore si muove davvero, quindi un corpo fermo non invia nulla.
+
+**Quick** Quanto in fretta i valori seguono il movimento, da 0 a 1. Più alto segue da vicino un gesto rapido; più basso li tiene più calmi quando la videocamera è rumorosa.
 
 **Tolerance** Quanto liberamente una posa dal vivo può aderire a un modello e risultare comunque riconosciuta.
 
-**SendCC** Invia i dodici valori del corpo come controller continui. Disattivato, lascia solo le note delle pose.
+**SendCC** Invia come controller continui i valori del corpo scelti in CCValues. Disattivato, lascia solo le note delle pose.
 
 **SendNotes** Invia una nota per ogni posa riconosciuta. Disattivarlo rilascia qualsiasi nota tenuta in quel momento.
 
@@ -30,9 +36,11 @@ Premi Impara su uno slot e tieni la posa, braccia incrociate o un pugno alzato, 
 
 **MidiCC** Il primo numero di CC; i dodici valori salgono da lì.
 
+**CCValues** Quali valori escono come CC: tutti, testa e mani, solo le mani, oppure la forma del corpo (braccia alzate, inclinazione, accovacciata, posizione delle gambe). Ognuno tiene il suo numero di CC, quindi una mappatura resta al suo posto quando lo cambi. Le manopole guidate tramite Control, e l'OSC, ricevono comunque tutti i valori.
+
 **MidiChannel** Il canale MIDI per i CC e le note.
 
-**Gestures** I modelli imparati, salvati nella patch. Lo scrivono Impara e Rinf; non c'è niente da digitare.
+**Gestures** I modelli imparati, salvati nella patch. Lo scrivono Impara e Altra; non c'è niente da digitare.
 
 **GNote_1** La nota che invia lo slot di posa 1, con la velocity data dalla forza della corrispondenza, e così via da 2 a 4.
 

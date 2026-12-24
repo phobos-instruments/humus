@@ -28,6 +28,8 @@ namespace hum {
 void EngineHost::newDocument(juce::Point<int> masterPos) {
     stopAudio();
     discardLiveGraph();
+    cues_.reset();
+    solo_.clear();
     beginTransaction();
     pushUndo();
     model_ = PatchDocumentModel{};
@@ -38,6 +40,9 @@ void EngineHost::newDocument(juce::Point<int> masterPos) {
     docPath_.clear();
     positions_.clear();
     original_.reset();
+    midi().syncMapFromModel();
+    osc().syncMapFromModel();
+    mod().syncMapFromModel();
     if (const auto out = classWithRole(role::kMasterOut); !out.empty())
         addOrganism(out, masterPos);
     endTransaction();
@@ -75,6 +80,8 @@ std::string EngineHost::documentText() {
 void EngineHost::adoptDocument(PatchDocumentModel m, std::unique_ptr<xml::Element> raw,
                                const std::string& documentPath) {
     discardLiveGraph();
+    cues_.reset();
+    solo_.clear();
     model_ = std::move(m);
     reconcilePropertyTypes(model_);
     for (auto& c : model_.organisms)
@@ -88,6 +95,7 @@ void EngineHost::adoptDocument(PatchDocumentModel m, std::unique_ptr<xml::Elemen
     osc().syncMapFromModel();
     mod().syncMapFromModel();
     perfbox::derive(model_);
+    annotationDesk_.tidy();
     applyLoadedLayout();
     if (model_.metapad.present) metapad_.completeMask();
     requestRebuild();
@@ -97,6 +105,7 @@ void EngineHost::adoptDocument(PatchDocumentModel m, std::unique_ptr<xml::Elemen
     dirty_ = false;
     if (link_ && linkEnabled_.load(std::memory_order_relaxed) && link_->numPeers() == 0)
         link_->proposeTempo(model_.clock.tempo);
+    if (onDocumentAdopted) onDocumentAdopted();
 }
 
 void EngineHost::applyLoadedLayout() {
@@ -133,10 +142,12 @@ void EngineHost::applyLoadedLayout() {
     constexpr int margin = 40;
     bool any = false;
     int minX = 0, minY = 0;
-    for (auto& v : model_.views) {
-        if (!any) { minX = v.patcherX; minY = v.patcherY; any = true; }
-        else { minX = std::min(minX, v.patcherX); minY = std::min(minY, v.patcherY); }
-    }
+    auto widen = [&](int x, int y) {
+        if (!any) { minX = x; minY = y; any = true; }
+        else { minX = std::min(minX, x); minY = std::min(minY, y); }
+    };
+    for (auto& v : model_.views) widen(v.patcherX, v.patcherY);
+    for (const auto& a : model_.annotations) widen(a.x, a.y);
     const int offX = any ? margin - minX : 0;
     const int offY = any ? margin - minY : 0;
 
@@ -154,6 +165,11 @@ void EngineHost::applyLoadedLayout() {
     for (auto& v : model_.views)
         if (!model_.byName(v.organismName) && pods::isPod(model_, v.organismName))
             positions_[v.organismName] = {v.patcherX + offX, v.patcherY + offY};
+    for (auto& a : model_.annotations) {
+        a.x += offX;
+        a.y += offY;
+    }
+    changeCordShapes([&](const std::string&, const std::string&, CordShape& shape) { shape.shift(offX, offY); });
 }
 
 void EngineHost::syncViewsFromPositions() {
@@ -179,6 +195,8 @@ void EngineHost::syncViewsFromPositions() {
                 v.editorFloating = old.editorFloating;
                 v.floatX = old.floatX; v.floatY = old.floatY;
                 v.floatW = old.floatW; v.floatH = old.floatH;
+                v.hasFreeSpot = old.hasFreeSpot;
+                v.freeX = old.freeX; v.freeY = old.freeY;
                 break;
             }
         merged.push_back(std::move(v));
@@ -197,6 +215,7 @@ void EngineHost::syncViewsFromPositions() {
 bool EngineHost::writeDocumentTo(const std::string& path, std::string& error,
                                  bool pullPluginState) {
     syncViewsFromPositions();
+    if (patcherViewSource) model_.patcherView = patcherViewSource();
     midi().syncMapToModel();
     osc().syncMapToModel();
     mod().syncMapToModel();
@@ -206,50 +225,18 @@ bool EngineHost::writeDocumentTo(const std::string& path, std::string& error,
 }
 
 void EngineHost::storeSessionAudioTo(const std::string& path) {
-    const auto doc = fileAt(path);
-    const juce::File dir(juce::String(project::loopsDirFor(path)));
+    const auto dir = fileAt(project::loopsDirFor(path));
     for (auto& cm : model_.organisms) {
         auto* sa = dynamic_cast<SessionAudio*>(liveOrganism(cm.name));
         if (sa == nullptr) continue;
-        const auto prefix = dir.getChildFile(juce::File::createLegalFileName(
-            juce::String(cm.name)));
+        const auto prefix = dir.getChildFile(juce::File::createLegalFileName(juce::String(cm.name)));
         std::vector<std::pair<std::string, std::string>> vals;
-        if (!sa->storeSessionAudio(prefix.getFullPathName().toStdString(), vals)) continue;
+        if (!sa->storeSessionAudio(pathOf(prefix), vals)) continue;
         for (const auto& [param, text] : vals) {
-            Parameter* slot = nullptr;
-            for (auto& p : cm.properties)
-                if (p.name == param) slot = &p;
-            if (slot == nullptr) {
-                Parameter np;
-                np.index = (int) cm.properties.size();
-                np.name = param;
-                np.type = "soundfile";
-                cm.properties.push_back(np);
-                slot = &cm.properties.back();
-            }
-            if (text.empty() && !slot->text.empty()) {
-                const auto old = fileAt(slot->text);
-                if (old.isAChildOf(dir)) old.deleteFile();
-            }
-            slot->text = text;
-            slot->userEdited = true;
-            const auto forDsp = textForDsp(cm.name, text);
-            {
-                const AudioLock::Scope sl(lock_);
-                if (graph_)
-                    if (auto* o = graph_->find(cm.name)) {
-                        if (auto* pp = o->params.byName(param)) pp->text = forDsp;
-                        else {
-                            Parameter np;
-                            np.index = (int) o->params.all().size();
-                            np.name = param;
-                            np.text = forDsp;
-                            o->params.add(np);
-                        }
-                    }
-            }
-            if (graph_)
-                if (auto* o = graph_->find(cm.name)) o->onTextChanged(param, forDsp);
+            const auto was = soundSlot(cm, param).text;
+            if (text.empty() && !was.empty())
+                if (const auto old = fileAt(was); old.isAChildOf(dir)) old.deleteFile();
+            adoptSessionText(cm, param, text);
         }
     }
 }
@@ -266,6 +253,8 @@ bool EngineHost::saveFile(const std::string& path, std::string& error) {
 
 void EngineHost::prepareSnapshot() {
     syncViewsFromPositions();
+    annotationDesk_.tidy();
+    if (patcherViewSource) model_.patcherView = patcherViewSource();
     midi().syncMapToModel();
     osc().syncMapToModel();
     mod().syncMapToModel();

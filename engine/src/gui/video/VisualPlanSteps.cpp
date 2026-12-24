@@ -1,12 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Gabriele Arcangelo Scalici (Phobos Instruments)
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "gui/video/VisualPlanBuilder.h"
+#include "gui/video/SceneErrorStore.h"
 #include "hum/dsp/DspMath.h"
 #include "hum/caps/Audio.h"
 #include "hum/caps/Files.h"
 #include "hum/caps/Video.h"
 
 #include <cmath>
+#include <cstdint>
 
 namespace hum {
 
@@ -14,20 +16,27 @@ void VisualPlanBuilder::buildSceneStep(const std::string& node, visual::Step& s,
     auto& st = scenes_[node];
 
     const auto path = paramText(node, "Scene");
-    if (path != st.path || pollMtime) {
+    if (!st.loaded || path != st.path || pollMtime) {
         const juce::File f = resolvePath(path);
-        juce::Time mtime;
-        if (f.isDirectory())
-            mtime = juce::Time(juce::jmax(
-                f.getChildFile("main.glsl").getLastModificationTime().toMilliseconds(),
-                f.getChildFile("scene.json").getLastModificationTime().toMilliseconds()));
-        else if (f.existsAsFile())
-            mtime = f.getLastModificationTime();
-        if (path != st.path || mtime != st.mtime) {
+        const juce::Time mtime = sceneModified(f);
+        if (!st.loaded || path != st.path || mtime != st.mtime) {
+            st.loaded = true;
             st.path = path;
             st.mtime = mtime;
             adoptScene(st, f.exists() ? assembleSceneFile(f)
                                       : assembleScene(juce::String()));
+            const auto scene = path.toStdString();
+            auto controls = controlsOfScene(path, f).controls;
+            keepSavedSlots(host_, node, scene, controls);
+            st.feed.reset(std::move(controls));
+            if (const auto source = sceneSourceOf(host_, node, scene); source != scenecontrols::Source::Knobs)
+                adoptSceneControls(host_, node, st.feed.controls(), source, scene);
+            st.spec.label = path.isEmpty() ? juce::String() : f.getFileName();
+            if (st.parseError.isNotEmpty())
+                SceneErrorStore::instance().report(host_.videoKey(node), st.spec.label, st.parseError);
+            SceneErrorStore::instance().report(host_.videoKey(node), st.spec.label,
+                                               st.package.scriptError(),
+                                               SceneErrorStore::Part::Script);
         }
     }
     s.scene = st.spec;
@@ -62,7 +71,6 @@ void VisualPlanBuilder::buildSceneStep(const std::string& node, visual::Step& s,
     st.time += dt * (float) host_.liveParamValue(node, "Speed");
     s.time = st.time;
     s.timeDelta = dt;
-    s.frameIndex = ++st.frameIndex;
     s.brightness = (float) host_.liveParamValue(node, "Brightness");
     for (int k = 0; k < 4; ++k)
         s.knob[k] = (float) host_.liveParamValue(node, "Knob" + std::to_string(k + 1));
@@ -75,65 +83,13 @@ void VisualPlanBuilder::buildSceneStep(const std::string& node, visual::Step& s,
                              + now.getSeconds());
     }
 
-    if (st.ssf) {
-        const auto push1 = [&s](const char* n, float v) {
-            visual::UniformValue u;
-            juce::String(n).copyToUTF8(u.name, sizeof(u.name));
-            u.comps = 1; u.v[0] = v;
-            s.extra.push_back(u);
-        };
-        const auto* b = s.bands.band;
-        push1("syn_Time", s.time);
-        push1("syn_BPM", s.bpm);
-        push1("syn_BeatTime", s.beat);
-        push1("syn_OnBeat", s.onBeat);
-        push1("syn_Level", s.bands.level);
-        push1("syn_BassLevel", 0.5f * (b[0] + b[1]));
-        push1("syn_MidLevel", 0.5f * (b[2] + b[3]));
-        push1("syn_MidHighLevel", 0.5f * (b[4] + b[5]));
-        push1("syn_HighLevel", 0.5f * (b[6] + b[7]));
-        push1("syn_Intensity", s.bands.level);
-        push1("syn_Presence", b[5]);
-        const float lv[4] = {0.5f * (b[0] + b[1]), 0.5f * (b[2] + b[3]),
-                             0.5f * (b[4] + b[5]), 0.5f * (b[6] + b[7])};
-        for (int k = 0; k < 4; ++k) {
-            st.hits[k] = juce::jmax(st.hits[k] * std::exp(-dt * 8.0f),
-                                    juce::jlimit(0.0f, 1.0f,
-                                                 (lv[k] - st.prevBand[k]) * 12.0f));
-            st.prevBand[k] = lv[k];
-        }
-        push1("syn_BassHits", st.hits[0]);
-        push1("syn_MidHits", st.hits[1]);
-        push1("syn_MidHighHits", st.hits[2]);
-        push1("syn_HighHits", st.hits[3]);
-        push1("syn_Hits", juce::jmax(juce::jmax(st.hits[0], st.hits[1]),
-                                     juce::jmax(st.hits[2], st.hits[3])));
-        push1("syn_BassPresence", lv[0]);
-        push1("syn_MidPresence", lv[1]);
-        push1("syn_MidHighPresence", lv[2]);
-        push1("syn_HighPresence", lv[3]);
-        const float beatIdx = std::floor(s.beat);
-        push1("syn_RandomOnBeat",
-              std::abs(std::sin(beatIdx * 12.9898f) * 43758.5453f)
-                  - std::floor(std::abs(std::sin(beatIdx * 12.9898f) * 43758.5453f)));
-        push1("syn_ToggleOnBeat", std::fmod(beatIdx, 2.0f));
-        push1("syn_FadeInOut", 1.0f);
-        const float tau = juce::MathConstants<float>::twoPi;
-        push1("syn_BPMSin", 0.5f + 0.5f * std::sin(s.beat * tau));
-        push1("syn_BPMSin2", 0.5f + 0.5f * std::sin(s.beat * tau * 0.5f));
-        push1("syn_BPMSin4", 0.5f + 0.5f * std::sin(s.beat * tau * 0.25f));
-        push1("syn_BPMTri", std::abs(std::fmod(s.beat, 2.0f) - 1.0f));
-        push1("syn_BPMTri2", std::abs(std::fmod(s.beat * 0.5f, 2.0f) - 1.0f));
-        push1("syn_BPMTri4", std::abs(std::fmod(s.beat * 0.25f, 2.0f) - 1.0f));
-        push1("syn_BPMTwitcher", s.onBeat);
-        for (const auto& c : st.ssfControls) {
-            visual::UniformValue u;
-            c.name.copyToUTF8(u.name, sizeof(u.name));
-            u.comps = c.comps;
-            for (int i = 0; i < 4; ++i) u.v[i] = c.def[i];
-            s.extra.push_back(u);
-        }
-    }
+    st.feed.fill(s, st.ssf ? &st.package : nullptr,
+                 sceneSourceOf(host_, node, path.toStdString()),
+                 [this, &node](const std::string& param) { return (double) paramOr(node, param.c_str(), 0.0f); });
+
+    if (st.ssf && st.package.fill(s, dt))
+        SceneErrorStore::instance().report(host_.videoKey(node), st.spec.label, st.package.scriptError(),
+                                           SceneErrorStore::Part::Script);
 
     if (st.shk) {
         const auto push = [&s](const char* n, int comps, float a, float bb = 0.0f,
@@ -163,36 +119,6 @@ void VisualPlanBuilder::buildSceneStep(const std::string& node, visual::Step& s,
         push("u_second_color", 4, c2.getFloatRed(), c2.getFloatGreen(), c2.getFloatBlue(), 1.0f);
     }
 
-    int floatSlot = 0;
-    for (const auto& in : st.isfInputs) {
-        visual::UniformValue u;
-        in.name.copyToUTF8(u.name, sizeof(u.name));
-        switch (in.type) {
-            case isf::InputType::Float: {
-                float v = in.def[0];
-                if (floatSlot < 4) {
-                    const float k = s.knob[floatSlot++];
-                    v = in.hasRange ? (float) (in.min + k * (in.max - in.min)) : k;
-                }
-                u.comps = 1; u.v[0] = v;
-                break;
-            }
-            case isf::InputType::Bool:
-            case isf::InputType::Event:
-            case isf::InputType::Long:
-                u.comps = 1; u.isInt = true; u.v[0] = in.def[0];
-                break;
-            case isf::InputType::Color:
-                u.comps = 4;
-                for (int c = 0; c < 4; ++c) u.v[c] = in.def[c];
-                break;
-            case isf::InputType::Point2D:
-                u.comps = 2; u.v[0] = in.def[0]; u.v[1] = in.def[1];
-                break;
-        }
-        s.extra.push_back(u);
-    }
-
     s.sceneOpacity = paramOr(node, "SceneOpacity", 1.0f);
     s.sceneBlend = (int) paramOr(node, "SceneBlend", 0.0f);
 }
@@ -218,8 +144,8 @@ void VisualPlanBuilder::buildCameraStep(CamPreviewSource& cam, DeckState& d, vis
             d.camFrame = std::move(f);
             d.hadFrame = true;
         }
-        s.frame = d.camFrame;
     }
+    s.frame = d.camFrame;
     s.active = d.hadFrame && cam.camActive();
 }
 
@@ -406,7 +332,8 @@ void VisualPlanBuilder::buildDeckStep(const std::string& node, visual::Step& s) 
     if (auto* cam = dynamic_cast<CamPreviewSource*>(org))
         return buildCameraStep(*cam, d, s);
     auto* deck = dynamic_cast<DeckControl*>(org);
-    double at = 0.0;
+    double at = 0.0, slipAt = 0.0;
+    bool slipping = false;
     if (deck != nullptr) {
         const double sr = deck->playbackSampleRate();
         const double lag = exact_ ? 0.0
@@ -415,14 +342,21 @@ void VisualPlanBuilder::buildDeckStep(const std::string& node, visual::Step& s) 
                                                       host_.sampleRate());
         const double ahead = sr > 0.0 ? (double) deck->playbackPositionSamples() / sr : 0.0;
         const double trim = (double) paramOr(node, "PictureSync", 0.0f) * 0.001;
-        at = std::max(0.0, ahead - lag * std::abs(deck->playbackSpeed()) + trim);
+        const double shift = trim - lag * std::abs(deck->playbackSpeed());
+        at = std::max(0.0, ahead + shift);
+        std::int64_t slip = 0;
+        if (const auto* slipper = dynamic_cast<SlipPlayhead*>(org);
+            !exact_ && sr > 0.0 && slipper != nullptr && slipper->slipPositionSamples(slip)) {
+            slipping = true;
+            slipAt = std::max(0.0, (double) slip / sr + shift);
+        }
         if (wantsStamp) s.stamps.push_back({node, at});
     }
     const auto* held = dynamic_cast<LoadedPicture*>(org);
     if (openDeck(d, node, held != nullptr ? juce::String(held->loadedPicture())
                                           : paramText(node, "File")) == nullptr) return;
     if (deck != nullptr) {
-        followPlayhead(d, at, deck->playbackSpeed());
+        followPlayhead(d, slipping ? slipAt : at, deck->playbackSpeed());
     } else if (paramOr(node, "Follow", 0.0f) >= 0.5f) {
         const double span = d.layer->lengthSeconds();
         if (span > 0.0) followPlayhead(d, (double) paramOr(node, "Position", 0.0f) * span, 0.0);
@@ -440,6 +374,11 @@ void VisualPlanBuilder::buildDeckStep(const std::string& node, visual::Step& s) 
         else if (t != d.lastTrig) { d.lastTrig = t; d.layer->restart(); }
     }
     auto f = d.layer->latestFrame();
+    if (deck != nullptr && !exact_) {
+        d.slip.remember(f, slipping, at);
+        if (slipping)
+            if (auto held = d.slip.at(at)) f = std::move(held);
+    }
     if (f != nullptr) d.hadFrame = true;
     s.frame = std::move(f);
     s.active = d.hadFrame;

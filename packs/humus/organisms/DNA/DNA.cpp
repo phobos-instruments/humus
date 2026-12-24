@@ -33,7 +33,8 @@ constexpr int kNumRates = (int) (sizeof(kStepsPerBeat) / sizeof(kStepsPerBeat[0]
 
 void DNA::grow(int seed) {
     rng_ = (std::uint32_t) (seed * 2654435761u + 1u);
-    for (auto& b : genome_) b = (int) (rnd() & 3u);
+    for (int i = 0; i < kSeededBases; ++i) genome_[(size_t) i] = (int) (rnd() & 3u);
+    for (int i = kSeededBases; i < kMaxBases; ++i) genome_[(size_t) i] = (int) ((stepHash(-1 - i, seed) >> 11) & 3u);
     lastSeed_ = seed;
 }
 
@@ -54,8 +55,10 @@ void DNA::process(const float* const*, int, float* const*, int,
     const int bank = std::clamp((int) std::lround(bankRef_.get(params, 0.0)), 0, kPatternBanks - 1);
     const int seed = (int) banked_.get(params, bank, kSeedSlot, 1.0);
     if (seed != lastSeed_) grow(seed);
-    std::array<int, kBases> chances{};
-    for (int s = 0; s < kBases; ++s) {
+    const int length = std::clamp((int) std::lround(params.get("Length", (double) kSeededBases)), 1, kMaxBases);
+    stripLength_.store(length, std::memory_order_relaxed);
+    std::array<int, kMaxBases> chances{};
+    for (int s = 0; s < kMaxBases; ++s) {
         chances[(size_t) s] = std::clamp((int) std::lround(banked_.get(params, bank, kChanceSlot + (size_t) s, kFullChance)),
                                          0, kFullChance);
         stripMiss_[(size_t) s].store(kFullChance - chances[(size_t) s], std::memory_order_relaxed);
@@ -89,7 +92,7 @@ void DNA::process(const float* const*, int, float* const*, int,
     const auto& tuning = transport.tuning();
     const double gate = params.get("Gate", 0.6);
     const double mutate = params.get("Mutate", 0.15);
-    const int mute = (int) banked_.get(params, bank, kMuteSlot, 0.0);
+    const auto mute = (std::uint32_t) std::clamp<std::int64_t>(std::llround(banked_.get(params, bank, kMuteSlot, 0.0)), 0, 0xFFFFFFFFll);
     const int octaves = std::clamp((int) params.get("Octaves", 2.0), 1, 3);
     const int vel = (int) params.get("Velocity", 100.0);
 
@@ -97,14 +100,14 @@ void DNA::process(const float* const*, int, float* const*, int,
     if (bar != lastBar_) {
         lastBar_ = bar;
         if ((rnd() & 0xFFFF) / 65536.0 < mutate)
-            genome_[(size_t) (rnd() % kBases)] = (int) (rnd() & 3u);
+            genome_[(size_t) (rnd() % (std::uint32_t) length)] = (int) (rnd() & 3u);
     }
 
     const double stepsPerSec = transport.tempo() / kSecondsPerMinute * stepsPerBeat;
     const double step0 = transport.beats() * stepsPerBeat;
     const long stepLen = (long) (sr / stepsPerSec);
     const double ticksPerStep = (double) Pattern::kTicksPerBeat / stepsPerBeat;
-    const auto groove = swing::resolve(params, transport, (int) std::lround(ticksPerStep));
+    const auto groove = swing::resolveForSteps(params, transport, (int) std::lround(ticksPerStep));
     double next = std::ceil(step0 - 1e-9) - 1.0;
     while (true) {
         const double pos = next + swing::delaySteps(next, ticksPerStep, groove);
@@ -112,8 +115,8 @@ void DNA::process(const float* const*, int, float* const*, int,
         if (off >= numSamples) break;
         if (off < 0.0 || next < 0.0) { next += 1.0; continue; }
         const long idx = (long) std::llround(next);
-        const int slot = (int) (idx % kBases);
-        if (((mute >> slot) & 1) != 0) { next += 1.0; continue; }
+        const int slot = (int) (idx % length);
+        if (((mute >> slot) & 1u) != 0) { next += 1.0; continue; }
         const int base = genome_[(size_t) slot];
         const std::uint32_t h = stepHash(idx, seed);
         const bool plays = stepPlays(chanceSeed_.load(std::memory_order_relaxed), 0, idx, chances[(size_t) slot]);

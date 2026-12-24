@@ -223,7 +223,7 @@ private:
         std::vector<help_detail::LinkToken> tokens;
         std::vector<juce::Rectangle<float>> rects;
         std::vector<help_detail::TextLink> links;
-        std::vector<std::pair<juce::Rectangle<float>, juce::String>> linkAreas;
+        help_detail::LinkAreas linkAreas;
         juce::String label;
         bool def = false;
         float labelW = 0.0f;
@@ -248,30 +248,11 @@ private:
         }
     }
 
-    static void placeLinks(Chunk& c, juce::Point<float> origin) {
-        c.linkAreas.clear();
-        if (c.links.empty()) return;
-        for (int l = 0; l < c.layout.getNumLines(); ++l) {
-            const auto& line = c.layout.getLine(l);
-            for (const auto* run : line.runs) {
-                if (run == nullptr || run->glyphs.isEmpty()) continue;
-                for (const auto& link : c.links) {
-                    if (!link.chars.contains(run->stringRange.getStart())) continue;
-                    const auto& first = run->glyphs.getReference(0);
-                    const auto& last = run->glyphs.getReference(run->glyphs.size() - 1);
-                    const float x0 = origin.x + line.lineOrigin.x + first.anchor.x;
-                    const float x1 = origin.x + line.lineOrigin.x + last.anchor.x + last.width;
-                    const float top = origin.y + line.lineOrigin.y - line.ascent;
-                    c.linkAreas.push_back({{x0, top, x1 - x0, line.ascent + line.descent}, link.url});
-                }
-            }
-        }
-    }
+    static void placeLinks(Chunk& c, juce::Point<float> origin) { c.linkAreas = help_detail::linkAreasOf(c.layout, c.links, origin); }
 
     juce::String urlAt(juce::Point<float> p) const {
         for (const auto& c : chunks_)
-            for (const auto& [area, url] : c.linkAreas)
-                if (area.contains(p)) return url;
+            if (const auto url = help_detail::urlIn(c.linkAreas, p); url.isNotEmpty()) return url;
         return {};
     }
 

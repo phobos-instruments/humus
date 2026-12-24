@@ -295,6 +295,16 @@ void FmChip::allOff() {
     }
 }
 
+bool FmChip::finished() const {
+    if (writesPending()) return false;
+    for (int s = 0; s < kOperators; ++s) {
+        if (chip_.mode_kon[s] != 0) return false;
+        const auto heard = kHeardInAlgorithms[(size_t) (s / kChannels)];
+        if ((heard >> chip_.connect[s % kChannels] & 1) != 0 && chip_.eg_level[s] != kSilentLevel) return false;
+    }
+    return true;
+}
+
 void FmChip::render(float* outL, float* outR, int n) {
     constexpr float kScale = 8.0f / 8192.0f;
     for (int i = 0; i < n; ++i) {
@@ -305,7 +315,7 @@ void FmChip::render(float* outL, float* outR, int n) {
         }
         int sumL = 0, sumR = 0;
         Bit16s frame[2] = {0, 0};
-        for (int c = 0; c < 24; ++c) {
+        for (int c = 0; c < kOperators; ++c) {
             OPN2_Clock(&chip_, frame);
             sumL += frame[0];
             sumR += frame[1];

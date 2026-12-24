@@ -12,6 +12,8 @@
 #include "gui/browser/LibraryActions.h"
 #include "core/packs/Catalogue.h"
 #include "gui/app/AppSettings.h"
+#include "gui/common/AskText.h"
+#include "gui/common/Dialogs.h"
 
 namespace hum::browser {
 
@@ -35,19 +37,6 @@ enum MenuId {
     kRateBase = 100,
     kCollectionBase = 200,
 };
-
-void askText(juce::Component* owner, const juce::String& title, const juce::String& prompt, const juce::String& initial,
-             std::function<void(const std::string&)> done) {
-    auto* w = new juce::AlertWindow(title, prompt, juce::MessageBoxIconType::NoIcon);
-    w->addTextEditor("text", initial);
-    w->addButton(tr("browser.ok", "OK"), 1, juce::KeyPress(juce::KeyPress::returnKey));
-    w->addButton(tr("browser.cancel", "Cancel"), 0, juce::KeyPress(juce::KeyPress::escapeKey));
-    w->enterModalState(true, juce::ModalCallbackFunction::create(
-        [safe = juce::Component::SafePointer<juce::Component>(owner), w, done = std::move(done)](int r) {
-            const auto text = w->getTextEditorContents("text").trim().toStdString();
-            if (r == 1 && !text.empty() && safe != nullptr) done(text);
-        }), true);
-}
 
 }
 
@@ -172,6 +161,7 @@ void FileBrowserView::moveLibrary() {
         catalogue::plantUserFolders();
         auto roots = model_.roots();
         roots.library = pathOf(library::root());
+        roots.downloads = pathOf(userDownloadsDir());
         model_.setRoots(roots);
         index_.rescan();
         refreshNow();
@@ -204,9 +194,9 @@ void FileBrowserView::confirmTrash(const std::vector<std::string>& paths) {
             ? tr("browser.trash-folder", "Move \"{name}\" and everything in it to the Trash?", {{"name", name}})
             : tr("browser.trash-one", "Move \"{name}\" to the Trash?", {{"name", name}});
     trashQuestion_ = question;
-    juce::AlertWindow::showOkCancelBox(juce::MessageBoxIconType::WarningIcon, tr("browser.move-to-trash", "Move to Trash"),
-                                       question, tr("browser.move-to-trash", "Move to Trash"), tr("browser.cancel", "Cancel"), this,
-                                       juce::ModalCallbackFunction::create([safe = juce::Component::SafePointer<FileBrowserView>(this), going](int ok) {
+    dialogs::okCancel(juce::MessageBoxIconType::WarningIcon, tr("browser.move-to-trash", "Move to Trash"),
+                      question, tr("browser.move-to-trash", "Move to Trash"), tr("browser.cancel", "Cancel"), this,
+                      juce::ModalCallbackFunction::create([safe = juce::Component::SafePointer<FileBrowserView>(this), going](int ok) {
         if (ok == 0 || safe == nullptr) return;
         for (const auto& path : moveToTrash(going, safe->trashGuard(), safe->index_, safe->discard_))
             if (safe->onForgetRecent) safe->onForgetRecent(path);

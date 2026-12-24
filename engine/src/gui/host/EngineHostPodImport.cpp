@@ -102,7 +102,7 @@ std::string EngineHost::importPatchAsPod(const std::string& path, juce::Point<in
         } else {
             continue;
         }
-        model_.connections.push_back({src, so, dst, di});
+        model_.connections.push_back({src, so, dst, di, 0, c.shape});
     }
     for (const auto& c : doc.midiConnections) {
         std::string src;
@@ -115,14 +115,26 @@ std::string EngineHost::importPatchAsPod(const std::string& path, juce::Point<in
         if (auto it = midiOutletFor.find(c.dst); it != midiOutletFor.end()) { dst = it->second; di = 0; }
         else if (auto r = renamed.find(c.dst); r != renamed.end()) dst = r->second;
         else continue;
-        model_.midiConnections.push_back({src, so, dst, di, c.midiChannel});
+        model_.midiConnections.push_back({src, so, dst, di, c.midiChannel, c.shape});
     }
     for (const auto& c : doc.videoConnections) {
         const auto rs = renamed.find(c.src), rd = renamed.find(c.dst);
         if (rs == renamed.end() || rd == renamed.end()) continue;
-        model_.videoConnections.push_back({rs->second, c.srcOutlet, rd->second, c.dstInlet});
+        model_.videoConnections.push_back({rs->second, c.srcOutlet, rd->second, c.dstInlet, 0, c.shape});
     }
 
+    for (const auto& a : doc.annotations) {
+        auto copy = a;
+        copy.pod = a.pod.empty() ? pod : pod + "/" + a.pod;
+        if (a.isVideo()) {
+            const auto source = renamed.find(a.source);
+            if (source == renamed.end()) continue;
+            copy.source = source->second;
+        }
+        copy.id = annotation::nextId(model_.annotations, a.kind);
+        model_.annotations.push_back(std::move(copy));
+    }
+    annotationDesk_.tidy();
     positions_[pod] = at;
     dirty_ = true;
     ++changeStamp_;

@@ -2,6 +2,68 @@
 
 User-facing changes to Humus, newest first.
 
+## [0.7.0] - 2026-12-24
+
+### New organisms
+
+- **Director:** a cue list you play live. Each cue sets or glides any controls, tempo included, from its own button, a MIDI pad, a key, OSC or a hand gesture
+- **Setlist:** a launchpad-like scene player for playing live: songs in rows, stems in columns, launched on the bar, each at its own tempo
+- **Matrix:** routes up to 16 inputs to up to 16 outputs, with a fade on every switch
+- **Binaural:** makes any sound beat between your ears
+
+### Integrations
+
+**Humus now connects to other programs, and you can add your own.** They all live in Settings > Integrations, each with a switch, a Read me and permissions you can untick.
+
+- **MCP server:** the first integration, built in. An AI client on your computer builds, composes, mixes and saves your patch while it plays, each change one Undo step, and reaches only the folders you share with Humus. Works with Claude Code, Codex, Gemini CLI, Cursor, OpenCode and other agents that connect by address
+- **AI Assistant:** now runs through an integration too, the built-in LLMs, with Ollama or another model server on your computer or network. Ask for changes in plain words, use its skills (/name) or write your own, and undo a whole turn in one step. Find it, with Sample Lab, in Control > Generative AI
+- **Write your own:** in Python or JavaScript, with a small library for each and a sample to start from, or in any other script that reads and writes JSON
+
+### Video
+
+- **Lumen:** each scene shows its own controls, read from its shader
+- **VideoMix:** laid out like a DJ mixer for two to eight videos, with Cue, Mute and Solo
+- **VideoOut:** new Scaling and Resolution settings
+- **Hands and Skeleton:** steadier values that still follow quick moves, a choice of which go out as CCs, and a live strip of what they send
+- **Pictures that move:** animated GIFs play as video, and any box's live video can fill the background of the patch
+
+### Patching
+
+- **Bendable cords:** pull a cord anywhere to bend it, move or remove the dot on a bend, and right-click for Loose, Straight or Right Angles
+- **Notes, pictures and backgrounds:** write titles and labels on the canvas, and place pictures beside your boxes or behind the whole patch
+- **Share Patch and Collect Files:** send a patch as a zip anyone can open, or copy the outside files it uses into its project, from the Humus plug-in too
+- **Getting around:** Find Box, Fit to Screen, a Window menu, Detach for any organism, favourite organisms and files, and a detached Timeline with its own transport
+- **Also new:** Random on plug-ins, Reset in every preset menu, level meters on timeline tracks, columns in Properties
+
+### Playing
+
+- **Key Learn and mappings:** play any control from a computer key. MIDI Learn maps the first control you move, MIDI Mapping... sets its kind, range and Hold or Toggle, and mappings move between patches
+- **Step lengths:** Riff, Steps, Microdot and Sequence play 1 to 32 steps at a rate down to 1/32, triplets included
+- **Rolls and loops:** the Repeater adds triplet and dotted rolls and a Run mode through the slices, a Deck roll stutters its video too, and Helix gains Rev, Half, Mute and Clear all
+
+### Shortcuts
+
+- **Cmd/Ctrl+1 to 4:** bring the Patcher, Properties, Timeline or video window to the front
+- **Cmd/Ctrl+0:** go back to the default window layout. Resetting the zoom moved to Cmd+Option+0 (Ctrl+Alt+0)
+- **Cmd/Ctrl+F:** find a box, then Cmd/Ctrl+G for the next match and Shift+Cmd/Ctrl+G for the previous one
+- **Cmd/Ctrl+K:** show which key plays which control
+- **Home and End:** go to the start or the end of the song
+- **While you bend a cord:** Option/Alt bends its stereo partner too, Cmd/Ctrl turns snapping off, Esc cancels
+
+### Improved
+
+- **Mute, solo and automation:** **M** silences a timeline row whatever makes its sound or picture, playing or stopped; **S** is on every row; a switch on each row turns its automation off or back on, and all three map to a controller
+- **Patcher:** a patch reopens at the zoom and scroll you saved it with
+- **Properties:** a map to scroll sideways, and a Free layout that is easier to arrange, with Snap
+- **Look:** one flat style for buttons, dropdowns and checkboxes, faceplates included; Settings laid out in cards; Bounce says how long and how big the file will be; and an icon for each kind of file in the browser
+
+### Fixed
+
+- **Freezes:** searching organisms, changing Lumen scenes and scenes that fail to compile no longer stall the app or the video
+- **Tempo and timing:** tempo detection no longer settles on a related tempo, dropped files keep their whole length, exported and merged clips sound as they play, and the Deck's Keylock changes speed without a hiccup
+- **Patcher and windows:** a deleted pod leaves nothing behind, a renamed box stays in Properties, the timeline no longer flickers, tooltips show in every window, dialogs open on your screen, and scrolling follows your system
+- **Smaller fixes:** a tapped time shows at once, Sequence rows start empty when added back, VideoMix's inlets follow Inputs, SerialIn's Parse matches an escaped byte exactly, and hum render and hum play the timeline
+
 ## [0.6.0] - 2026-11-24
 
 - Added Humus as a plug-in: the whole patcher inside your DAW, VST3 and Audio Unit on the Mac and VST3 on Windows and Linux, with patch editing, Undo and Redo, faceplates, floating plug-in windows, MIDI in and out, offline bounces, video windows, and Settings for theme and language. It starts on Sound In to Sound Out with a MIDI In, loads from your Patches folder, and old sessions open as they were

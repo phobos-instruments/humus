@@ -20,6 +20,7 @@
 #include "gui/properties/PresetsView.h"
 #include "gui/bricks/RootCollar.h"
 #include "gui/common/Localisation.h"
+#include "gui/common/CopyOnDrawCache.h"
 
 namespace hum {
 
@@ -148,7 +149,7 @@ void ParameterWindow::buildContent() {
 
     buildContentImpl();
     if (editor_) editor_->setWearsCollar(false);
-    setBufferedToImage(embedded_ == nullptr);
+    bufferToImage(*this, embedded_ == nullptr);
 
     if (hadFocus && juce::Component::getCurrentlyFocusedComponent() == nullptr)
         grabKeyboardFocus();
@@ -343,6 +344,7 @@ void ParameterWindow::setFloating(bool f) {
     close_.setVisible(!f);
     fold_.setVisible(!f);
     if (f) rackMode_ = false;
+    if (!movesByTitle()) setMouseCursor(juce::MouseCursor::NormalCursor);
     updateGrips();
     resized();
     repaint();

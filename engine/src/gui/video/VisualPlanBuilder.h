@@ -5,6 +5,7 @@
 #include <cstdlib>
 #include <cmath>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <memory>
 #include <set>
@@ -17,13 +18,19 @@
 #include "core/video/IsfParse.h"
 #include "core/video/SsfShim.h"
 #include "core/video/VideoGraph.h"
+#include "gui/video/PackageRun.h"
 #include "gui/video/SceneAssemble.h"
+#include "gui/video/SceneControlFeed.h"
+#include "gui/video/SceneControlsAdopt.h"
+#include "gui/video/SceneControlsOf.h"
+#include "gui/video/SlipFrames.h"
 #include "core/video/VisualUniforms.h"
 #include "gui/host/VideoHost.h"
 #include "hum/Organism.h"
 #include "io/PatchDocument.h"
 #include "gui/video/VideoDeckPool.h"
 #include "gui/video/VideoLayer.h"
+#include "gui/video/VideoSourceKinds.h"
 #include "gui/video/VideoTakeSink.h"
 #include "gui/video/VisualPlan.h"
 #include <map>
@@ -32,13 +39,8 @@
 
 namespace hum {
 
-inline bool isVideoOutputNode(VideoHost& host, const std::string& node) {
-    auto* org = host.liveOrganism(node);
-    if (auto* v = dynamic_cast<VideoNode*>(org))
-        return v->numVideoOutputs() == 0 && v->numVideoInputs() > 0
-               && dynamic_cast<VisualSource*>(org) == nullptr
-               && dynamic_cast<VideoFrameSink*>(org) == nullptr;
-    return false;
+inline bool isVideoOutputNode(ModelHost& host, const std::string& node) {
+    return isVideoOutput(host.liveOrganism(node));
 }
 
 class VisualPlanBuilder {
@@ -60,6 +62,7 @@ public:
 
     void evaluateAt(double beat, double tempo, float frameDelta = 1.0f / 30.0f);
     void evaluateLive() { addressed_ = false; }
+    void setClockForTest(std::function<double()> nowMs) { nowMs_ = std::move(nowMs); }
     void setExactFrames(bool on);
     const std::string& poolPrefix() const { return poolPrefix_; }
 
@@ -78,10 +81,14 @@ public:
     int sourceStep(const std::string& node, int inlet, const std::map<std::string, int>& stepOf, visual::Plan* stack = nullptr);
 
     float paramOr(const std::string& node, const char* param, float def);
-    static std::string channelLevel(int channel);
-    int layerChannels(const std::string& node, int channels,
-                      const std::map<std::string, int>& stepOf, visual::Plan& p);
+    void scaleSources(visual::Plan& p, const std::vector<Want>& wants);
+    static constexpr int kNotAMixer = -2;
+    bool mixesChannels(const std::string& node) const;
+    int mixChannels(const std::string& node, int channels, const std::map<std::string, int>& stepOf,
+                    visual::Plan& p, visual::Step& own);
+    int layerOver(const std::string& name, int below, int src, float level, visual::Plan& p);
     static void carryStamps(const visual::Plan& p, visual::Step& s);
+    bool givesNoPicture(const std::string& node) const;
     static void dropDoubledOpacity(visual::Plan& p);
 
 private:
@@ -89,16 +96,15 @@ private:
         juce::String path;
         juce::Time mtime;
         visual::SceneSpec spec;
-        std::vector<isf::Input> isfInputs;
         std::vector<ssf::Control> ssfControls;
+        PackageRun package;
+        SceneControlFeed feed;
         bool ssf = false;
         bool shk = false;
+        bool loaded = false;
         juce::String parseError;
-        float prevBand[4] = {};
-        float hits[4] = {};
         visual::Bands bands;
         float time = 0.0f;
-        int frameIndex = 0;
     };
     struct DeckState {
         std::shared_ptr<VideoLayer> layer;
@@ -114,6 +120,7 @@ private:
         std::shared_ptr<const VideoLayer::Frame> camFrame;
         unsigned camGen = 0;
         bool camSeen = false;
+        SlipFrames slip;
     };
 
     juce::String paramText(const std::string& node, const juce::String& param) const;
@@ -142,6 +149,10 @@ private:
     bool addressed_ = false;
     double atBeat_ = 0.0, atTempo_ = 120.0;
     float frameDelta_ = 1.0f / 30.0f;
+    static constexpr double kMostLiveStep = 0.25;
+    std::function<double()> nowMs_ = [] { return juce::Time::getMillisecondCounterHiRes(); };
+    double lastLiveMs_ = -1.0;
+    float liveStep();
     bool exact_ = false;
     std::string poolPrefix_;
 

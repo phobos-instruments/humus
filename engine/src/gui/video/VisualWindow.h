@@ -2,15 +2,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #pragma once
 #include <algorithm>
+#include <cmath>
 #include <functional>
 #include <memory>
 #include <string>
+#include <vector>
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
+#include "core/video/OutputResolution.h"
 #include "gui/app/FreeWindow.h"
 #include "gui/common/Localisation.h"
+#include "gui/editor/BankSlotSpec.h"
+#include "gui/video/DisplaySizes.h"
 #include "gui/video/FpsMeter.h"
+#include "gui/video/OutputMenu.h"
 #include "gui/video/VisualGlCanvas.h"
 #include "gui/video/VisualPlanBuilder.h"
 #include "gui/video/WindowFloat.h"
@@ -26,6 +32,7 @@ namespace hum {
 class VisualStage : public juce::Component {
 public:
     std::function<void()> onDoubleClick;
+    std::function<void()> onMenu;
 
     void hold(juce::Component& picture) {
         addAndMakeVisible(picture);
@@ -40,6 +47,10 @@ public:
 
     void mouseDoubleClick(const juce::MouseEvent&) override {
         if (onDoubleClick) onDoubleClick();
+    }
+
+    void mouseDown(const juce::MouseEvent& e) override {
+        if (e.mods.isPopupMenu() && onMenu) onMenu();
     }
 
 private:
@@ -73,6 +84,7 @@ public:
         sizeCanvas(width, height);
         stage_.hold(*canvas_);
         stage_.onDoubleClick = [this] { leaveFullScreen(); };
+        stage_.onMenu = [this] { if (isOutput_) showOutputMenu(); };
         stage_.setSize(wantW_, wantH_);
         setContentNonOwned(&stage_, true);
         setResizable(true, false);
@@ -95,6 +107,36 @@ public:
     }
 
     void closeButtonPressed() override { if (onClosed_) onClosed_(name_); }
+    GlCanvas& canvasForTest() { return *canvas_; }
+    VisualStage& stageForTest() { return stage_; }
+
+    juce::PopupMenu outputMenu(std::vector<outputmenu::Pick>& picks) {
+        juce::PopupMenu menu;
+        const auto* cm = host_.model().byName(name_);
+        if (cm == nullptr) return menu;
+        for (const auto& c : outputmenu::choicesOn(layoutSpecFor(cm->classRaw))) {
+            menu.addSectionHeader(c.param);
+            const int now = (int) std::lround(host_.liveParamValue(name_, c.param));
+            for (int i = 0; i < (int) c.options.size(); ++i) {
+                picks.push_back({c.param, i});
+                menu.addItem((int) picks.size(), c.options[(size_t) i], true, i == now);
+            }
+        }
+        return menu;
+    }
+
+    void applyPick(const outputmenu::Pick& pick) { host_.setParam(name_, pick.param, (double) pick.index); }
+
+    void showOutputMenu() {
+        auto picks = std::make_shared<std::vector<outputmenu::Pick>>();
+        auto menu = outputMenu(*picks);
+        if (menu.getNumItems() == 0) return;
+        juce::Component::SafePointer<VisualWindow> safe(this);
+        menu.showMenuAsync(juce::PopupMenu::Options(), [safe, picks](int chosen) {
+            if (safe != nullptr && chosen > 0 && chosen <= (int) picks->size())
+                safe->applyPick((*picks)[(size_t) chosen - 1]);
+        });
+    }
 
     void openAt(int width, int height) {
         sizeCanvas(width, height);
@@ -123,8 +165,12 @@ public:
             leaveFullScreen();
             return true;
         }
+        if (onWindowKey && onWindowKey(k)) return true;
         return juce::DocumentWindow::keyPressed(k);
     }
+
+    std::function<bool(const juce::KeyPress&)> onWindowKey;
+    std::function<void()> onLevelChanged;
 
     bool fullScreen() const {
         return isOutput_
@@ -132,11 +178,13 @@ public:
                                          juce::Desktop::getInstance().getDisplays().displays.size());
     }
 
-    void guardDisplay(int screen) {
-        guardedScreen_ = screen;
+    bool reopenSaved(int home) {
+        const int saved = (int) std::lround(host_.liveParamValue(name_, "Screen"));
+        const int shown = windowfloat::displayFor(saved, rememberedDisplay(), connectedDisplaySizes());
+        redirect_ = windowfloat::reopenedOn(saved, shown, home);
         lastScreen_ = -1;
+        return saved > 0 && home > 0 && shown == home;
     }
-    bool guarding() const { return guardedScreen_ > 0; }
 
     void leaveFullScreen() {
         if (!fullScreen()) return;
@@ -153,19 +201,50 @@ private:
         wantH_ = std::min(height > 0 ? height : kCanvasH, tallEnough);
     }
 
+    windowfloat::DisplaySize rememberedDisplay() {
+        return windowfloat::displaySizeFrom(host_.liveParamText(name_, kScreenSizeParam));
+    }
+
+    void rememberDisplay(int wanted, int displays) {
+        if (!windowfloat::fillsDisplay(wanted, displays)) return;
+        const auto& display = juce::Desktop::getInstance().getDisplays().displays.getReference(wanted - 1);
+        const auto text = windowfloat::displaySizeText(displaySizeOf(display));
+        if (text != host_.liveParamText(name_, kScreenSizeParam)) host_.setParamText(name_, kScreenSizeParam, text);
+    }
+
     void applyScreen(int wanted, bool keepOnTop) {
         const int displays = juce::Desktop::getInstance().getDisplays().displays.size();
-        guardedScreen_ = windowfloat::keptGuard(guardedScreen_, wanted);
-        const int screen = windowfloat::effectiveScreen(wanted, displays, guardedScreen_);
+        if (windowfloat::remembersChoice(seenScreen_, wanted, redirect_)) rememberDisplay(wanted, displays);
+        seenScreen_ = wanted;
+        redirect_ = windowfloat::keptRedirect(redirect_, wanted);
+        const int screen = windowfloat::effectiveScreen(wanted, displays, redirect_);
         const bool above = windowfloat::staysAbove(screen, displays, keepOnTop);
         if (screen != lastScreen_) placeOn(screen, displays);
-        if (above != isAlwaysOnTop()) setAlwaysOnTop(above);
+        if (above != isAlwaysOnTop()) {
+            rebuildingPeer([this, above] { setAlwaysOnTop(above); });
+            if (onLevelChanged) onLevelChanged();
+        }
+    }
+
+    template <typename Change>
+    void rebuildingPeer(Change&& change) {
+#if JUCE_LINUX || JUCE_BSD
+        canvas_->releaseContext();
+        change();
+        canvas_->resumeContext();
+#else
+        change();
+#endif
+    }
+
+    void useNativeTitleBar(bool native) {
+        if (isUsingNativeTitleBar() != native) rebuildingPeer([this, native] { setUsingNativeTitleBar(native); });
     }
 
     void placeOn(int screen, int displays) {
         lastScreen_ = screen;
         if (windowfloat::fillsDisplay(screen, displays)) {
-            setUsingNativeTitleBar(false);
+            useNativeTitleBar(false);
             setTitleBarHeight(0);
             setResizable(false, false);
             setBounds(juce::Desktop::getInstance().getDisplays().displays.getReference(screen - 1).totalArea);
@@ -173,7 +252,7 @@ private:
             toFront(true);
             grabKeyboardFocus();
         } else {
-            setUsingNativeTitleBar(true);
+            useNativeTitleBar(true);
             setResizable(true, false);
             centreWithSize(wantW_ + kFrameW, wantH_ + kFrameH);
             setWindowMinimumSize(*this, kCanvasMinW, kCanvasMinH);
@@ -190,6 +269,8 @@ private:
         }
         canvas_->setPaused(isMinimised());
         canvas_->setPlan(builder_.build());
+        if (isOutput_)
+            canvas_->setRenderLines(outputres::linesFor(builder_.paramOr(name_, "Resolution", 0.0f)));
         if (isOutput_)
             applyScreen((int) builder_.paramOr(name_, "Screen", 0.0f), builder_.paramOr(name_, "OnTop", 1.0f) >= 0.5f);
 
@@ -216,8 +297,10 @@ private:
     std::unique_ptr<GlCanvas> canvas_;
     VisualStage stage_;
     FpsMeter meter_;
+    static constexpr const char* kScreenSizeParam = "ScreenSize";
     int lastScreen_ = -1;
-    int guardedScreen_ = 0;
+    int seenScreen_ = -1;
+    windowfloat::Redirect redirect_;
     int wantW_ = kCanvasW, wantH_ = kCanvasH;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(VisualWindow)

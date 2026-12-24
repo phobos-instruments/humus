@@ -10,7 +10,9 @@ Pointer sélectionne et déplace, Draw crée, Scissors scinde, Eraser efface au 
 
 ## Paramètres
 
-**Bars** La longueur du clip en mesures.
+**Bars** La longueur du clip en mesures, de 1 à 64, des mesures du Meter du roll.
+
+**Meter** La métrique d'une mesure dans ce roll, la case à côté de Bars : Song suit la signature rythmique du morceau, ou choisis-en une à lui, de 2/4 à 15/8, pour des figures en 5/4, 7/8 ou 11/8 sur un morceau en 4/4. La changer garde le nombre de mesures, si bien que quatre mesures de 4/4 deviennent quatre mesures de 7/8 ; la grille et les numéros de mesure suivent.
 
 **Channel** Le canal MIDI sur lequel sortent les notes.
 

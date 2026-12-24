@@ -24,6 +24,13 @@
 #include "core/graph/PerfBox.h"
 #include "core/graph/PodModel.h"
 #include "core/packs/Roles.h"
+#include "core/integrations/ToolCalls.h"
+#include "gui/integrations/CommandDesk.h"
+#include "gui/integrations/GetDesk.h"
+#include "gui/integrations/IntegrationRuntime.h"
+#include "gui/integrations/IntegrationSettings.h"
+#include "gui/mcp/McpIntegration.h"
+#include "gui/mcp/McpServer.h"
 #include "hum/Registry.h"
 #include "io/PatchWriter.h"
 #include "io/ModRouteBuild.h"
@@ -61,10 +68,14 @@ EngineHost::EngineHost(HostScheduler& scheduler, std::unique_ptr<HostAudioIo> au
     if (env_.claimsMachineResources) {
         if (AppSettings::instance().getInt("osc.enabled", 0) != 0) osc_.setEnabled(true);
         osc_.applySerialSettings();
+        McpIntegration::carryOverOldSettings();
+        if (integrations::IntegrationSettings::isOn(McpIntegration::kId)) mcpIntegration()->apply(true);
+        attachToolCalls();
     }
     if (const auto lib = AppSettings::instance().getString("library.path"); lib.isNotEmpty())
         library::configuredRoot() = lib.toStdString();
     latch_ = AppSettings::instance().getInt("automation.latch", 0) != 0;
+    mod_.newCordShape = [this] { return newCordShape(); };
     registerBuiltinOrganisms();
     asyncPluginListener_ = PluginHost::instance().addAsyncReadyListener([this, alive = hostAlive_] {
         scheduler_.post([this, alive] {
@@ -78,7 +89,12 @@ EngineHost::EngineHost(HostScheduler& scheduler, std::unique_ptr<HostAudioIo> au
 }
 
 EngineHost::~EngineHost() {
+    integrations::ToolCalls::instance().detach(toolCallsToken_);
+    if (integrationRuntime_ != nullptr) integrationRuntime_->removeBuiltIn(McpIntegration::kId);
+    mcpIntegration_.reset();
+    mcp_.reset();
     *hostAlive_ = false;
+    hostClosing_->store(true);
     PluginHost::instance().removeAsyncReadyListener(asyncPluginListener_);
     waitForLoads(true);
     midi().setEnabled(false);
@@ -123,6 +139,7 @@ void EngineHost::reloadChangedBoxes() {
 
 void EngineHost::rebuild() {
     rebuildDue_ = false;
+    reclassProbes_.clear();
     ++rebuilds_;
     ++laneStamp_;
     syncMidiTrackTargets();
@@ -165,6 +182,8 @@ void EngineHost::rebuild() {
     }
     if (canAdopt) g->prepare(sampleRate_, block_, model_.clock.tempo, *graph_);
     else g->prepare(sampleRate_, block_, model_.clock.tempo);
+    findSilence();
+    silenceInto(*g);
 
     const bool seamless = canAdopt;
     if (seamless) {
@@ -246,7 +265,6 @@ void EngineHost::rebuild() {
     reloadChangedBoxes();
     syncAutomation();
     for (const auto& cm : model_.organisms) syncNodeTrack(cm.name);
-    applySolo();
     for (const auto& cm : model_.organisms)
         for (const auto& p : cm.properties) {
             if (p.name.rfind("File", 0) != 0) continue;

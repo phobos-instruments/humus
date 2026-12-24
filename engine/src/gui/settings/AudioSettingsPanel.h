@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Gabriele Arcangelo Scalici (Phobos Instruments)
 // SPDX-License-Identifier: AGPL-3.0-only
 #pragma once
+#include <algorithm>
 #include <cctype>
 #include <cstdlib>
 #include <memory>
@@ -15,19 +16,26 @@
 #include "gui/host/MidiState.h"
 #include "gui/style/LookAndFeel.h"
 #include "gui/common/Localisation.h"
+#include "gui/sheet/CardFlow.h"
+#include "gui/sheet/SheetCard.h"
+#include "gui/sheet/TallPage.h"
 
 namespace hum {
 
-class AudioSettingsPanel : public juce::Component, private juce::Timer {
+class AudioSettingsPanel : public TallPage, private juce::Timer, private juce::ComponentListener {
 public:
     explicit AudioSettingsPanel(SettingsHost* host) : host_(host) {
         title_.setText(tr("audio-settings.audio", "Audio"), juce::dontSendNotification);
-        title_.setFont(juce::FontOptions(16.0f).withStyle("Bold"));
+        sheet::styleTitle(title_);
         addAndMakeVisible(title_);
+        about_.setText(tr("audio-settings.about", "The sound card Humus plays through and records from."),
+                       juce::dontSendNotification);
+        sheet::styleNote(about_);
+        about_.setJustificationType(juce::Justification::topLeft);
+        addAndMakeVisible(about_);
 
+        sheet::styleNote(hint_);
         hint_.setJustificationType(juce::Justification::topLeft);
-        hint_.setFont(juce::FontOptions(11.5f));
-        hint_.setColour(juce::Label::textColourId, Palette::textDim);
         addAndMakeVisible(hint_);
 
         if (host_) {
@@ -36,11 +44,10 @@ public:
  0, kMaxDeviceChannels, 2, kMaxDeviceChannels,
  false, false,
  false, false);
-            selViewport_.setViewedComponent(selector_.get(), false);
-            selViewport_.setScrollBarsShown(true, false);
-            addAndMakeVisible(selViewport_);
+            selector_->addComponentListener(this);
+            addAndMakeVisible(*selector_);
             cueLabel_.setText(tr("audio-settings.preview-output", "File previews play on"), juce::dontSendNotification);
-            cueLabel_.setFont(juce::FontOptions(12.5f));
+            sheet::styleLabel(cueLabel_);
             addAndMakeVisible(cueLabel_);
             cue_.onChange = [this] {
                 const int id = cue_.getSelectedId();
@@ -56,6 +63,7 @@ public:
 
     ~AudioSettingsPanel() override {
         stopTimer();
+        if (selector_ != nullptr) selector_->removeComponentListener(this);
         if (host_) host_->persistAudioState();
     }
 
@@ -66,22 +74,53 @@ public:
         }
     }
 
-    void resized() override {
-        auto area = getLocalBounds().reduced(16, 12);
-        title_.setBounds(area.removeFromTop(26));
-        area.removeFromTop(4);
-        if (selector_ == nullptr) { hint_.setBounds(area); return; }
-        if (hint_.getText().isNotEmpty()) hint_.setBounds(area.removeFromBottom(kHiddenNoteH));
-        auto cueRow = area.removeFromBottom(kCueRowH).withTrimmedTop(6);
-        cueLabel_.setBounds(cueRow.removeFromLeft(170));
-        cue_.setBounds(cueRow.withWidth(juce::jmin(cueRow.getWidth(), 280)));
-        selViewport_.setBounds(area);
-        selector_->setSize(area.getWidth() - 12, juce::jmax(area.getHeight(), 420));
+    int preferredHeight(int width) override { return arrange(width, false); }
+
+    void resized() override { arrange(getWidth(), true); }
+
+    void paint(juce::Graphics& g) override {
+        g.fillAll(Palette::background);
+        shapes_.paint(g);
     }
 
-    void paint(juce::Graphics& g) override { g.fillAll(Palette::background); }
+    bool showsAllForTest() const { return sheet::showsAllIn(*this); }
 
 private:
+    int arrange(int width, bool apply) {
+        sheet::CardFlow flow(width, apply, &shapes_);
+        flow.title(title_, &about_);
+        if (selector_ == nullptr) {
+            flow.open();
+            flow.note(hint_);
+            flow.close();
+            return flow.end();
+        }
+        flow.open();
+        flow.gap(kSelectorPad);
+        const int selectorW = std::min(flow.inner(), kSelectorW);
+        if (selector_->getWidth() != selectorW) selector_->setSize(selectorW, selector_->getHeight());
+        const auto list = flow.take(selector_->getHeight());
+        if (apply) selector_->setTopLeftPosition(list.getPosition());
+        flow.gap(kSelectorPad);
+        flow.close();
+        flow.open();
+        flow.labelled(cueLabel_, cue_, kCueW);
+        if (hint_.getText().isNotEmpty()) {
+            flow.rule();
+            flow.note(hint_);
+        }
+        flow.close();
+        hint_.setVisible(hint_.getText().isNotEmpty());
+        return flow.end();
+    }
+
+    void componentMovedOrResized(juce::Component&, bool, bool wasResized) override {
+        if (wasResized && selector_ != nullptr && selector_->getHeight() != lastSelectorH_) {
+            lastSelectorH_ = selector_->getHeight();
+            changedHeight();
+        }
+    }
+
     void filterBufferSizes() {
         auto* dev = host_->audioDevices().getCurrentAudioDevice();
         if (dev == nullptr || selector_ == nullptr) return;
@@ -145,20 +184,22 @@ private:
         fillCueChoices();
         if (const auto note = hiddenDriversNote(); note != hint_.getText()) {
             hint_.setText(note, juce::dontSendNotification);
-            resized();
+            changedHeight();
         }
     }
 
-    static constexpr int kHiddenNoteH = 34;
-    static constexpr int kCueRowH = 34;
+    static constexpr int kSelectorW = 572;
+    static constexpr int kSelectorPad = 6;
+    static constexpr int kCueW = 280;
     static constexpr int kMainOutputsId = 1;
 
     SettingsHost* host_;
     bool ensured_ = false;
-    juce::Label title_, hint_, cueLabel_;
+    juce::Label title_, about_, hint_, cueLabel_;
     juce::ComboBox cue_;
     std::unique_ptr<juce::AudioDeviceSelectorComponent> selector_;
-    juce::Viewport selViewport_;
+    sheet::CardShapes shapes_;
+    int lastSelectorH_ = 0;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(AudioSettingsPanel)
 };

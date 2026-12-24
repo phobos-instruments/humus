@@ -6,15 +6,17 @@ Un deck da DJ per file audio e video: fader del pitch, griglia dei beat, cue, lo
 
 **Beatmatching** Quando carichi un brano vengono rilevati BPM, griglia e tonalità. Metti due deck su Sync ed entrambi seguono il tempo della patch, a tempo con ogni sequencer e delay della patch.
 
-**Video** Carica un video e il deck ne suona l'audio e invia l'immagine dall'uscita video; l'immagine segue il piatto, scratch compresi. PictureSync allinea l'immagine al suono in millisecondi se il tuo schermo è in ritardo o in anticipo.
+**Video** Carica un video e il deck ne suona l'audio e invia l'immagine dall'uscita video; l'immagine segue il piatto, scratch compresi, e un roll fa balbettare l'immagine insieme al suono mentre il brano continua sotto. PictureSync allinea l'immagine al suono in millisecondi se il tuo schermo è in ritardo o in anticipo.
 
 **Peak** Premi Picco e il deck mette in loop la parte più forte del brano per otto beat, a partire dal beat precedente quando Quantize è attivo, così puoi regolare i livelli sul colpo più grosso. Premi di nuovo per la seconda parte più forte, e ancora per la terza; tutte e tre sono segnate sulla panoramica. Il numero accanto al pulsante è il campione più forte del brano, e diventa rosso al fondo scala. L'immagine di un video segue, quindi va in loop anche la sua scena più forte.
+
+**Roll** Tieni premuto uno dei pad di roll, un ottavo, un quarto, mezzo o un beat intero, e il deck ripete quel tanto del brano da dove si trovava, mentre il brano continua sotto; lascia e riprende da dove sarebbe arrivato. Con Latch attivo una pressione blocca il roll: continua anche dopo che lasci, un altro pad ne cambia la lunghezza e premere di nuovo il pad acceso lo ferma. Un pad che stai tenendo mostra un anello; un pad bloccato si accende.
 
 **La testina ovunque** Fai clic destro su qualsiasi manopola della patch e trovi la posizione, la velocità e i secondi del deck sotto Controlla con.
 
 ## Parametri
 
-**File** Il file audio o il video che il deck suona.
+**File** Il file audio o il video che il deck suona. Una GIF animata si riproduce come un video senza suono, con l'immagine che segue il piatto, per ora non su Windows.
 
 **AudioTrack** Quale traccia audio di un video suonare, quando ne ha più di una.
 
@@ -67,6 +69,8 @@ Un deck da DJ per file audio e video: fader del pitch, griglia dei beat, cue, lo
 **LoopOut** Fine del loop, in campioni.
 
 **LoopBeats** Lunghezza del loop a beat, da un quarto di beat a 32 beat.
+
+**RollLatch** Mostrato come Latch: un pad di roll resta attivo quando lo lasci, finché non lo premi di nuovo. Spegnerlo ferma un roll bloccato.
 
 **Peak** Mette in loop la parte più forte del brano; ogni pressione passa alla successiva delle tre più forti.
 

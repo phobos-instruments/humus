@@ -33,6 +33,8 @@ juce::MemoryBlock encodeSession(const PluginSession& session) {
     }
     os.writeBool(session.playWhenStopped);
     os.writeString(utf8(session.text));
+    os.writeString(utf8(session.instanceId));
+    os.writeString(utf8(session.dawDocument));
     os.flush();
     return block;
 }
@@ -67,6 +69,10 @@ std::optional<PluginSession> decodeSession(const void* data, int size) {
     }
     s.playWhenStopped = magic == kMagicV2 || is.readBool();
     s.text = is.readString().toStdString();
+    if (magic == kMagicV5 && !is.isExhausted()) {
+        s.instanceId = is.readString().toStdString();
+        s.dawDocument = is.readString().toStdString();
+    }
     return s;
 }
 

@@ -77,6 +77,13 @@
       "h": 78
     },
     {
+      "type": "step-length",
+      "x": 300,
+      "y": 196,
+      "w": 292,
+      "h": 22
+    },
+    {
       "type": "int-spinner",
       "param": "Transpose",
       "label": "Transpose",

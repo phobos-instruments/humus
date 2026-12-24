@@ -18,6 +18,13 @@
       "chance-prefix": "Chance_"
     },
     {
+      "type": "step-length",
+      "x": 112,
+      "y": 2,
+      "w": 292,
+      "h": 22
+    },
+    {
       "type": "swing",
       "x": 412,
       "y": 2,
@@ -87,6 +94,7 @@
         "8"
       ],
       "reclass": "inputs",
+      "size-name": "Rows",
       "tooltip": "How many rows, and so how many row outlets, this sequencer has."
     },
     {

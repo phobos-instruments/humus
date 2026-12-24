@@ -9,10 +9,12 @@
 #include <queue>
 #include <typeinfo>
 #include "core/graph/AdoptSlot.h"
+#include "hum/caps/Graph.h"
 #include "core/tuning/MtsTuning.h"
 #include "core/plugins/PluginNode.h"
 #include "core/graph/RtWord.h"
 #include "hum/Swing.h"
+#include "hum/caps/Video.h"
 #include "hum/dsp/DspMath.h"
 
 namespace hum {
@@ -59,6 +61,7 @@ int AudioGraph::adoptableFrom(int node, const AudioGraph& old) const {
     if (oi < 0) return -1;
     const Node& on = old.nodes_[(size_t) oi];
     if (!on.c) return -1;
+    if (!n.kind.empty() && !on.kind.empty() && n.kind != on.kind) return -1;
     const bool slot = dynamic_cast<const AdoptSlot*>(n.c.get()) != nullptr;
     if (slot && n.c->matchToken().empty()) return -1;
     const Organism& oldC = *on.c;
@@ -70,6 +73,10 @@ int AudioGraph::adoptableFrom(int node, const AudioGraph& old) const {
     auto* om = dynamic_cast<const MidiNode*>(on.c.get());
     if ((om ? om->numMidiInputs() : 0) != n.midiIns) return -1;
     if ((om ? om->numMidiOutputs() : 0) != n.midiOuts) return -1;
+    auto* ov = dynamic_cast<const VideoNode*>(&oldC);
+    auto* nv = dynamic_cast<const VideoNode*>(&newC);
+    if ((ov ? ov->numVideoInputs() : 0) != (nv ? nv->numVideoInputs() : 0)) return -1;
+    if ((ov ? ov->numVideoOutputs() : 0) != (nv ? nv->numVideoOutputs() : 0)) return -1;
     return oi;
 }
 
@@ -77,7 +84,10 @@ void AudioGraph::adoptMatchingNodes(AudioGraph& old) {
     for (int i = 0; i < (int) nodes_.size(); ++i) {
         auto& n = nodes_[(size_t) i];
         const int oi = adoptableFrom(i, old);
-        if (oi < 0) continue;
+        if (oi < 0) {
+            handOver(i, old);
+            continue;
+        }
         Node& on = old.nodes_[(size_t) oi];
         auto* om = dynamic_cast<MidiNode*>(on.c.get());
         std::swap(n.c, on.c);
@@ -94,6 +104,15 @@ void AudioGraph::adoptMatchingNodes(AudioGraph& old) {
         n.plugin = dynamic_cast<PluginNode*>(n.c.get());
     }
     resolveTunings();
+}
+
+void AudioGraph::handOver(int node, AudioGraph& old) {
+    auto& n = nodes_[(size_t) node];
+    auto* heir = dynamic_cast<TakesOver*>(n.c.get());
+    if (heir == nullptr) return;
+    const int oi = old.indexOf(n.c->name());
+    if (oi < 0 || !old.nodes_[(size_t) oi].c) return;
+    heir->takeOver(*old.nodes_[(size_t) oi].c);
 }
 
 bool AudioGraph::pluginLayoutsChanged() const {

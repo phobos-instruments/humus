@@ -3,6 +3,7 @@
 #pragma once
 #include <juce_gui_basics/juce_gui_basics.h>
 
+#include "gui/common/Dialogs.h"
 #include "gui/style/Colours.h"
 #include "gui/style/LookAndFeel.h"
 #include "gui/common/Localisation.h"
@@ -141,10 +142,10 @@ private:
     }
 
     void askCustom() {
-        auto* w = new juce::AlertWindow(tr("transport-widgets.custom-meter-title", "Time signature"),
-                                        tr("transport-widgets.custom-meter-help",
-                                           "Beats per bar / beat unit, for example 13/16 or 4/1"),
-                                        juce::MessageBoxIconType::NoIcon);
+        auto* w = dialogs::alert(tr("transport-widgets.custom-meter-title", "Time signature"),
+                                 tr("transport-widgets.custom-meter-help",
+                                    "Beats per bar / beat unit, for example 13/16 or 4/1"),
+                                 juce::MessageBoxIconType::NoIcon, this);
         w->addTextEditor("meter", juce::String(meterText(current())));
         w->addButton(tr("transport-widgets.ok", "OK"), 1, juce::KeyPress(juce::KeyPress::returnKey));
         w->addButton(tr("transport-widgets.cancel", "Cancel"), 0, juce::KeyPress(juce::KeyPress::escapeKey));

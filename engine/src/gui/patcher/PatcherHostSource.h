@@ -41,6 +41,7 @@ public:
     }
     void nodeActivity(const std::string& n, float& peak, float& midi) override { host_.nodeActivity(n, peak, midi); }
     juce::uint64 changeStamp() const override { return host_.changeStamp(); }
+    std::string videoKey(const std::string& node) const override { return host_.videoKey(node); }
 
 private:
     PatcherHost& host_;

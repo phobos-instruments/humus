@@ -2,6 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "gui/video/VisualGlCanvas.h"
 
+#include <algorithm>
+
+#include "core/video/PictureFit.h"
+
 namespace hum {
 
 bool GlCanvas::bindDeckSurface(DeckTex& dt, const VideoLayer::Frame& f) {
@@ -61,7 +65,7 @@ void GlCanvas::uploadCompressedDeck(DeckTex& dt, const VideoLayer::Frame& f) {
     dt.ycocg = f.fmt == VideoLayer::Frame::YCoCgDXT5;
 }
 
-void GlCanvas::renderDeck(const visual::Step& s) {
+void GlCanvas::renderDeck(const visual::Step& s, int w, int h) {
     using namespace juce::gl;
     auto& dt = deckTex_[s.node];
     if (s.frame != nullptr && s.frame != dt.uploaded) {
@@ -117,7 +121,14 @@ void GlCanvas::renderDeck(const visual::Step& s) {
 #endif
         glBindTexture(GL_TEXTURE_2D, bound);
     glUniform1i(glGetUniformLocation(pid, "tex"), 0);
+    const int pictureW = dt.rect ? dt.rectW : dt.w, pictureH = dt.rect ? dt.rectH : dt.h;
+    const auto area = picturefit::place(pictureH > 0 ? (double) pictureW / pictureH : 0.0,
+                                        s.screenAspect > 0.0f ? (double) s.screenAspect : (double) w / std::max(1, h),
+                                        picturefit::modeOf(s.scaling));
+    glViewport(juce::roundToInt(area.x * w), juce::roundToInt(area.y * h),
+               juce::roundToInt(area.w * w), juce::roundToInt(area.h * h));
     drawQuad(pid);
+    glViewport(0, 0, w, h);
 }
 
 void GlCanvas::uploadTex(unsigned int programId, unsigned int& tex, const float* data, int n, int unit, const juce::String& samplerName) {

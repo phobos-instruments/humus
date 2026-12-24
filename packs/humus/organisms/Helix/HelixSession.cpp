@@ -6,15 +6,63 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <filesystem>
 #include <string>
+#include <system_error>
 
+#include "hum/FileBytes.h"
 #include "hum/dsp/Interpolation.h"
 #include "hum/dsp/SoundFileBuffer.h"
 
 namespace hum {
 
+namespace {
+
+bool fileExists(const std::string& path) {
+    std::error_code ec;
+    return !path.empty() && std::filesystem::is_regular_file(utf8Path(path), ec);
+}
+
+bool sameFolder(const std::string& a, const std::string& b) {
+    return utf8Path(a).lexically_normal().parent_path() == utf8Path(b).lexically_normal().parent_path();
+}
+
+std::string untaken(const std::string& wanted) {
+    const auto path = utf8Path(wanted);
+    const auto stem = utf8Text(path.stem()), ext = utf8Text(path.extension());
+    auto candidate = wanted;
+    for (int n = 2; fileExists(candidate); ++n)
+        candidate = utf8Text(path.parent_path() / utf8Path(stem + " (" + std::to_string(n) + ")" + ext));
+    return candidate;
+}
+
+}
+
 bool Helix::storeSessionAudio(const std::string& pathPrefix,
                               std::vector<std::pair<std::string, std::string>>& out) {
+    return writeSession(pathPrefix, out, Store::Save);
+}
+
+bool Helix::exportSessionAudio(const std::string& pathPrefix,
+                               std::vector<std::pair<std::string, std::string>>& out) {
+    return writeSession(pathPrefix, out, Store::Export);
+}
+
+bool Helix::keepSessionAudio(const std::string& pathPrefix,
+                             std::vector<std::pair<std::string, std::string>>& out) {
+    return writeSession(pathPrefix, out, Store::Keep);
+}
+
+std::string Helix::storeStrand(const Strand& s, const std::string& wanted, Store how) const {
+    const bool unchanged = s.edits.load(std::memory_order_relaxed) == s.storedEdits && fileExists(s.storedPath);
+    if (how == Store::Save && unchanged && wanted == s.storedPath) return wanted;
+    if (how == Store::Keep && unchanged && sameFolder(s.storedPath, wanted)) return s.storedPath;
+    const auto path = how == Store::Keep ? untaken(wanted) : wanted;
+    return writeStrand(s, path) ? path : std::string();
+}
+
+bool Helix::writeSession(const std::string& pathPrefix, std::vector<std::pair<std::string, std::string>>& out,
+                         Store how) {
     bool any = false;
     for (int t = 0; t < kStrands; ++t) {
         auto& s = strands_[(size_t) t];
@@ -26,10 +74,14 @@ bool Helix::storeSessionAudio(const std::string& pathPrefix,
             }
             continue;
         }
-        const std::string path = pathPrefix + "-loop" + std::to_string(t + 1) + ".wav";
-        if (!writeStrand(s, path)) continue;
+        const auto edits = s.edits.load(std::memory_order_relaxed);
+        const auto path = storeStrand(s, pathPrefix + "-loop" + std::to_string(t + 1) + ".wav", how);
+        if (path.empty()) continue;
         out.push_back({param, path});
-        s.loadedUri = path;
+        if (how != Store::Export) {
+            s.loadedUri = s.storedPath = path;
+            s.storedEdits = edits;
+        }
         any = true;
     }
     return any;
@@ -82,7 +134,9 @@ void Helix::loadSessionAudio() {
         s.recBpm = info.tempoBpm;
         s.len = len;
         s.layers = 1;
-        s.loadedUri = uri;
+        touch(s);
+        s.loadedUri = s.storedPath = uri;
+        s.storedEdits = s.edits.load(std::memory_order_relaxed);
         s.state = SState::Stopped;
         s.rebuildAt = 0;
         s.uiState.store((int) SState::Stopped, std::memory_order_relaxed);

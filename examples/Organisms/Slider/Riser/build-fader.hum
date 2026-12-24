@@ -1,0 +1,472 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<humus-document version="1">
+  <patch>
+    <clock tempo="124.0" loop-start="0.0" loop-end="32.0" loop-enabled="1"
+           song-length="32.0"/>
+    <contraption class="SoundOut" name="SoundOut">
+      <properties>
+        <property index="0" name="Channel">
+          <int>1</int>
+        </property>
+        <property index="1" name="Gain">
+          <double>1</double>
+        </property>
+        <property index="2" name="DcGuard">
+          <bool>1</bool>
+        </property>
+      </properties>
+      <presets current-preset-dirty="0"/>
+      <modulation-sources/>
+    </contraption>
+    <contraption class="ClockPseudoSP" name="Clock">
+      <properties/>
+      <presets current-preset-dirty="0"/>
+      <modulation-sources/>
+    </contraption>
+    <contraption class="Kick" name="Kick">
+      <properties>
+        <property index="0" name="Tune">
+          <double>48</double>
+        </property>
+        <property index="1" name="Punch">
+          <double>4</double>
+        </property>
+        <property index="2" name="PitchDecay">
+          <double>40</double>
+        </property>
+        <property index="3" name="Decay">
+          <double>420</double>
+        </property>
+        <property index="4" name="Click">
+          <double>0.35</double>
+        </property>
+        <property index="5" name="Wood">
+          <double>0</double>
+        </property>
+        <property index="6" name="Drive">
+          <double>0.3</double>
+        </property>
+        <property index="7" name="Level">
+          <double>0.9</double>
+        </property>
+        <property index="8" name="FourFloor">
+          <bool>1</bool>
+        </property>
+        <property index="9" name="Trigger">
+          <bool>0</bool>
+        </property>
+      </properties>
+      <presets current-preset-dirty="1"/>
+      <modulation-sources/>
+    </contraption>
+    <contraption class="Cicada" name="Hats">
+      <properties>
+        <property index="0" name="Tune">
+          <double>-3</double>
+        </property>
+        <property index="1" name="Metal">
+          <double>0.8</double>
+        </property>
+        <property index="2" name="Tone">
+          <double>0.5</double>
+        </property>
+        <property index="3" name="ClosedDecay">
+          <double>45</double>
+        </property>
+        <property index="4" name="OpenDecay">
+          <double>300</double>
+        </property>
+        <property index="5" name="Drive">
+          <double>0.3</double>
+        </property>
+        <property index="6" name="Level">
+          <double>0.9</double>
+        </property>
+        <property index="7" name="OffBeat">
+          <bool>1</bool>
+        </property>
+        <property index="8" name="Closed">
+          <bool>0</bool>
+        </property>
+        <property index="9" name="Open">
+          <bool>0</bool>
+        </property>
+        <property index="10" name="Crash">
+          <bool>0</bool>
+        </property>
+        <property index="11" name="SwingFollow">
+          <double>1</double>
+        </property>
+        <property index="12" name="Swing">
+          <double>0</double>
+        </property>
+        <property index="-1" name="Pattern">
+          <pattern duration="768" matrix-resolution="1/16">
+            <pattern-channel channel-type="time-signatures">
+              <time-signature-timepoints>0&#9;4&#9;|&#9;4
+</time-signature-timepoints>
+            </pattern-channel>
+            <pattern-channel channel-type="note-events" start="0" length="192" loop="1" clip-id="1">12 42 5 70
+36 42 5 95
+60 42 5 70
+84 42 5 95
+108 42 5 70
+132 42 5 95
+156 42 5 70
+180 42 5 95
+</pattern-channel>
+          </pattern>
+        </property>
+      </properties>
+      <presets current-preset-dirty="1"/>
+      <modulation-sources/>
+    </contraption>
+    <contraption class="Acid" name="Bass">
+      <properties>
+        <property index="0" name="Wave">
+          <enum>0</enum>
+        </property>
+        <property index="1" name="Cutoff">
+          <double>520</double>
+        </property>
+        <property index="2" name="Resonance">
+          <double>9.12</double>
+        </property>
+        <property index="3" name="EnvMod">
+          <double>0.7</double>
+        </property>
+        <property index="4" name="Decay">
+          <double>400</double>
+        </property>
+        <property index="5" name="Accent">
+          <double>0.8</double>
+        </property>
+        <property index="6" name="Glide">
+          <double>60</double>
+        </property>
+        <property index="7" name="Attack">
+          <double>3</double>
+        </property>
+        <property index="8" name="AmpDecay">
+          <double>1230</double>
+        </property>
+        <property index="9" name="AccentDecay">
+          <double>200</double>
+        </property>
+        <property index="10" name="FilterFM">
+          <double>0</double>
+        </property>
+        <property index="11" name="Track">
+          <double>0</double>
+        </property>
+        <property index="12" name="Sustain">
+          <double>0</double>
+        </property>
+        <property index="13" name="Squelch">
+          <double>0.8</double>
+        </property>
+        <property index="14" name="Velocity">
+          <double>0</double>
+        </property>
+        <property index="15" name="Punch">
+          <double>0.5</double>
+        </property>
+        <property index="16" name="Muffler">
+          <double>0</double>
+        </property>
+        <property index="17" name="Drive">
+          <double>0.2</double>
+        </property>
+        <property index="18" name="LfoWave">
+          <enum>0</enum>
+        </property>
+        <property index="19" name="LfoRate">
+          <double>2</double>
+        </property>
+        <property index="20" name="LfoDepth">
+          <double>0</double>
+        </property>
+        <property index="21" name="LfoSync">
+          <bool>0</bool>
+        </property>
+        <property index="22" name="LfoBeats">
+          <double>1</double>
+        </property>
+        <property index="23" name="Level">
+          <double>0.8</double>
+        </property>
+        <property index="24" name="BendRange">
+          <int>2</int>
+        </property>
+        <property index="-1" name="Pattern">
+          <pattern duration="768" matrix-resolution="1/16">
+            <pattern-channel channel-type="time-signatures">
+              <time-signature-timepoints>0&#9;4&#9;|&#9;4
+</time-signature-timepoints>
+            </pattern-channel>
+            <pattern-channel channel-type="note-events" start="0" length="384" loop="1" clip-id="1">0 33 10 100
+24 45 10 120
+36 33 10 90
+48 36 10 100
+72 33 14 90
+84 43 10 120
+108 33 10 100
+120 40 10 90
+132 45 10 120
+156 48 14 100
+168 47 10 90
+180 33 10 100
+192 33 10 100
+216 33 10 90
+228 36 10 120
+252 38 10 100
+264 40 14 90
+276 43 10 120
+288 45 10 100
+312 33 10 90
+324 40 10 120
+336 38 14 100
+348 36 10 90
+360 33 10 100
+372 31 10 120
+</pattern-channel>
+          </pattern>
+        </property>
+      </properties>
+      <presets current-preset-dirty="0" current-preset-name="Classic Squelch"
+               current-preset-source="shipped"/>
+      <modulation-sources/>
+    </contraption>
+    <contraption class="S3Mixer" name="Mix">
+      <properties>
+        <property index="0" name="Faders">
+          <bool>0</bool>
+        </property>
+        <property index="1" name="MasterGain">
+          <double>0.42</double>
+        </property>
+        <property index="2" name="MasterMute">
+          <bool>0</bool>
+        </property>
+        <property index="3" name="Gain_1-2">
+          <double>0.35</double>
+        </property>
+        <property index="4" name="Mute_1-2">
+          <bool>0</bool>
+        </property>
+        <property index="5" name="Solo_1-2">
+          <bool>0</bool>
+        </property>
+        <property index="6" name="Gain_3-4">
+          <double>0.22</double>
+        </property>
+        <property index="7" name="Mute_3-4">
+          <bool>0</bool>
+        </property>
+        <property index="8" name="Solo_3-4">
+          <bool>0</bool>
+        </property>
+        <property index="9" name="Gain_5-6">
+          <double>0.42</double>
+        </property>
+        <property index="10" name="Mute_5-6">
+          <bool>0</bool>
+        </property>
+        <property index="11" name="Solo_5-6">
+          <bool>0</bool>
+        </property>
+      </properties>
+      <presets current-preset-dirty="1"/>
+      <modulation-sources/>
+    </contraption>
+    <contraption class="Filter" name="Filter">
+      <properties>
+        <property index="0" name="EnvFollow">
+          <double>0</double>
+        </property>
+        <property index="1" name="EnvDecay">
+          <enum>0</enum>
+        </property>
+        <property index="2" name="Drive">
+          <double>2</double>
+        </property>
+        <property index="3" name="EnvToDrive">
+          <bool>0</bool>
+        </property>
+        <property index="4" name="LfoSpeed">
+          <double>2</double>
+        </property>
+        <property index="5" name="LfoWave">
+          <enum>0</enum>
+        </property>
+        <property index="6" name="LfoSync">
+          <bool>0</bool>
+        </property>
+        <property index="7" name="LfoBeats">
+          <double>1</double>
+        </property>
+        <property index="8" name="LfoDepth">
+          <double>0</double>
+        </property>
+        <property index="9" name="Resonance">
+          <double>2</double>
+        </property>
+        <property index="10" name="HiPass">
+          <bool>0</bool>
+        </property>
+        <property index="11" name="BandPass">
+          <bool>0</bool>
+        </property>
+        <property index="12" name="LoPass">
+          <bool>1</bool>
+        </property>
+        <property index="13" name="Frequency">
+          <double>20000</double>
+        </property>
+        <property index="14" name="FilterOn">
+          <bool>1</bool>
+        </property>
+        <property index="15" name="Mono">
+          <bool>0</bool>
+        </property>
+        <property index="16" name="MixInvert">
+          <bool>0</bool>
+        </property>
+      </properties>
+      <presets current-preset-dirty="1"/>
+      <modulation-sources>
+        <property-sources property-name="Frequency" property-index="13">
+          <mod-controller source-organism="Build" source-value="value" map-minimum="20000.0"
+                          map-maximum="300.0" control-type="fader"/>
+        </property-sources>
+        <property-sources property-name="Resonance" property-index="9">
+          <mod-controller source-organism="Build" source-value="value" map-minimum="1.5"
+                          map-maximum="4.5" control-type="fader"/>
+        </property-sources>
+      </modulation-sources>
+    </contraption>
+    <contraption class="SFern" name="Echo">
+      <properties>
+        <property index="0" name="Time">
+          <double>375</double>
+        </property>
+        <property index="1" name="Sync">
+          <bool>1</bool>
+        </property>
+        <property index="2" name="SyncMultiplier">
+          <int>3</int>
+        </property>
+        <property index="3" name="SyncUnit">
+          <rhythmic-unit>1/8</rhythmic-unit>
+        </property>
+        <property index="4" name="Spread">
+          <double>0</double>
+        </property>
+        <property index="5" name="Feedback">
+          <double>0.35</double>
+        </property>
+        <property index="6" name="Mode">
+          <enum>1</enum>
+        </property>
+        <property index="7" name="Damp">
+          <double>0.45</double>
+        </property>
+        <property index="8" name="Body">
+          <double>0.2</double>
+        </property>
+        <property index="9" name="Drive">
+          <double>0.15</double>
+        </property>
+        <property index="10" name="Glide">
+          <enum>0</enum>
+        </property>
+        <property index="11" name="Mix">
+          <double>0.35</double>
+        </property>
+      </properties>
+      <presets current-preset-dirty="1"/>
+      <modulation-sources>
+        <property-sources property-name="Mix" property-index="11">
+          <mod-controller source-organism="Build" source-value="value" map-minimum="0.08"
+                          map-maximum="0.5" control-type="fader"/>
+        </property-sources>
+      </modulation-sources>
+    </contraption>
+    <contraption class="Slider" name="Build">
+      <properties>
+        <property index="0" name="Value">
+          <double>0</double>
+        </property>
+        <property index="1" name="Min">
+          <double>0</double>
+        </property>
+        <property index="2" name="Max">
+          <double>1</double>
+        </property>
+        <property index="3" name="Slew">
+          <double>5</double>
+        </property>
+        <property index="4" name="Log">
+          <bool>0</bool>
+        </property>
+      </properties>
+      <presets current-preset-dirty="0"/>
+      <modulation-sources>
+        <property-sources property-name="Value" property-index="0">
+          <automation-controller mute="0" record="0">
+            <double-timepoints>0&#9;0
+16&#9;0
+31.8&#9;1
+32&#9;0
+64&#9;0
+</double-timepoints>
+            <curve-timepoints>0
+0.5
+0
+0
+0
+</curve-timepoints>
+          </automation-controller>
+        </property-sources>
+      </modulation-sources>
+    </contraption>
+    <audio-connection from="Kick" from-outlet="0" to="Mix" to-inlet="0"/>
+    <audio-connection from="Kick" from-outlet="0" to="Mix" to-inlet="1"/>
+    <audio-connection from="Hats" from-outlet="0" to="Mix" to-inlet="2"/>
+    <audio-connection from="Hats" from-outlet="0" to="Mix" to-inlet="3"/>
+    <audio-connection from="Bass" from-outlet="0" to="Mix" to-inlet="4"/>
+    <audio-connection from="Bass" from-outlet="0" to="Mix" to-inlet="5"/>
+    <audio-connection from="Mix" from-outlet="0" to="Filter" to-inlet="0"/>
+    <audio-connection from="Mix" from-outlet="1" to="Filter" to-inlet="1"/>
+    <audio-connection from="Filter" from-outlet="0" to="Echo" to-inlet="0"/>
+    <audio-connection from="Filter" from-outlet="1" to="Echo" to-inlet="1"/>
+    <audio-connection from="Echo" from-outlet="0" to="SoundOut" to-inlet="0"/>
+    <audio-connection from="Echo" from-outlet="1" to="SoundOut" to-inlet="1"/>
+  </patch>
+  <contraption-views>
+    <contraption-view contraption-name="SoundOut" patcher-x="601" patcher-y="384"/>
+    <contraption-view contraption-name="Clock" patcher-x="40" patcher-y="40"/>
+    <contraption-view contraption-name="Kick" patcher-x="160" patcher-y="40"/>
+    <contraption-view contraption-name="Hats" patcher-x="300" patcher-y="40"/>
+    <contraption-view contraption-name="Bass" patcher-x="440" patcher-y="40"/>
+    <contraption-view contraption-name="Mix" patcher-x="368" patcher-y="126"/>
+    <contraption-view contraption-name="Filter" patcher-x="512" patcher-y="212"/>
+    <contraption-view contraption-name="Echo" patcher-x="598" patcher-y="298"/>
+    <contraption-view contraption-name="Build" patcher-x="580" patcher-y="40" editor-visible="1"
+                      editor-x="0" editor-y="3"/>
+  </contraption-views>
+  <automation-views>
+    <automation-view contraption-name="Build" target-type="property" property-index="0"
+                     property-name="Value" index="0" height="50" snap-to="0"/>
+  </automation-views>
+  <performance-boxes/>
+  <annotations>
+    <note id="note-1" x="760" y="40" w="340" size="title">The build fader</note>
+    <note id="note-2" x="760" y="100" w="380" card="1">Press play: the build comes round every 8 bars.
+Build is a Slider, one fader driving three knobs at once. As it rises, Filter closes from wide open down to 300 Hz, its Resonance climbs and Echo's Mix grows, so the groove sinks into a dark, ringing echo. The timeline rides it over bars 5 to 8 and drops it back as the loop starts again.
+Try: delete Build's lane on the timeline, right-click its fader, choose MIDI Learn and move a fader on your controller: now you ride the build.
+Try: set Build's Slew to 300 so even a fast hand glides.</note>
+  </annotations>
+  <patcher-view zoom="1.0" left="173" top="0"/>
+</humus-document>

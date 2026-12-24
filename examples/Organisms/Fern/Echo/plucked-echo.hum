@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<humus-document version="1">
+  <patch>
+    <clock tempo="100.0" loop-start="0.0" loop-end="0.0" loop-enabled="0"/>
+    <contraption class="SoundOut" name="SoundOut">
+      <properties>
+        <property index="0" name="Channel">
+          <int>1</int>
+        </property>
+        <property index="1" name="Gain">
+          <double>1.7</double>
+        </property>
+        <property index="2" name="DcGuard">
+          <bool>1</bool>
+        </property>
+      </properties>
+      <presets current-preset-dirty="1"/>
+      <modulation-sources/>
+    </contraption>
+    <contraption class="ClockPseudoSP" name="Clock">
+      <properties/>
+      <presets current-preset-dirty="0"/>
+      <modulation-sources/>
+    </contraption>
+    <contraption class="pH" name="Pluck">
+      <properties>
+        <property index="0" name="Patch">
+          <int>1</int>
+        </property>
+        <property index="1" name="Bright">
+          <double>0.55</double>
+        </property>
+        <property index="2" name="Attack">
+          <double>0.5</double>
+        </property>
+        <property index="3" name="Release">
+          <double>0.5</double>
+        </property>
+        <property index="4" name="Detune">
+          <double>0</double>
+        </property>
+        <property index="5" name="Vibrato">
+          <double>0</double>
+        </property>
+        <property index="6" name="Speed">
+          <double>0.5</double>
+        </property>
+        <property index="7" name="Transpose">
+          <int>0</int>
+        </property>
+        <property index="8" name="Fine">
+          <double>0</double>
+        </property>
+        <property index="9" name="Level">
+          <double>1</double>
+        </property>
+        <property index="10" name="BendRange">
+          <int>2</int>
+        </property>
+        <property index="11" name="Algorithm">
+          <int>5</int>
+        </property>
+        <property index="12" name="Feedback">
+          <int>0</int>
+        </property>
+        <property index="13" name="Op1_Level">
+          <int>99</int>
+        </property>
+        <property index="14" name="Op1_Ratio">
+          <int>1</int>
+        </property>
+        <property index="15" name="Op1_Detune">
+          <int>8</int>
+        </property>
+        <property index="16" name="Op1_Attack">
+          <int>99</int>
+        </property>
+        <property index="17" name="Op1_Decay">
+          <int>40</int>
+        </property>
+        <property index="18" name="Op1_Sustain">
+          <int>90</int>
+        </property>
+        <property index="19" name="Op1_Release">
+          <int>55</int>
+        </property>
+        <property index="20" name="Op2_Level">
+          <int>0</int>
+        </property>
+        <property index="21" name="Op2_Ratio">
+          <int>0</int>
+        </property>
+        <property index="22" name="Op2_Detune">
+          <int>7</int>
+        </property>
+        <property index="23" name="Op2_Attack">
+          <int>99</int>
+        </property>
+        <property index="24" name="Op2_Decay">
+          <int>40</int>
+        </property>
+        <property index="25" name="Op2_Sustain">
+          <int>90</int>
+        </property>
+        <property index="26" name="Op2_Release">
+          <int>55</int>
+        </property>
+        <property index="27" name="Op3_Level">
+          <int>0</int>
+        </property>
+        <property index="28" name="Op3_Ratio">
+          <int>0</int>
+        </property>
+        <property index="29" name="Op3_Detune">
+          <int>8</int>
+        </property>
+        <property index="30" name="Op3_Attack">
+          <int>99</int>
+        </property>
+        <property index="31" name="Op3_Decay">
+          <int>40</int>
+        </property>
+        <property index="32" name="Op3_Sustain">
+          <int>90</int>
+        </property>
+        <property index="33" name="Op3_Release">
+          <int>55</int>
+        </property>
+        <property index="34" name="Op4_Level">
+          <int>0</int>
+        </property>
+        <property index="35" name="Op4_Ratio">
+          <int>0</int>
+        </property>
+        <property index="36" name="Op4_Detune">
+          <int>7</int>
+        </property>
+        <property index="37" name="Op4_Attack">
+          <int>99</int>
+        </property>
+        <property index="38" name="Op4_Decay">
+          <int>40</int>
+        </property>
+        <property index="39" name="Op4_Sustain">
+          <int>90</int>
+        </property>
+        <property index="40" name="Op4_Release">
+          <int>55</int>
+        </property>
+        <property index="41" name="Op5_Level">
+          <int>0</int>
+        </property>
+        <property index="42" name="Op5_Ratio">
+          <int>0</int>
+        </property>
+        <property index="43" name="Op5_Detune">
+          <int>8</int>
+        </property>
+        <property index="44" name="Op5_Attack">
+          <int>99</int>
+        </property>
+        <property index="45" name="Op5_Decay">
+          <int>40</int>
+        </property>
+        <property index="46" name="Op5_Sustain">
+          <int>90</int>
+        </property>
+        <property index="47" name="Op5_Release">
+          <int>55</int>
+        </property>
+        <property index="48" name="Op6_Level">
+          <int>0</int>
+        </property>
+        <property index="49" name="Op6_Ratio">
+          <int>0</int>
+        </property>
+        <property index="50" name="Op6_Detune">
+          <int>7</int>
+        </property>
+        <property index="51" name="Op6_Attack">
+          <int>99</int>
+        </property>
+        <property index="52" name="Op6_Decay">
+          <int>40</int>
+        </property>
+        <property index="53" name="Op6_Sustain">
+          <int>90</int>
+        </property>
+        <property index="54" name="Op6_Release">
+          <int>55</int>
+        </property>
+        <property index="55" name="Op1_On">
+          <bool>1</bool>
+        </property>
+        <property index="56" name="Op2_On">
+          <bool>1</bool>
+        </property>
+        <property index="57" name="Op3_On">
+          <bool>1</bool>
+        </property>
+        <property index="58" name="Op4_On">
+          <bool>1</bool>
+        </property>
+        <property index="59" name="Op5_On">
+          <bool>1</bool>
+        </property>
+        <property index="60" name="Op6_On">
+          <bool>1</bool>
+        </property>
+        <property index="61" name="File">
+          <text>factory:six-op</text>
+        </property>
+        <property index="-1" name="Pattern">
+          <pattern duration="768" matrix-resolution="1/16">
+            <pattern-channel channel-type="time-signatures">
+              <time-signature-timepoints>0&#9;4&#9;|&#9;4
+</time-signature-timepoints>
+            </pattern-channel>
+            <pattern-channel channel-type="note-events" start="0" length="384" loop="1" clip-id="1">0 76 12 105
+36 69 12 90
+96 72 12 100
+168 67 12 85
+192 74 12 105
+264 69 12 90
+288 76 12 100
+324 72 12 85
+</pattern-channel>
+          </pattern>
+        </property>
+      </properties>
+      <presets current-preset-dirty="1" current-preset-name="Wet Wood" current-preset-source="shipped"/>
+      <modulation-sources/>
+    </contraption>
+    <contraption class="SFern" name="Fern">
+      <properties>
+        <property index="0" name="Time">
+          <double>375</double>
+        </property>
+        <property index="1" name="Sync">
+          <bool>1</bool>
+        </property>
+        <property index="2" name="SyncMultiplier">
+          <int>3</int>
+        </property>
+        <property index="3" name="SyncUnit">
+          <rhythmic-unit>1/8</rhythmic-unit>
+        </property>
+        <property index="4" name="Spread">
+          <double>0</double>
+        </property>
+        <property index="5" name="Feedback">
+          <double>0.55</double>
+        </property>
+        <property index="6" name="Mode">
+          <enum>1</enum>
+        </property>
+        <property index="7" name="Damp">
+          <double>0.5</double>
+        </property>
+        <property index="8" name="Body">
+          <double>0.2</double>
+        </property>
+        <property index="9" name="Drive">
+          <double>0.15</double>
+        </property>
+        <property index="10" name="Glide">
+          <enum>0</enum>
+        </property>
+        <property index="11" name="Mix">
+          <double>0.4</double>
+        </property>
+      </properties>
+      <presets current-preset-dirty="1"/>
+      <modulation-sources/>
+    </contraption>
+    <audio-connection from="Pluck" from-outlet="0" to="Fern" to-inlet="0"/>
+    <audio-connection from="Pluck" from-outlet="1" to="Fern" to-inlet="1"/>
+    <audio-connection from="Fern" from-outlet="0" to="SoundOut" to-inlet="0"/>
+    <audio-connection from="Fern" from-outlet="1" to="SoundOut" to-inlet="1"/>
+  </patch>
+  <contraption-views>
+    <contraption-view contraption-name="SoundOut" patcher-x="280" patcher-y="212"/>
+    <contraption-view contraption-name="Clock" patcher-x="40" patcher-y="50"/>
+    <contraption-view contraption-name="Pluck" patcher-x="280" patcher-y="40"/>
+    <contraption-view contraption-name="Fern" patcher-x="280" patcher-y="126"/>
+  </contraption-views>
+  <automation-views/>
+  <performance-boxes/>
+  <annotations>
+    <note id="note-1" x="500" y="30" w="320" size="title">Plucked echo</note>
+    <note id="note-2" x="500" y="90" w="340" card="1">Press play, then open Fern.
+The echo is locked to the tempo: three eighths, a dotted feel, bouncing left and right.
+Try: raise Feedback towards the top for a long tail, then bring it back down to clear it.
+Try: Damp darkens each repeat; Mix sets how much echo you hear.</note>
+  </annotations>
+</humus-document>

@@ -16,7 +16,7 @@ It reads .mid and .midi score files, .kar karaoke files and .mus, the compact sc
 
 **FollowHost** Host tempo: on, the transport's tempo drives the score; off, the score keeps the tempo it was written with, including changes the composer wrote in.
 
-**Chips** How many sound chips play at once, one to four. One is six voices and a busy arrangement drops notes; four gives twenty-four.
+**Chips** How many sound chips play at once, one to four. One is six voices and a busy arrangement drops notes; four gives twenty-four. A chip with nothing left to play rests, so the extra chips cost nothing until a song needs them.
 
 **Level** Output level.
 

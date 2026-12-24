@@ -36,5 +36,6 @@ const std::vector<RoleContract>& roleContracts();
 
 bool classHasRole(const std::string& classString, std::string_view role);
 std::string classWithRole(std::string_view role);
+std::string promisedFileParam(const std::string& classString);
 
 }

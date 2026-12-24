@@ -12,14 +12,20 @@
 
 namespace hum {
 
-class ViewSwitch : public juce::Component, public juce::SettableTooltipClient {
+class ViewSwitch : public juce::Component, public juce::TooltipClient {
 public:
     explicit ViewSwitch(bool knobsUi = true) : knobsUi_(knobsUi) {
-        if (knobsUi_) setTooltip(tr("switch.view-generic-knobs-the-plugin", "View: generic knobs / the plugin's own UI"));
+        if (knobsUi_) setTips(tr("switch.generic-knobs", "Generic Knobs"), tr("switch.plugins-own-ui", "The Plugin's Own UI"));
     }
 
     std::function<void(bool second)> onChange;
     void set(bool second) { second_ = second; repaint(); }
+    void setTips(const juce::String& first, const juce::String& second) {
+        tips_[0] = first;
+        tips_[1] = second;
+    }
+    juce::String tipAt(juce::Point<int> p) const { return tips_[p.x >= getWidth() / 2 ? 1 : 0]; }
+    juce::String getTooltip() override { return tipAt(getMouseXYRelative()); }
 
     void paint(juce::Graphics& g) override {
         auto r = getLocalBounds().toFloat().reduced(0.5f);
@@ -53,6 +59,7 @@ private:
 
     bool knobsUi_ = true;
     bool second_ = false;
+    juce::String tips_[2];
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ViewSwitch)
 };

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Gabriele Arcangelo Scalici (Phobos Instruments)
 // SPDX-License-Identifier: AGPL-3.0-only
 #pragma once
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -23,6 +24,7 @@ public:
                     const std::string& organism, const std::string& param) override;
     void clearForOrganism(const std::string& organism) override;
     void renameOrganism(const std::string& oldName, const std::string& newName) override;
+    void retarget(const std::string& organism, const std::function<std::string(const std::string&)>& renamed);
     const ModControlMap& map() const override { return map_; }
     void setShape(const std::string& source, const std::string& value,
                   const std::string& organism, const std::string& param,
@@ -31,6 +33,11 @@ public:
     std::vector<ModParamUpdate> tick(double dt);
 
     std::vector<std::pair<std::string, std::string>> availableSources() const override;
+
+    using CordChange = std::function<void(const ModMapEntry& route, CordShape& shape)>;
+    void changeCords(const CordChange& change);
+
+    std::function<CordShape()> newCordShape;
 
     void syncMapFromModel();
     void syncMapToModel();

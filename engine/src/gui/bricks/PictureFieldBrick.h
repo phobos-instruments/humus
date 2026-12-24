@@ -19,6 +19,7 @@
 #include "gui/editor/juce/JuceFilePicker.h"
 #include "gui/editor/juce/JuceMediaLibrary.h"
 #include "gui/common/Localisation.h"
+#include "gui/integrations/CommandMenu.h"
 
 namespace hum {
 
@@ -117,6 +118,7 @@ public:
     }
 
     void mouseDown(const juce::MouseEvent& e) override {
+        if (e.mods.isPopupMenu() && showCommandMenu()) return;
         if (!image_.isValid() || e.mods.isPopupMenu()) { browse(); return; }
         scrub(e);
     }
@@ -147,6 +149,22 @@ private:
         field_.scrub(e.x, e.y, rectOf(area));
         host_.notePanelEdit(name_);
         repaint();
+    }
+
+    bool showCommandMenu() {
+        static constexpr int kChoose = 1, kFirstCommandItem = 100;
+        const auto commands = integrations::slotCommandOffer(host_, name_, field_.pictureParam(), {"picture"});
+        if (!commands.any()) return false;
+        juce::PopupMenu menu;
+        menu.addItem(kChoose, tr("picture-field.choose-a-picture", "Choose a picture..."));
+        integrations::addCommandItems(menu, commands, kFirstCommandItem);
+        juce::Component::SafePointer<PictureFieldBrick> safe(this);
+        menu.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(this), [safe, commands](int chosen) {
+            if (safe == nullptr) return;
+            if (chosen == kChoose) safe->browse();
+            else integrations::runCommandItem(safe->host_, commands, chosen, kFirstCommandItem, safe->getScreenBounds());
+        });
+        return true;
     }
 
     void browse() {

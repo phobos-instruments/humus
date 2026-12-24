@@ -7,6 +7,7 @@
 #include <cctype>
 
 #include "core/project/ProjectFolder.h"
+#include "core/video/VideoFiles.h"
 #include "hum/FileBytes.h"
 
 namespace hum::browser {
@@ -33,7 +34,7 @@ struct Extension {
     Kind kind;
 };
 
-constexpr std::array<Extension, 33> kExtensions{{
+constexpr std::array<Extension, 30> kExtensions{{
     {".hum", Kind::Patch}, {".amh", Kind::Patch},
     {".wav", Kind::Sound}, {".aif", Kind::Sound}, {".aiff", Kind::Sound}, {".flac", Kind::Sound},
     {".mp3", Kind::Sound}, {".ogg", Kind::Sound}, {".m4a", Kind::Sound},
@@ -42,7 +43,6 @@ constexpr std::array<Extension, 33> kExtensions{{
     {".mid", Kind::Midi}, {".midi", Kind::Midi}, {".kar", Kind::Midi}, {".mus", Kind::Midi}, {".seq", Kind::Midi},
     {".scl", Kind::Scale},
     {".frag", Kind::Shader}, {".fs", Kind::Shader}, {".glsl", Kind::Shader}, {".fsh", Kind::Shader},
-    {".mp4", Kind::Video}, {".mov", Kind::Video}, {".m4v", Kind::Video},
     {".humpreset", Kind::Preset},
     {".synscene", Kind::Shader},
 }};
@@ -88,7 +88,7 @@ Kind kindOfFile(const std::string& path) {
         if (e.kind == Kind::Sound && sameFolderName(path, "Impulses")) return Kind::Impulse;
         return e.kind;
     }
-    return Kind::Other;
+    return videofiles::isVideoPath(path) ? Kind::Video : Kind::Other;
 }
 
 Kind kindOfFolder(const std::string& dir) {

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #pragma once
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -22,6 +23,9 @@ public:
 
     bool installHumpack(const juce::File& bundle, std::string& error);
     static bool humpackEntriesStayInside(const juce::ZipFile& zip, std::string& offending);
+    static bool readZipText(juce::ZipFile& zip, const juce::String& entry, std::string& text);
+    static bool swapInZip(juce::ZipFile& zip, const juce::File& dest, const std::function<bool(std::string&)>& activate,
+                          std::string& error);
     static bool shapeCompatible(uint64_t packShape, std::string& error);
     bool uninstallPack(const std::string& id, std::string& error);
 

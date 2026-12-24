@@ -5,6 +5,7 @@
 #include "core/params/ParamUnit.h"
 #include "gui/common/Localisation.h"
 #include "gui/editor/AutomateMenu.h"
+#include "gui/editor/KeyLearner.h"
 #include "gui/editor/QuickMapWindow.h"
 #include "gui/properties/ControlModeText.h"
 #include "gui/style/ControlGlyph.h"
@@ -40,8 +41,14 @@ public:
 
 }
 
+void QuickMapDialog::revertOpen() {
+    if (auto& open = dialogWindow())
+        if (auto* d = dynamic_cast<QuickMapDialog*>(open->getContentComponent())) d->revert();
+}
+
 void QuickMapDialog::show(BrickHost& host, const std::string& organism, const std::string& param) {
     if (MidiLearner::instance().armed()) MidiLearner::instance().cancel();
+    revertOpen();
     dialogWindow() = std::make_unique<DialogWindow>(new QuickMapDialog(host, organism, param));
 }
 
@@ -96,11 +103,11 @@ QuickMapDialog::QuickMapDialog(BrickHost& host, std::string organism, std::strin
 
     buildSlots();
 
-    for (const auto end : {RangeEnd::Whole, RangeEnd::Spread, RangeEnd::Low, RangeEnd::High}) {
-        const auto target = rangeEndParam(param_, end);
-        if (const auto* e = entryFor(target))
-            before_.push_back({e->source(), target, e->min, e->max, e->shape});
-    }
+    before_ = host_.midi().map().entries();
+    std::vector<std::string> held{param_};
+    for (const auto end : {RangeEnd::Whole, RangeEnd::Spread, RangeEnd::Low, RangeEnd::High})
+        held.push_back(rangeEndParam(param_, end));
+    hold_ = host_.midi().holdTargets(organism_, std::move(held));
 
     okBtn_.onClick = [this] { commit(); };
     cancelBtn_.onClick = [this] { revert(); };
@@ -326,16 +333,33 @@ void QuickMapDialog::applySlot(Slot& s) {
     refresh();
 }
 
-void QuickMapDialog::commit() { close(); }
+void QuickMapDialog::commit() {
+    hold_.reset();
+    close();
+}
+
+void QuickMapDialog::restoreMap() {
+    auto& midi = host_.midi();
+    auto inList = [](const std::vector<MidiMapEntry>& list, const MidiMapEntry& e) -> const MidiMapEntry* {
+        for (const auto& x : list)
+            if (x.is(e.source(), e.organism, e.param)) return &x;
+        return nullptr;
+    };
+    for (const auto& e : std::vector<MidiMapEntry>(midi.map().entries()))
+        if (inList(before_, e) == nullptr) midi.clearCC(e.source(), e.organism, e.param);
+    for (const auto& b : before_) {
+        const auto now = midi.map().entries();
+        const auto* e = inList(now, b);
+        if (e != nullptr && e->min == b.min && e->max == b.max && e->shape == b.shape) continue;
+        midi.mapCC(b.source(), b.organism, b.param, b.min, b.max, false);
+        midi.setShape(b.source(), b.organism, b.param, b.shape);
+    }
+}
 
 void QuickMapDialog::revert() {
     if (MidiLearner::instance().armed()) MidiLearner::instance().cancel();
-    for (const auto& s : slots_)
-        if (const auto* e = entryFor(s->param)) host_.midi().clearCC(e->source(), organism_, s->param);
-    for (const auto& r : before_) {
-        host_.midi().mapCC(r.source, organism_, r.param, r.min, r.max, false);
-        if (!r.shape.isDefault()) host_.midi().setShape(r.source, organism_, r.param, r.shape);
-    }
+    restoreMap();
+    hold_.reset();
     refresh();
     close();
 }
@@ -348,6 +372,14 @@ void QuickMapDialog::timerCallback() {
 
 void quickMapMidi(BrickHost& host, const std::string& organism, const std::string& param) {
     QuickMapDialog::show(host, organism, param);
+}
+
+void learnMidi(BrickHost& host, const std::string& organism, const std::string& param) {
+    QuickMapDialog::revertOpen();
+    if (KeyLearner::instance().armed()) KeyLearner::instance().cancel();
+    if (OscLearner::instance().armed()) OscLearner::instance().cancel();
+    const auto [lo, hi] = paramRange(host, organism, param);
+    MidiLearner::instance().arm(host, organism, param, lo, hi);
 }
 
 std::string QuickMapDialog::slotNameForTest(int slot) const {

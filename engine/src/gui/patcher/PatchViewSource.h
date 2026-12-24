@@ -38,6 +38,7 @@ public:
     virtual bool silent(const std::string& name) = 0;
     virtual void nodeActivity(const std::string& name, float& audioPeak, float& midiCount) = 0;
     virtual juce::uint64 changeStamp() const = 0;
+    virtual std::string videoKey(const std::string& node) const { return node; }
 };
 
 }

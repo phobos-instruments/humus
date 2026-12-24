@@ -20,7 +20,7 @@ Collega una scheda a microcontrollore che stampa le sue letture sulla connession
 
 **Reconnect** Chiude la porta e la riapre, per tutti gli organism che la condividono.
 
-**Parse** Il modello a cui deve corrispondere una riga o un pacchetto: da %1 a %8 catturano numeri scritti come testo, da %b1 a %b8 singoli byte e da %w1 a %w8 parole di due byte, entrambi letti da 0 a 1. Vuoto, prende tutti i numeri della riga in ordine; una riga che non corrisponde viene ignorata e mostrata come saltata.
+**Parse** Il modello a cui deve corrispondere una riga o un pacchetto: da %1 a %8 catturano numeri scritti come testo, da %b1 a %b8 singoli byte e da %w1 a %w8 parole di due byte, entrambi letti da 0 a 1. Vuoto, prende tutti i numeri della riga in ordine; una riga che non corrisponde viene ignorata e mostrata come saltata. Uno spazio nel modello salta spazi e tabulazioni; un byte scritto come \\xNN, \\t o \\0 deve essere esattamente quel byte, quindi \\x20%b1%b2 legge solo i pacchetti che iniziano con il byte \\x20.
 
 **Port** Un percorso di porta scritto a mano, che sostituisce la scelta di Device finché è impostato.
 

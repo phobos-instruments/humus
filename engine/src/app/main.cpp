@@ -3,6 +3,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
+#include <functional>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -10,6 +11,13 @@
 #include "core/app/AppPaths.h"
 #include "core/graph/AudioGraph.h"
 #include "core/graph/GraphIo.h"
+#include "core/graph/SongTracks.h"
+#include "core/integrations/FolderCheck.h"
+#include "core/integrations/IntegrationFiles.h"
+#if HUM_INTEGRATION_RUN
+#include "gui/integrations/HeadlessRun.h"
+#include "gui/integrations/IntegrationCommands.h"
+#endif
 #include "io/FfmpegAudioFormat.h"
 #include "hum/Number.h"
 #include "hum/Registry.h"
@@ -35,6 +43,12 @@
 #include <juce_audio_devices/juce_audio_devices.h>
 
 #include "hum/dsp/DspMath.h"
+#endif
+
+#if HUM_INTEGRATION_RUN && JUCE_MAC
+namespace juce {
+void initialiseNSApplication();
+}
 #endif
 
 using namespace hum;
@@ -127,6 +141,7 @@ int cmdRender(const std::string& path, const std::string& out, const Opts& o) {
     if (!buildGraph(doc, graph, err)) { std::cerr << "error: " << err << "\n"; return 1; }
     applyOverrides(graph, o.sets);
     graph.prepare(o.sampleRate, o.block, doc.clock.tempo);
+    primeNoteTracks(graph, doc);
 
     MasterTap* so = findSoundOut(graph);
     if (!so) { std::cerr << "error: patch has no SoundOut\n"; return 1; }
@@ -173,9 +188,11 @@ int cmdPlay(const std::string& path, const Opts& o) {
 
     struct Cb : juce::AudioIODeviceCallback {
         std::shared_ptr<AudioGraph> g; MasterTap* so = nullptr; int block = 512; double sr = (int) kDefaultSampleRate;
+        const PatchDocumentModel* doc = nullptr;
         void audioDeviceAboutToStart(juce::AudioIODevice* d) override {
             sr = d->getCurrentSampleRate(); block = d->getCurrentBufferSizeSamples();
             g->prepare(sr, block, g->transport().tempo());
+            primeNoteTracks(*g, *doc);
             so = nullptr;
             so = findMasterTap(*g);
         }
@@ -190,7 +207,7 @@ int cmdPlay(const std::string& path, const Opts& o) {
         }
         void audioDeviceStopped() override {}
     } cb;
-    cb.g = graph; cb.block = o.block;
+    cb.g = graph; cb.block = o.block; cb.doc = &doc;
     graph->transport().prepare(o.sampleRate, doc.clock.tempo);
 
     juce::AudioDeviceManager dm;
@@ -204,6 +221,86 @@ int cmdPlay(const std::string& path, const Opts& o) {
 }
 #endif
 
+int cmdCheckIntegration(const std::string& folder) {
+    const auto problems = integrations::folderProblems(folder, HUM_VERSION);
+    for (const auto& p : problems) std::cout << "problem: " << p << "\n";
+    if (problems.empty())
+        std::cout << "fingerprint: " << integrations::fingerprintOf(folder, integrations::Counting::AsPacked) << "\n";
+    std::cout << (problems.empty() ? "ok: " : "not ok: ") << folder << "\n";
+    return problems.empty() ? 0 : 1;
+}
+
+#if HUM_INTEGRATION_RUN
+constexpr int kLoopCheckMs = 20;
+
+struct LoopUntil final : juce::Timer {
+    explicit LoopUntil(const std::function<bool()>& d) : done(d) {}
+    void timerCallback() override {
+        if (!done()) return;
+        stopTimer();
+        juce::MessageManager::getInstance()->stopDispatchLoop();
+    }
+    const std::function<bool()>& done;
+};
+
+void runLoopUntil(const std::function<bool()>& done) {
+    if (done()) return;
+    LoopUntil loop(done);
+    loop.startTimer(kLoopCheckMs);
+#if JUCE_MAC
+    juce::initialiseNSApplication();
+#endif
+    juce::MessageManager::getInstance()->runDispatchLoop();
+}
+
+bool readRunOption(integrations::HeadlessRun& run, const std::string& option, const std::string& value) {
+    if (option == "--input") run.input = value;
+    else if (option == "--box") run.box = value;
+    else if (option == "--patch") run.patch = value;
+    else if (option == "--seconds") run.seconds = std::atof(value.c_str());
+    else if (const auto eq = value.find('='); option == "--set" && eq != std::string::npos)
+        run.settings.emplace_back(value.substr(0, eq), value.substr(eq + 1));
+    else return false;
+    return true;
+}
+
+int cmdRunIntegration(int argc, char** argv, int from) {
+    integrations::HeadlessRun run;
+    run.folder = argv[from];
+    int i = from + 1;
+    if (i < argc && argv[i][0] != '-') run.command = argv[i++];
+    for (; i + 1 < argc; i += 2)
+        if (!readRunOption(run, argv[i], argv[i + 1])) {
+            std::cerr << "unknown option " << argv[i] << "\n";
+            return 2;
+        }
+    if (i != argc) {
+        std::cerr << argv[i] << " needs a value\n";
+        return 2;
+    }
+    return integrations::runHeadless(run, std::cout, runLoopUntil);
+}
+#endif
+
+int cmdIntegration(int argc, char** argv) {
+    const std::string sub = argv[2];
+#if HUM_INTEGRATION_RUN
+    if (integrations::isIntegrationCommand(sub))
+        return integrations::runIntegrationCommand(std::vector<std::string>(argv + 2, argv + argc), std::cout);
+#endif
+    if (argc < 4) return 2;
+    if (sub == "check") return cmdCheckIntegration(argv[3]);
+#if HUM_INTEGRATION_RUN
+    if (sub == "run") return cmdRunIntegration(argc, argv, 3);
+#else
+    if (sub == "run") {
+        std::cerr << "this hum was built without the host (HUM_GUI=OFF), so it cannot run an integration\n";
+        return 1;
+    }
+#endif
+    return 2;
+}
+
 void usage() {
     std::cout << "usage:\n"
               << "  hum info   <patch.hum|.amh>\n"
@@ -212,6 +309,14 @@ void usage() {
 #if HUM_LIVE_AUDIO
               << "  hum play   <patch.hum|.amh>\n"
 #endif
+              << "  hum integration list      [--tsv]\n"
+              << "  hum integration install   <file.zip> [--yes] [--on] [--replace-mine]\n"
+              << "  hum integration on|off    <id> [--accept-change]\n"
+              << "  hum integration uninstall <id>\n"
+              << "                        (each takes --user-folder <dir> to work on another Humus folder)\n"
+              << "  hum integration check <folder>\n"
+              << "  hum integration run   <folder> [command] [--input JSON] [--set key=value ...]\n"
+              << "                        [--box Class|name] [--patch file.hum] [--seconds N]\n"
               << "  hum --version\n"
         ;
 }
@@ -236,6 +341,11 @@ int main(int argc, char** argv) {
     std::string file = argv[2];
 
     if (cmd == "info") return cmdInfo(file);
+    if (cmd == "integration") {
+        const int code = cmdIntegration(argc, argv);
+        if (code == 2) usage();
+        return code;
+    }
     if (cmd == "render") {
         if (argc < 4) { usage(); return 2; }
         return cmdRender(file, argv[3], parseOpts(argc, argv, 4));

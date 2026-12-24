@@ -8,6 +8,7 @@
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
+#include "gui/common/Dialogs.h"
 #include "gui/style/LookAndFeel.h"
 #include "gui/common/Localisation.h"
 
@@ -16,10 +17,11 @@ namespace hum {
 class QuickMapWindow : public juce::DocumentWindow {
 public:
     QuickMapWindow(const juce::String& title, const juce::String& what,
-                   std::function<void()> onCancel)
+                   std::function<void()> onCancel,
+                   std::function<bool(const juce::KeyPress&)> onKey = {})
         : juce::DocumentWindow(title, Palette::panel, juce::DocumentWindow::closeButton) {
         setUsingNativeTitleBar(true);
-        auto* c = new Content(what, std::move(onCancel));
+        auto* c = new Content(what, std::move(onCancel), std::move(onKey));
         setContentOwned(c, true);
         setAlwaysOnTop(true);
         centreAroundComponent(nullptr, getWidth(), getHeight());
@@ -42,8 +44,9 @@ public:
 private:
     class Content : public juce::Component {
     public:
-        Content(const juce::String& what, std::function<void()> onCancel)
-            : onCancel_(std::move(onCancel)) {
+        Content(const juce::String& what, std::function<void()> onCancel,
+                std::function<bool(const juce::KeyPress&)> onKey)
+            : onCancel_(std::move(onCancel)), onKey_(std::move(onKey)) {
             textH_ = juce::StringArray::fromLines(what).size() * 19 + 4;
             setSize(460, 8 + textH_ + 18 + 8 + 26 + 8);
             setWantsKeyboardFocus(true);
@@ -72,7 +75,7 @@ private:
         }
         bool keyPressed(const juce::KeyPress& k) override {
             if (k == juce::KeyPress::escapeKey) { cancel(); return true; }
-            return false;
+            return onKey_ && onKey_(k);
         }
         void resized() override {
             auto r = getLocalBounds().reduced(12, 8);
@@ -86,6 +89,7 @@ private:
         juce::Label text_, wait_;
         juce::TextButton cancelBtn_;
         std::function<void()> onCancel_;
+        std::function<bool(const juce::KeyPress&)> onKey_;
     };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(QuickMapWindow)
@@ -100,7 +104,7 @@ inline void ask(const juce::String& kind, const juce::String& source, const juce
         if (list.isNotEmpty()) list << ", ";
         list << juce::String(o) << " / " << juce::String(p);
     }
-    juce::AlertWindow::showYesNoCancelBox(
+    dialogs::yesNoCancel(
         juce::MessageBoxIconType::QuestionIcon,
         tr("quick-map.already-assigned", "{source} is already assigned", {{"source", source}}),
         tr("quick-map.already-controls",

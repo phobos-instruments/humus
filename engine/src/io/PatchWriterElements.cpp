@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include <cmath>
 
+#include "core/cords/CordXml.h"
 #include "core/library/UserLibrary.h"
 #include "core/midi/MidiSource.h"
 #include "io/ControlShapeXml.h"
@@ -207,6 +208,7 @@ void writeModSources(xml::Element& mod, const OrganismModel& c) {
         if (s.shape.smoothing > 0.0) mo->setAttribute("smoothing", s.shape.smoothing);
         controlxml::writeBehaviour(*mo, s.shape);
         if (!s.shape.curve.empty()) controlxml::writeCurve(*mo, "mod-mapping-curve", s.shape.curve);
+        cords::write(*mo, s.cord);
     }
 }
 
@@ -306,6 +308,7 @@ void writeConnection(xml::Element& e, const ConnectionModel& conn) {
     e.setAttribute("to", conn.dst);
     e.setAttribute("to-inlet", conn.dstInlet);
     if (conn.midiChannel > 0) e.setAttribute("channel", conn.midiChannel);
+    cords::write(e, conn.shape);
 }
 
 void writeView(xml::Element& ve, const OrganismView& v) {
@@ -328,6 +331,10 @@ void writeView(xml::Element& ve, const OrganismView& v) {
         ve.setAttribute("float-y", v.floatY);
         ve.setAttribute("float-w", v.floatW);
         ve.setAttribute("float-h", v.floatH);
+    }
+    if (v.hasFreeSpot) {
+        ve.setAttribute("free-x", v.freeX);
+        ve.setAttribute("free-y", v.freeY);
     }
 }
 

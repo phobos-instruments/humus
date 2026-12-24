@@ -1,0 +1,29 @@
+{
+  "width": 600,
+  "height": 482,
+  "controls": [
+    {"type": "launch-grid", "file-prefix": "File", "tempo-prefix": "Tempo", "launch-prefix": "Play", "row-prefix": "Song", "loop-start-prefix": "LoopStart", "loop-beats-prefix": "LoopBeats", "tempo-clip-prefix": "TempoClip", "stop-row-prefix": "StopRow", "stop-column-prefix": "StopColumn", "param": "", "label": "", "x": 12, "y": 8, "w": 576, "h": 300},
+    {"type": "label", "label": "Launch on", "x": 12, "y": 314, "w": 184, "h": 14, "tooltip": "When a part or a row you click starts playing"},
+    {"type": "enum-buttons", "param": "Launch", "label": "", "x": 12, "y": 330, "w": 184, "h": 22, "options": ["Beat", "Bar", "2 bars", "4 bars"], "tips": "Starts on the next beat|Starts on the next bar|Starts on the next even bar|Starts on the next fourth bar"},
+    {"type": "label", "label": "When a row ends", "x": 208, "y": 314, "w": 184, "h": 14, "tooltip": "What a row does when it reaches its end"},
+    {"type": "enum-buttons", "param": "End", "label": "", "x": 208, "y": 330, "w": 184, "h": 22, "options": ["Loop", "Stop", "Next row"], "tips": "Plays the row again from the top|Leaves silence until you launch another row|Launches the next row that has parts"},
+    {"type": "label", "label": "At another tempo", "x": 404, "y": 314, "w": 184, "h": 14, "tooltip": "How a part plays when the patch tempo is not its own"},
+    {"type": "enum-buttons", "param": "Follow", "label": "", "x": 404, "y": 330, "w": 184, "h": 22, "options": ["Keep pitch", "Like a record"], "tips": "Stretches the part to the tempo and keeps its key|Speeds the part up or slows it down, and its pitch moves with it"},
+    {"type": "label", "label": "Tempo from", "x": 12, "y": 360, "w": 184, "h": 14, "tooltip": "Which tempo the patch plays at"},
+    {"type": "enum-buttons", "param": "Lead", "label": "", "x": 12, "y": 376, "w": 184, "h": 22, "options": ["The patch", "Each row"], "tips": "Rows play at the tempo the patch has|Launching a row moves the whole patch to that row's tempo"},
+    {"type": "label", "label": "Glide, in bars", "x": 208, "y": 360, "w": 184, "h": 14, "tooltip": "How long the tempo takes to reach the next row's tempo", "show-when": "Lead"},
+    {"type": "enum-buttons", "param": "Glide", "label": "", "x": 208, "y": 376, "w": 184, "h": 22, "options": ["0", "1", "2", "4", "8", "16"], "tips": "The tempo jumps at once|The tempo moves over 1 bar|The tempo moves over 2 bars|The tempo moves over 4 bars|The tempo moves over 8 bars|The tempo moves over 16 bars", "show-when": "Lead", "names": "At once|1 bar|2 bars|4 bars|8 bars|16 bars"},
+    {"type": "label", "label": "Next row comes in", "x": 404, "y": 360, "w": 184, "h": 14, "tooltip": "Whether the next row waits for the tempo to arrive", "show-when": "Lead"},
+    {"type": "enum-buttons", "param": "Drop", "label": "", "x": 404, "y": 376, "w": 184, "h": 22, "options": ["After glide", "Right away"], "tips": "The playing row carries on while the tempo moves, and the next row comes in when it arrives|The next row comes in at once and the tempo moves under it", "show-when": "Lead"},
+    {"type": "momentary", "param": "Stop", "label": "Stop all", "x": 12, "y": 410, "w": 184, "h": 22, "tooltip": "Stops every playing part, on the beat or bar set in Launch on"},
+    {"type": "hslider", "param": "Level", "label": "Level", "x": 208, "y": 410, "w": 380, "h": 22, "tooltip": "The level of everything Setlist plays"},
+    {"type": "label", "label": "Rows", "x": 12, "y": 454, "w": 32, "h": 14, "tooltip": "How many rows the box has. Changing it keeps what is playing."},
+    {"type": "combo", "param": "", "label": "", "x": 46, "y": 450, "w": 52, "h": 22, "options": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16"], "reclass": "inputs", "size-name": "Rows", "tooltip": "How many rows the box has. Changing it keeps what is playing."},
+    {"type": "label", "label": "Columns", "x": 112, "y": 454, "w": 50, "h": 14, "tooltip": "How many parts each row holds. Changing it keeps what is playing."},
+    {"type": "combo", "param": "", "label": "", "x": 164, "y": 450, "w": 52, "h": 22, "options": ["1", "2", "3", "4", "5", "6", "7", "8"], "reclass": "outputs", "size-name": "Columns", "tooltip": "How many parts each row holds. Changing it keeps what is playing."},
+    {"type": "label", "label": "Outputs", "x": 230, "y": 454, "w": 50, "h": 14, "tooltip": "Mix only: one stereo outlet. Columns + Mix: a stereo outlet for each column, then the Mix last."},
+    {"type": "combo", "param": "", "label": "", "x": 282, "y": 450, "w": 120, "h": 22, "options": ["Mix only", "Columns + Mix"], "reclass": "mode", "size-name": "Outputs", "tooltip": "Mix only: one stereo outlet. Columns + Mix: a stereo outlet for each column, then the Mix last."},
+    {"type": "label", "label": "Pad grid", "x": 416, "y": 454, "w": 52, "h": 14, "tooltip": "A pad grid that launches parts and rows and lights them"},
+    {"type": "combo", "param": "Controller", "label": "", "x": 470, "y": 450, "w": 118, "h": 22, "options": ["Off", "8x8 grid", "16-wide grid"], "tooltip": "A pad grid that launches parts and rows and lights them. Off: no MIDI pins. 8x8 grid: pads numbered by row and column. 16-wide grid: older grids with rows of sixteen pads. Cord the grid's MIDI in to Setlist, and Setlist to its MIDI out for the lights."}
+  ]
+}

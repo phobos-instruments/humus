@@ -52,6 +52,13 @@ PodClip EngineHost::capturePod(const std::string& pod) const {
     for (const auto& [n, p] : positions_)
         if (under(n)) k.layout.emplace_back(rel(n), p);
     if (auto it = positions_.find(pod); it != positions_.end()) k.boxPos = it->second;
+    for (const auto& a : model_.annotations)
+        if ((a.pod == pod || under(a.pod)) && (!a.isVideo() || under(a.source))) {
+            auto copy = a;
+            copy.pod = a.pod == pod ? std::string() : rel(a.pod);
+            if (a.isVideo()) copy.source = rel(a.source);
+            k.annotations.push_back(std::move(copy));
+        }
     return k;
 }
 
@@ -87,6 +94,13 @@ std::string EngineHost::pastePod(const PodClip& clip, juce::Point<int> at,
         model_.videoConnections.push_back(std::move(c));
     }
     for (const auto& [n, p] : clip.layout) positions_[pod + "/" + n] = p;
+    for (const auto& a : clip.annotations) {
+        auto copy = a;
+        copy.pod = a.pod.empty() ? pod : pod + "/" + a.pod;
+        if (a.isVideo()) copy.source = pod + "/" + a.source;
+        copy.id = annotation::nextId(model_.annotations, a.kind);
+        model_.annotations.push_back(std::move(copy));
+    }
     positions_[pod] = at;
     requestRebuild();
     return pod;

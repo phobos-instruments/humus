@@ -19,7 +19,7 @@ void EngineHost::connectMidi(const std::string& src, int srcPort,
     if (isMidiConnected(src, srcPort, dst, dstPort)) return;
     if (cordWouldStray(src, srcPort, dst, dstPort, pods::Domain::Midi)) return;
     pushUndo();
-    model_.midiConnections.push_back({src, srcPort, dst, dstPort});
+    model_.midiConnections.push_back({src, srcPort, dst, dstPort, 0, newCordShape()});
     requestRebuild();
 }
 
@@ -107,9 +107,8 @@ int EngineHost::midiInletsOf(const std::string& name) {
     int wired = 0;
     for (auto& c : model_.midiConnections)
         if (c.dst == name) wired = std::max(wired, c.dstInlet + 1);
-    if (graph_)
-        if (auto* m = dynamic_cast<MidiNode*>(graph_->find(name)))
-            return std::max(m->numMidiInputs(), wired);
+    if (const auto* m = dynamic_cast<const MidiNode*>(currentNode(name)))
+        return std::max(m->numMidiInputs(), wired);
     return wired;
 }
 
@@ -117,16 +116,15 @@ int EngineHost::midiOutletsOf(const std::string& name) {
     int wired = 0;
     for (auto& c : model_.midiConnections)
         if (c.src == name) wired = std::max(wired, c.srcOutlet + 1);
-    if (graph_)
-        if (auto* m = dynamic_cast<MidiNode*>(graph_->find(name)))
-            return std::max(m->numMidiOutputs(), wired);
+    if (const auto* m = dynamic_cast<const MidiNode*>(currentNode(name)))
+        return std::max(m->numMidiOutputs(), wired);
     return wired;
 }
 
 void EngineHost::connectVideo(const std::string& src, int srcPort,
                               const std::string& dst, int dstPort) {
     if (src == dst) return;
-    ConnectionModel c{src, srcPort, dst, dstPort};
+    ConnectionModel c{src, srcPort, dst, dstPort, 0, newCordShape()};
     pods::resolvePodVideoCord(model_, c);
     if (cordWouldStray(c.src, c.srcOutlet, c.dst, c.dstInlet, pods::Domain::Video)) return;
     if (isVideoConnected(c.src, c.srcOutlet, c.dst, c.dstInlet)) return;
@@ -173,9 +171,8 @@ int EngineHost::videoInletsOf(const std::string& name) {
     int wired = 0;
     for (auto& c : model_.videoConnections)
         if (c.dst == name) wired = std::max(wired, c.dstInlet + 1);
-    if (graph_)
-        if (auto* v = dynamic_cast<VideoNode*>(graph_->find(name)))
-            return std::max(v->numVideoInputs(), wired);
+    if (const auto* v = dynamic_cast<const VideoNode*>(currentNode(name)))
+        return std::max(v->numVideoInputs(), wired);
     return wired;
 }
 
@@ -183,9 +180,8 @@ int EngineHost::videoOutletsOf(const std::string& name) {
     int wired = 0;
     for (auto& c : model_.videoConnections)
         if (c.src == name) wired = std::max(wired, c.srcOutlet + 1);
-    if (graph_)
-        if (auto* v = dynamic_cast<VideoNode*>(graph_->find(name)))
-            return std::max(v->numVideoOutputs(), wired);
+    if (const auto* v = dynamic_cast<const VideoNode*>(currentNode(name)))
+        return std::max(v->numVideoOutputs(), wired);
     return wired;
 }
 

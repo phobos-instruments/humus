@@ -14,6 +14,7 @@
 #include "gui/host/BrickHost.h"
 #include "gui/host/DeckEdits.h"
 #include "gui/host/ModelHost.h"
+#include "hum/RollPads.h"
 #include "hum/dsp/BeatGrid.h"
 
 namespace hum::decks {
@@ -22,7 +23,6 @@ class DeckPad {
 public:
     static constexpr int kHotCues = 8;
     static constexpr double kLoopBeats[] = {1.0, 4.0, 8.0};
-    static constexpr double kRollBeats[] = {0.125, 0.25, 0.5, 1.0};
 
     DeckPad(ModelHost& host, DeckEdits& decks, std::string organism, DeckParams params)
         : host_(host), decks_(decks), organism_(std::move(organism)), p_(std::move(params)) {}
@@ -46,8 +46,8 @@ public:
     void toggleLoop() { decks_.toggleLoop(organism_, p_); }
     void scaleLoop(double factor) { decks_.scaleBeatLoop(organism_, p_, factor); }
     void beatLoop(double beats) { decks_.setBeatLoop(organism_, p_, beats); }
-    void beginRoll(double beats) { decks_.beginLoopRoll(organism_, p_, beats); }
-    void endRoll() { decks_.endLoopRoll(organism_, p_); }
+    int rollingPad() const { return decks_.rollingPad(organism_); }
+    bool rollLatched() const { return host_.liveParamValue(organism_, RollPads::kLatchParam) >= 0.5; }
 
 private:
     ModelHost& host_;

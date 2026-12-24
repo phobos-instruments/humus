@@ -85,8 +85,13 @@ std::string rootOf(const std::string& document) {
 }
 
 std::string landingFor(const std::string& chosen) {
+    if (chosen.empty() || isFile(at(chosen))) return chosen;
+    return projectLandingFor(chosen);
+}
+
+std::string projectLandingFor(const std::string& chosen) {
     const auto pick = at(chosen);
-    if (pick.empty() || isFile(pick)) return chosen;
+    if (pick.empty()) return {};
     const auto dir = pick.parent_path();
     if (isFile(dir / kMarker) || dir.filename() == folderFor(pick)) return text(pick);
     return text(dir / folderFor(pick) / pick.filename());
@@ -128,6 +133,12 @@ std::string stampedFolderName(int year, int month, int day, int hour, int minute
 
 bool isInside(const std::string& file, const std::string& dir) { return inside(at(file), at(dir)); }
 
+std::string rebased(const std::string& file, const std::string& from, const std::string& to) {
+    const auto source = at(file), was = at(from), now = at(to);
+    if (now.empty() || !inside(source, was)) return {};
+    return text(now / source.lexically_relative(was));
+}
+
 std::string gatherTarget(const std::string& file, const Shelves& shelves) {
     const auto source = at(file), root = at(shelves.root), former = at(shelves.formerRoot);
     if (root.empty() || inside(source, root)) return {};
@@ -142,6 +153,15 @@ std::string gatherTarget(const std::string& file, const Shelves& shelves) {
     const auto shared = at(shelves.sharedRecordings);
     if (!inside(source, shared)) return {};
     return text(into / pastFirstFolder(source.lexically_relative(shared)));
+}
+
+std::string exportTarget(const std::string& file, const Shelves& shelves) {
+    const auto source = at(file), root = at(shelves.root), former = at(shelves.formerRoot);
+    if (root.empty() || inside(source, root)) return {};
+    if (!former.empty() && inside(source, former / kLoops))
+        return text(root / kLoops / source.lexically_relative(former / kLoops));
+    if (auto gathered = gatherTarget(file, shelves); !gathered.empty()) return gathered;
+    return text(root / kSamples / source.filename());
 }
 
 std::string gatheredCopy(const std::string& source, const std::string& wanted) {

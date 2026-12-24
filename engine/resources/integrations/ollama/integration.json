@@ -1,0 +1,29 @@
+{
+  "id": "ollama",
+  "name": "LLMs",
+  "version": "1.0.0",
+  "description": "Answers the AI Assistant and writes presets: a model server on this computer or your network, Ollama or one that speaks the common chat format, such as LM Studio or llama.cpp.",
+  "author": "Phobos Instruments",
+  "api": "1.2",
+  "protocol": "1",
+  "runtime": {"kind": "built-in"},
+  "contributes": {
+    "commands": [{"id": "list-models", "title": "List models"}],
+    "settings": [
+      {"key": "server", "type": "choice", "title": "Server", "default": "ollama",
+       "options": [{"value": "ollama", "title": "Ollama"}, {"value": "other", "title": "Another server: LM Studio, llama.cpp, vLLM, Jan..."}],
+       "description": "The program that holds the models; any server that speaks the common chat format works as another server"},
+      {"key": "address", "type": "url", "title": "Address", "default": "http://localhost:11434", "test": "list-models", "when": {"server": "ollama"},
+       "description": "Where Ollama answers: this computer, or another one on your network"},
+      {"key": "server_address", "type": "url", "title": "Address", "default": "http://localhost:1234/v1", "test": "list-models", "when": {"server": "other"},
+       "description": "Where the server answers, ending in /v1: LM Studio uses port 1234, llama.cpp 8080, vLLM 8000"},
+      {"key": "model", "type": "choice", "title": "Model", "options_from": "list-models",
+       "description": "The models pulled on that server: the Assistant needs one that can use tools"},
+      {"key": "think", "type": "boolean", "title": "Think before answering", "default": false, "when": {"server": "ollama"},
+       "description": "The model reasons before each answer: it builds patches more reliably, but answers several times slower. A model that cannot think ignores it"},
+      {"key": "context", "type": "number", "title": "Context length", "minimum": 4096, "maximum": 131072, "default": 16384,
+       "description": "How much of the conversation the model keeps, in tokens: more takes more memory, and too little makes it forget what it was doing. Another server keeps what it was started with, so set the same here"}
+    ]
+  },
+  "provides": [{"service": "text-to-text", "hints": ["instructions"], "model": "model"}]
+}

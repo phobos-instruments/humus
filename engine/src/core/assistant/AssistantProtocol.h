@@ -23,6 +23,10 @@ juce::String toolNudge();
 bool claimsEdits(const juce::String& text);
 juce::String editClaimNudge();
 juce::String silenceNudge();
+juce::String unheardNudge(const juce::StringArray& boxes, const juce::String& output);
+juce::String silentNudge(const juce::String& boxesAndReasons, const juce::String& request);
+bool composes(const ToolCall& call);
+ToolCall asInApp(ToolCall call);
 
 juce::String extractText(const juce::var& response);
 std::vector<ToolCall> extractToolCalls(const juce::var& response);
@@ -30,6 +34,7 @@ bool wantsTools(const juce::var& response);
 
 juce::var userMessage(const juce::String& text);
 juce::var assistantMessage(const juce::var& response);
+juce::var assistantTextMessage(const juce::String& text);
 juce::var toolResultsMessage(const std::vector<std::pair<juce::String, juce::String>>&
                                  idAndContent);
 

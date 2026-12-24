@@ -9,6 +9,7 @@
 #include "gui/host/HostScheduler.h"
 #include "gui/host/UserExtensions.h"
 #include "gui/plugins/PluginHostingSetup.h"
+#include "plugin/DawDocument.h"
 #include "plugin/StarterPatch.h"
 
 namespace hum {
@@ -23,7 +24,8 @@ static_assert(PluginSession::kMacros == DawBridge::kControls, "the session keeps
 HumusProcessor::HumusProcessor(Setup setup)
     : juce::AudioProcessor(BusesProperties()
                                .withInput("Input", juce::AudioChannelSet::stereo(), true)
-                               .withOutput("Output", juce::AudioChannelSet::stereo(), true)) {
+                               .withOutput("Output", juce::AudioChannelSet::stereo(), true)),
+      loops_(setup.dawDocument ? std::move(setup.dawDocument) : SessionLoops::DocumentSource(dawDocumentPath)) {
     if (setup.loadUserExtensions) {
         static const bool extensionsLoaded = [] {
             loadUserExtensions();
@@ -64,6 +66,7 @@ HumusProcessor::~HumusProcessor() {
 
 void HumusProcessor::timerCallback() {
     host_->serviceTick();
+    loops_.settle(*host_);
     refreshSaved(false);
 }
 
@@ -145,6 +148,7 @@ PluginSession HumusProcessor::currentSession() {
     for (int i = 0; i < PluginSession::kMacros; ++i) s.macros[(size_t) i] = host_->dawControlTargets(i);
     s.playWhenStopped = host_->isPlaying();
     s.text = host_->documentText();
+    loops_.describe(s);
     return s;
 }
 
@@ -161,7 +165,10 @@ void HumusProcessor::refreshSaved(bool force) {
 }
 
 void HumusProcessor::getStateInformation(juce::MemoryBlock& dest) {
-    if (juce::MessageManager::existsAndIsCurrentThread()) refreshSaved(true);
+    if (juce::MessageManager::existsAndIsCurrentThread()) {
+        loops_.keep(*host_);
+        refreshSaved(true);
+    }
     const std::lock_guard<std::mutex> hold(savedLock_);
     dest.append(saved_.getData(), saved_.getSize());
 }
@@ -181,9 +188,11 @@ void HumusProcessor::setStateInformation(const void* data, int size) {
 void HumusProcessor::applySession(PluginSession session) {
     playWhenStopped_ = session.playWhenStopped;
     playChoicePending_ = true;
+    loops_.restore(session);
     std::string error;
     if (!session.text.empty() && loadPatchText(session.text, session.documentPath, error))
         videoWindows_->reopenOutputs();
+    loops_.settle(*host_);
     for (int i = 0; i < PluginSession::kMacros; ++i)
         host_->setDawControlTargets(i, session.macros[(size_t) i]);
     refreshSaved(true);

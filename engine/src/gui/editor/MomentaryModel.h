@@ -10,6 +10,7 @@
 #include "hum/LayoutSpec.h"
 #include "hum/Organism.h"
 #include "hum/caps/Files.h"
+#include "hum/caps/Layout.h"
 
 namespace hum::momentary {
 
@@ -17,6 +18,9 @@ struct Setup {
     std::string organism, param, label, icon;
     bool holdable = false;
     bool confirmHold = false;
+    bool lit = false;
+    bool primary = false;
+    int family = -1;
     strandlamp::Rule lamp;
     ControlArt art;
 };
@@ -24,6 +28,7 @@ struct Setup {
 struct State {
     bool held = false;
     bool lit = false;
+    bool locks = false;
     bool dim = false;
     bool pending = false;
     int tint = StrandStatus::kEmpty;
@@ -41,6 +46,8 @@ inline Setup setupFor(const LayoutSpec::Control& control, const std::string& org
     s.icon = control.extraOr("icon", "");
     s.holdable = control.extraOr("hold", "") == "true";
     s.confirmHold = control.extraOr("confirm-hold", "") == "true";
+    s.primary = control.extraOr("look", "") == "go";
+    s.lit = s.primary || control.extraOr("look", "") == "lit";
     s.lamp = strandlamp::parse(control.extraOr("strand", ""), control.extraOr("lit-in", ""),
                                control.extraOr("dim-in", ""), control.extraOr("pending", ""));
     return s;
@@ -54,9 +61,13 @@ inline bool heldOf(ModelHost& host, const Setup& setup) {
 inline State stateOf(ModelHost& host, const Setup& setup) {
     State st;
     st.held = heldOf(host, setup);
+    auto* organism = host.liveOrganism(setup.organism);
+    if (const auto* lamps = dynamic_cast<const ButtonLamps*>(organism)) {
+        st.locks = true;
+        st.lit = lamps->buttonLit(setup.param);
+    }
     if (!setup.lamp.active()) return st;
 
-    auto* organism = host.liveOrganism(setup.organism);
     const auto* status = dynamic_cast<const StrandStatus*>(organism);
     const auto* intent = dynamic_cast<const StrandIntent*>(organism);
     const auto lamp = strandlamp::evaluate(

@@ -1,0 +1,10 @@
+{
+  "width": 600,
+  "height": 112,
+  "controls": [
+    { "type": "label", "label": "Spread", "x": 12, "y": 8, "w": 120, "h": 18 },
+    { "type": "combo", "param": "Range", "label": "", "x": 428, "y": 6, "w": 160, "h": 22, "options": ["0.01 Hz (\u00b11)", "0.1 Hz (\u00b110)", "1 Hz (\u00b1100)", "10 Hz (\u00b11000)"], "tooltip": "How fine the fader's steps are, and how far it reaches each side of 0. The fader stays put and Spread scales with it." },
+    { "type": "hslider", "param": "Spread", "label": "Spread", "show-value": true, "label-above": true, "x": 12, "y": 30, "w": 576, "h": 44, "centre-fill": true, "decimals": 2, "precise": true, "span-param": "Range", "spans": "1,10,100,1000", "steps": "0.01,0.1,1,10", "span-scales": true, "tooltip": "How many hertz apart the two ears are. Shift-drag for finer moves; double-click to type an exact value." },
+    { "type": "lit-button", "param": "Mono", "label": "Mono", "x": 12, "y": 76, "w": 96, "h": 28, "icon": "none", "tooltip": "Mix the two ears together, so the sound wobbles at the Spread rate on any speaker." }
+  ]
+}

@@ -18,10 +18,11 @@ namespace hum {
 class WhatsNewWindow : public juce::Component {
 public:
     static constexpr int kW = 640, kHeaderH = 64, kContentH = 460, kFooterH = 54;
+    static constexpr TextRhythm kRhythm{10.0f, 10.0f, 26.0f};
 
     WhatsNewWindow(const std::string& markdown, const std::string& version, std::function<void()> onDismiss)
         : version_(juce::String(version)), onDismiss_(std::move(onDismiss)),
-          body_(juce::String::fromUTF8(markdown.c_str())) {
+          body_(juce::String::fromUTF8(markdown.c_str()), help_detail::Dialect::Help, kRhythm) {
         okBtn_.setColour(juce::TextButton::buttonColourId, ink::brand::line);
         okBtn_.setColour(juce::TextButton::textColourOffId, ink::brand::ground);
         okBtn_.onClick = [this] { dismiss(); };

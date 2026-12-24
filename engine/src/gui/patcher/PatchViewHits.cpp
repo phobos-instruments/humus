@@ -2,28 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "gui/patcher/PatchView.h"
 
-#include <algorithm>
-#include <array>
-#include <cstddef>
-
 namespace hum {
-
-namespace {
-
-constexpr int kCurveSteps = 24;
-constexpr float kCordReach = 6.0f;
-
-std::array<juce::Point<float>, kCurveSteps + 1> curvePoints(juce::Point<float> a, juce::Point<float> b) {
-    const juce::Point<float> c1(a.x, a.y + 30), c2(b.x, b.y - 30);
-    std::array<juce::Point<float>, kCurveSteps + 1> pts;
-    for (int i = 0; i <= kCurveSteps; ++i) {
-        const float t = (float) i / (float) kCurveSteps, u = 1.0f - t;
-        pts[(size_t) i] = a * (u * u * u) + c1 * (3 * u * u * t) + c2 * (3 * u * t * t) + b * (t * t * t);
-    }
-    return pts;
-}
-
-}
 
 std::string PatchView::hitNode(juce::Point<int> p) {
     std::string found;
@@ -121,7 +100,7 @@ juce::Point<int> PatchView::portPos(const PortRef& at) {
     return at.outlet ? outletPos(at.node, at.port, outs) : inletPos(at.node, at.port, ins);
 }
 
-std::vector<PatchView::CordLine> PatchView::visibleCords() {
+std::vector<PatchView::CordLine> PatchView::visibleCords(Bends bends) {
     std::vector<CordLine> out;
     auto scan = [&](const std::vector<ConnectionModel>& list, pods::Domain dom) {
         const bool midi = dom == pods::Domain::Midi, video = dom == pods::Domain::Video;
@@ -138,7 +117,8 @@ std::vector<PatchView::CordLine> PatchView::visibleCords() {
             if (outs == 0 || ins == 0) continue;
             const auto a = midi ? midiOutletPos(sn, sp) : video ? videoOutletPos(sn, sp) : outletPos(sn, sp, outs);
             const auto b = midi ? midiInletPos(dn, dp) : video ? videoInletPos(dn, dp) : inletPos(dn, dp, ins);
-            out.push_back({a.toFloat(), b.toFloat(), Edge{c.src, c.srcOutlet, c.dst, c.dstInlet, midi, video}});
+            out.push_back({a.toFloat(), b.toFloat(), Edge{c.src, c.srcOutlet, c.dst, c.dstInlet, midi, video},
+                           sn, dn, c.shape, sp, dp});
         }
     };
     scan(src_.model().connections, pods::Domain::Audio);
@@ -146,47 +126,13 @@ std::vector<PatchView::CordLine> PatchView::visibleCords() {
     scan(src_.model().videoConnections, pods::Domain::Video);
     for (const auto& c : src_.controlCordsInScope(scope_))
         out.push_back({controlOutletPos(c.src, c.srcOutlet).toFloat(), controlInletPos(c.dst, c.dstInlet).toFloat(),
-                       Edge{c.src, c.srcOutlet, c.dst, c.dstInlet, false, false, true}});
+                       Edge{c.src, c.srcOutlet, c.dst, c.dstInlet, false, false, true}, c.src, c.dst, c.shape, c.srcOutlet, c.dstInlet});
+    if (bends == Bends::AsDragged && drag_ == Drag::Bend && bendLifted_)
+        for (auto& line : out)
+            for (const auto& b : bending_)
+                if (b.was.cord == line.cord) line.shape = b.shape;
+    layLanes(out);
     return out;
-}
-
-bool PatchView::hitCord(juce::Point<int> p, Edge& out) const {
-    auto* self = const_cast<PatchView*>(this);
-    if (!self->hitNode(p).empty()) return false;
-    const auto fp = p.toFloat();
-    float best = kCordReach;
-    bool found = false;
-    for (const auto& line : self->visibleCords()) {
-        const auto pts = curvePoints(line.a, line.b);
-        for (size_t i = 1; i < pts.size(); ++i) {
-            juce::Point<float> onLine;
-            const float d = juce::Line<float>(pts[i - 1], pts[i]).getDistanceFromPoint(fp, onLine);
-            if (d <= kCordReach && (!found || d < best)) {
-                best = d;
-                out = line.cord;
-                found = true;
-            }
-        }
-    }
-    return found;
-}
-
-std::vector<PatchView::Edge> PatchView::cordsCrossing(juce::Rectangle<int> band) {
-    std::vector<Edge> out;
-    const auto r = band.toFloat();
-    for (const auto& line : visibleCords()) {
-        const auto pts = curvePoints(line.a, line.b);
-        for (size_t i = 1; i < pts.size(); ++i)
-            if (r.intersects(juce::Line<float>(pts[i - 1], pts[i]))) {
-                out.push_back(line.cord);
-                break;
-            }
-    }
-    return out;
-}
-
-bool PatchView::isCordSelected(const Edge& e) const {
-    return std::find(selectedCords_.begin(), selectedCords_.end(), e) != selectedCords_.end();
 }
 
 }

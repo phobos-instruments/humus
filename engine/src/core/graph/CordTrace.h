@@ -14,4 +14,10 @@ inline std::string destinationOf(const PatchDocumentModel& m, const std::string&
     return {};
 }
 
+inline std::string midiDestinationOf(const PatchDocumentModel& m, const std::string& node) {
+    for (const auto& c : m.midiConnections)
+        if (c.src == node && c.srcOutlet == 0) return c.dst;
+    return {};
+}
+
 }

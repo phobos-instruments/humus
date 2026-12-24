@@ -124,7 +124,7 @@ private:
         void paintListBoxItem(int row, juce::Graphics& g, int w, int h, bool sel) override {
             if (row >= (int) owner->paramNames_.size()) return;
             const auto& p = owner->paramNames_[(size_t) row];
-            owner->paintRow(g, w, h, sel, p, owner->isMapped(owner->selectedOrganism(), p));
+            owner->paintRow(g, w, h, sel, owner->shownParam(p), owner->isMapped(owner->selectedOrganism(), p));
         }
         void selectedRowsChanged(int) override { owner->paramChosen(); }
     };
@@ -209,6 +209,8 @@ private:
     void wireInspector(const SourceRow& r);
     void updateLive();
     void followPluginTouch();
+    void followPluginLabels();
+    std::string shownParam(const std::string& param);
 
     void addCcRow(const MidiSource& src, double min, double max, const ControlShape& shape,
                   RangeEnd end, bool bounded);
@@ -257,6 +259,7 @@ private:
     juce::String mapSignature_;
     std::string touchOrganism_;
     unsigned touchSeen_ = 0;
+    unsigned labelsSeen_ = 0;
     std::map<DragNumberEditor*, double> mappedValues_;
     std::map<std::string, std::string> lastParam_;
     bool switchingOrganism_ = false;

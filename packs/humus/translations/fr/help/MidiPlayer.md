@@ -16,7 +16,7 @@ Il lit les partitions .mid et .midi, les fichiers karaoké .kar et le .mus, le f
 
 **FollowHost** Host tempo : activé, le tempo du transport pilote la partition ; désactivé, la partition garde le tempo auquel elle a été écrite, y compris les changements notés par le compositeur.
 
-**Chips** Le nombre de puces sonores qui jouent en même temps, de une à quatre. Une seule, c'est six voix, et un arrangement chargé perd des notes ; quatre en donnent vingt-quatre.
+**Chips** Le nombre de puces sonores qui jouent en même temps, de une à quatre. Une seule, c'est six voix, et un arrangement chargé perd des notes ; quatre en donnent vingt-quatre. Une puce qui n'a plus rien à jouer se repose, donc les puces en plus ne coûtent rien tant qu'un morceau n'en a pas besoin.
 
 **Level** Niveau de sortie.
 

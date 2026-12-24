@@ -31,10 +31,9 @@ void hum_register_pack_av(Registry& r) {
     r.registerClass("VideoTrack", [] { return std::make_unique<VideoTrack>(); });
     r.registerClass("Firefly", [] { return std::make_unique<Firefly>(); });
     r.registerClass("VideoFX", [] { return std::make_unique<VideoFX>(); });
-    r.registerClass("VideoMix", [] { return std::make_unique<VideoMix>(); });
-    r.registerClass("VideoMix2", [] { return std::make_unique<VideoMix>(); });
-    for (int n = 3; n <= kVideoMixMostChannels; ++n)
-        r.registerClass("VideoMix" + std::to_string(n), [n] { return std::make_unique<VideoChannelMix>(n); });
+    r.registerClass("VideoMix", [] { return std::make_unique<VideoMix>(2); });
+    for (int n = 2; n <= kVideoMixMostChannels; ++n)
+        r.registerClass("VideoMix" + std::to_string(n), [n] { return std::make_unique<VideoMix>(n); });
     hum_register_layouts_av(r);
     r.registerClass("VideoOut", [] { return std::make_unique<VideoOut>(); });
 }

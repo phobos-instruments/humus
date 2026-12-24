@@ -52,11 +52,7 @@ public:
     bool isDirectory(const std::string& path) const override { return juceFileAt(path).isDirectory(); }
 
     std::string audioPatterns() const override { return juceAudioPatterns(); }
-    std::string videoPatterns() const override {
-        auto all = files::MediaLibrary::videoPatterns();
-        if (FfmpegAudioFormat::available()) all += ";" + FfmpegAudioFormat::extraContainers();
-        return all;
-    }
+    std::string videoPatterns() const override { return videofiles::patterns(FfmpegAudioFormat::available()); }
     std::string kindPatterns(const std::string& kind) const override {
         const auto* k = catalogue::find(kind);
         return k != nullptr ? k->wildcard : std::string();

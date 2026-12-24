@@ -20,6 +20,7 @@ enum class Kind { Combo, Buttons };
 struct Option {
     std::string label;
     std::string tip;
+    std::string name;
 };
 
 struct Setup {
@@ -28,6 +29,7 @@ struct Setup {
     std::vector<Option> options;
     int first = 0;
     bool idsAreValues = false;
+    bool spread = false;
     bool hasSteppers = false;
     bool waveIcons = false;
     ControlArt art;
@@ -46,18 +48,20 @@ inline bool handles(LayoutSpec::ControlType type) {
     return type == CT::Combo || type == CT::EnumButtons;
 }
 
-inline std::vector<std::string> tipsOf(const LayoutSpec::Control& control) {
+inline std::vector<std::string> barListOf(const LayoutSpec::Control& control, const char* key) {
     std::vector<std::string> out;
-    const auto tips = control.extraOr("tips");
-    if (tips.empty()) return out;
+    const auto all = control.extraOr(key);
+    if (all.empty()) return out;
     for (size_t start = 0;;) {
-        const auto bar = tips.find('|', start);
-        out.push_back(tips.substr(start, bar == std::string::npos ? std::string::npos : bar - start));
+        const auto bar = all.find('|', start);
+        out.push_back(all.substr(start, bar == std::string::npos ? std::string::npos : bar - start));
         if (bar == std::string::npos) break;
         start = bar + 1;
     }
     return out;
 }
+
+inline std::vector<std::string> tipsOf(const LayoutSpec::Control& control) { return barListOf(control, "tips"); }
 
 inline Setup setupFor(const LayoutSpec::Control& control, const std::string& organism) {
     Setup s;
@@ -66,24 +70,31 @@ inline Setup setupFor(const LayoutSpec::Control& control, const std::string& org
     s.kind = control.type == LayoutSpec::ControlType::EnumButtons ? Kind::Buttons : Kind::Combo;
     s.source = control.extraOr("source");
     s.idsAreValues = !s.source.empty();
+    s.spread = s.source.empty() && !control.extraOr("spread").empty();
     s.hasSteppers = !control.extraOr("steppers").empty();
     s.waveIcons = control.extraOr("icons") == "waves";
     if (s.kind == Kind::Buttons) s.first = std::atoi(control.extraOr("first", "0").c_str());
     const auto tips = tipsOf(control);
+    const auto names = barListOf(control, "names");
     for (size_t i = 0; i < control.options.size(); ++i) {
         Option o;
         o.label = control.options[i];
+        o.name = i < names.size() ? names[i] : o.label;
         if (i < tips.size()) o.tip = tips[i];
         s.options.push_back(std::move(o));
     }
     return s;
 }
 
+inline double spreadSteps(const Setup& setup) { return (double) std::max<std::size_t>(1, setup.options.size() - 1); }
+
 inline double valueForIndex(const Setup& setup, int index) {
+    if (setup.spread) return setup.options.size() > 1 ? (double) index / spreadSteps(setup) : 0.0;
     return (double) (setup.first + index);
 }
 
 inline int indexForValue(const Setup& setup, double value) {
+    if (setup.spread) return setup.options.size() > 1 ? (int) std::lround(value * spreadSteps(setup)) : 0;
     return (int) std::lround(value) - setup.first;
 }
 

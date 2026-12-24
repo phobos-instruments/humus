@@ -6,7 +6,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Source-SHA256: "
-"5a72cb86d222dd96113592104c60675df47d8d3f3a282f6af462b5872196053b\n"
+"bc38b4b4edc9a62fcc09aa36297036327c22d1eb2c716a4ac17aabec2d3ecaa6\n"
 "Report-Msgid-Bugs-To: \n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
@@ -15,7 +15,7 @@ msgstr ""
 "Language: fr\n"
 "X-Language-Name: Français\n"
 "X-Template-SHA256: "
-"5a72cb86d222dd96113592104c60675df47d8d3f3a282f6af462b5872196053b\n"
+"bc38b4b4edc9a62fcc09aa36297036327c22d1eb2c716a4ac17aabec2d3ecaa6\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
 #: engine/src/gui/app/AboutCredits.h
@@ -93,50 +93,143 @@ msgctxt "about.website"
 msgid "Website"
 msgstr "Site web"
 
-#: engine/src/gui/assistant/AiClient.h
-msgctxt "ai-client.api-error"
-msgid "API error: {message}"
-msgstr "Erreur de l'API : {message}"
+#: engine/src/gui/integrations/ModelServerChat.cpp
+msgctxt "ai-client.cannot-use-tools"
+msgid "{model} cannot use tools, which the Assistant needs; choose another"
+msgstr ""
+"{model} ne sait pas utiliser d'outils, dont l'Assistant a besoin ; choisis-"
+"en un autre"
 
-#: engine/src/gui/assistant/AiClient.h
+#: engine/src/gui/integrations/ModelServerChat.cpp
+msgctxt "ai-client.choose-model"
+msgid "one model on {address} can use tools: choose it"
+msgid_plural "{n} models on {address} can use tools: choose one"
+msgstr[0] "un modèle sur {address} sait utiliser des outils : choisis-le"
+msgstr[1] "{n} modèles sur {address} savent utiliser des outils : choisis-en un"
+
+#: engine/src/gui/integrations/ChatProvider.cpp
+msgctxt "ai-client.choose-model-first"
+msgid "Choose a model under Answered by in the AI Assistant first."
+msgstr "Choisis d'abord un modèle sous Répondu par dans l'Assistant IA."
+
+#: engine/src/gui/assistant/AiClient.cpp
 msgctxt "ai-client.could-not-reach"
 msgid "Could not reach {address}"
 msgstr "Impossible de joindre {address}"
 
-#: engine/src/gui/assistant/AiClient.h
+#: engine/src/gui/assistant/AiClient.cpp
 msgctxt "ai-client.could-not-reach-http"
 msgid "Could not reach {address} (HTTP {status})"
 msgstr "Impossible de joindre {address} (HTTP {status})"
 
-#: engine/src/gui/assistant/AiClient.h
+#: engine/src/gui/integrations/ChatProvider.cpp
 msgctxt "ai-client.empty-reply-from-the-model"
 msgid "Empty reply from the model"
 msgstr "Réponse vide du modèle"
 
-#: engine/src/gui/assistant/AiClient.h
+#: engine/src/gui/integrations/ModelServerChat.cpp
 msgctxt "ai-client.error-at-ollama"
 msgid "{error} (Ollama at {address})"
 msgstr "{error} (Ollama sur {address})"
 
-#: engine/src/gui/assistant/AiClient.h
+#: engine/src/gui/integrations/CompletionsServer.cpp
+msgctxt "ai-client.error-at-server"
+msgid "{error} (model server at {address})"
+msgstr "{error} (serveur de modèles à {address})"
+
+#: engine/src/gui/integrations/ModelServerChat.cpp
 msgctxt "ai-client.malformed-reply-from-ollama"
 msgid "Malformed reply from Ollama at {address}"
 msgstr "Réponse mal formée d'Ollama sur {address}"
 
-#: engine/src/gui/assistant/AiClient.h
-msgctxt "ai-client.malformed-reply-from-the-api"
-msgid "Malformed reply from the API"
-msgstr "Réponse mal formée de l'API"
+#: engine/src/gui/integrations/CompletionsServer.cpp
+msgctxt "ai-client.malformed-reply-from-server"
+msgid "Malformed reply from the model server at {address}"
+msgstr "Réponse mal formée du serveur de modèles à {address}"
 
-#: engine/src/gui/assistant/AiClient.h
-msgctxt "ai-client.no-claude-api-key"
-msgid "No Claude API key set (Settings > AI)"
-msgstr "Aucune clé API Claude définie (Réglages > IA)"
+#: engine/src/gui/integrations/ModelServerChat.cpp
+msgctxt "ai-client.model-at"
+msgid "{model} at {address}"
+msgstr "{model} sur {address}"
 
-#: engine/src/gui/assistant/AiClient.h
+#: engine/src/gui/integrations/ModelServerChat.cpp
+msgctxt "ai-client.no-model-loaded"
+msgid "no model is loaded on {address}: load one there"
+msgstr "aucun modèle n'est chargé sur {address} : charges-en un là-bas"
+
+#: engine/src/gui/integrations/ModelServerChat.cpp
+msgctxt "ai-client.no-tool-model"
+msgid "none on {address} can use tools: pull one there"
+msgstr ""
+"aucun sur {address} ne sait utiliser d'outils : télécharges-en un là-bas"
+
+#: engine/src/gui/integrations/ModelServerChat.cpp
+msgctxt "ai-client.no-tools"
+msgid "cannot use tools"
+msgstr "ne sait pas utiliser d'outils"
+
+#: engine/src/gui/integrations/ModelServerChat.cpp
+msgctxt "ai-client.not-pulled"
+msgid "{model} is not on {address}; pull it there, or choose another"
+msgstr ""
+"{model} n'est pas sur {address} ; télécharge-le là-bas, ou choisis-en un "
+"autre"
+
+#: engine/src/gui/integrations/ModelServerChat.cpp
 msgctxt "ai-client.ollama-error"
 msgid "Ollama: {message}"
 msgstr "Ollama : {message}"
+
+#: engine/src/gui/integrations/CompletionsServer.cpp
+msgctxt "ai-client.server-error"
+msgid "Model server: {message}"
+msgstr "Serveur de modèles : {message}"
+
+#: engine/src/gui/assistant/AiClient.cpp
+msgctxt "ai-client.too-slow"
+msgid "{address} did not answer within {n} second"
+msgid_plural "{address} did not answer within {n} seconds"
+msgstr[0] "{address} n'a pas répondu en {n} seconde"
+msgstr[1] "{address} n'a pas répondu en {n} secondes"
+
+#: engine/src/gui/integrations/AnswerText.cpp
+msgctxt "answers.failed-silently"
+msgid "It failed without saying why."
+msgstr "Ça n'a pas marché, sans dire pourquoi."
+
+#: engine/src/gui/integrations/AnswerText.cpp
+msgctxt "answers.no-program"
+msgid "Its program was not found. Choose it in Settings > Integrations."
+msgstr "Son programme est introuvable. Choisis-le dans Réglages > Intégrations."
+
+#: engine/src/gui/integrations/AnswerText.cpp
+msgctxt "answers.no-sound-maker-on"
+msgid "Nothing that makes sound is switched on. Choose what does in Sample Lab."
+msgstr ""
+"Rien de ce qui fait du son n'est activé. Choisis ce qui s'en charge dans le "
+"Sample Lab."
+
+#: engine/src/gui/integrations/AnswerText.cpp
+msgctxt "answers.no-text-writer-on"
+msgid "Nothing that writes text is switched on. Choose what does in the AI Assistant."
+msgstr ""
+"Rien de ce qui écrit du texte n'est activé. Choisis ce qui s'en charge dans "
+"l'Assistant IA."
+
+#: engine/src/gui/integrations/AnswerText.cpp
+msgctxt "answers.nothing-came-back"
+msgid "Nothing usable came back."
+msgstr "Rien d'utilisable n'est revenu."
+
+#: engine/src/gui/integrations/AnswerText.cpp
+msgctxt "answers.nothing-usable"
+msgid "Nothing usable came back: {detail}"
+msgstr "Rien d'utilisable n'est revenu : {detail}"
+
+#: engine/src/gui/integrations/AnswerText.cpp
+msgctxt "answers.stopped"
+msgid "Stopped."
+msgstr "Arrêté."
 
 #: engine/src/gui/app/AppUpdater.h
 msgctxt "app-updater.cannot-write-to"
@@ -218,6 +311,40 @@ msgctxt "appearance-themes.save-theme"
 msgid "Save Theme"
 msgstr "Enregistrer le thème"
 
+#: engine/src/gui/common/AskText.h
+msgctxt "ask-text.cancel"
+msgid "Cancel"
+msgstr "Annuler"
+
+#: engine/src/gui/common/AskText.h
+msgctxt "ask-text.ok"
+msgid "OK"
+msgstr "OK"
+
+#: engine/src/gui/assistant/TurnWords.cpp
+msgctxt "assistant-cannot.nearest"
+msgid "What I can do instead: {nearest}"
+msgstr "Ce que je peux faire à la place : {nearest}"
+
+#: engine/src/gui/assistant/TurnWords.cpp
+msgctxt "assistant-cannot.needs-integration"
+msgid "Humus can't do that yet: {asked}. Nothing switched on makes it; an integration under Settings > Integrations may add it."
+msgstr ""
+"Humus ne peut pas encore faire ça : {asked}. Rien d'activé ne le produit ; "
+"une intégration dans Réglages > Intégrations peut l'ajouter."
+
+#: engine/src/gui/assistant/TurnWords.cpp
+msgctxt "assistant-cannot.needs-target"
+msgid "What should it sound like when it is done? Give me a target and I will measure, then change it in numbers."
+msgstr ""
+"Comment ça devrait sonner une fois fini ? Donne-moi un objectif : je mesure "
+"d'abord, puis je change avec des chiffres."
+
+#: engine/src/gui/assistant/TurnWords.cpp
+msgctxt "assistant-cannot.not-in-humus"
+msgid "Humus can't do that here: {asked}."
+msgstr "Humus ne peut pas faire ça ici : {asked}."
+
 #: engine/src/gui/assistant/AssistantCard.h
 msgctxt "assistant-card.finished"
 msgid "Finished. Open it to read the reply."
@@ -249,16 +376,64 @@ msgid "Still working..."
 msgstr "Toujours en cours..."
 
 #: engine/src/gui/assistant/AssistantEngine.cpp
-msgctxt "assistant-engine.empty-reply"
-msgid "The model sent back nothing, twice. Ask again in other words, or pick a stronger model in Settings > AI."
-msgstr ""
-"Le modèle n'a rien renvoyé, deux fois. Reformule ta demande, ou choisis un "
-"modèle plus puissant dans Réglages > IA."
+msgctxt "assistant-engine.asking-to-join"
+msgid "Not joined to {output} yet: {boxes}. Asking the model to finish."
+msgstr "Pas encore relié à {output} : {boxes}. Je demande au modèle de finir."
 
 #: engine/src/gui/assistant/AssistantEngine.cpp
-msgctxt "assistant-engine.heads-up-nothing-was-actually"
-msgid "Heads up: nothing was actually changed this turn."
-msgstr "Attention : rien n'a réellement été modifié pendant ce tour."
+msgctxt "assistant-engine.asking-to-play"
+msgid "Nothing to hear yet from {boxes}. Asking the model to give them something to play."
+msgstr ""
+"Rien à entendre pour l'instant : {boxes}. Je demande au modèle de leur "
+"donner quelque chose à jouer."
+
+#: engine/src/gui/assistant/AssistantEngine.cpp
+msgctxt "assistant-engine.choose-model"
+msgid "Choose a model under Answered by first."
+msgstr "Choisis d'abord un modèle sous Répondu par."
+
+#: engine/src/gui/assistant/AssistantEngine.cpp
+msgctxt "assistant-engine.empty-reply"
+msgid "The model sent back nothing, twice. Ask again in other words, or pick a stronger model under Answered by."
+msgstr ""
+"Le modèle n'a rien renvoyé, deux fois. Redemande avec d'autres mots, ou "
+"choisis un modèle plus puissant sous Répondu par."
+
+#: engine/src/gui/assistant/AssistantEngineCannot.cpp
+msgctxt "assistant-engine.looking-first"
+msgid "Looking for a box that does it before saying no"
+msgstr "Je cherche une boîte qui le fait, avant de dire non"
+
+#: engine/src/gui/assistant/AssistantEngineTools.cpp
+msgctxt "assistant-engine.no-skills"
+msgid "There are no skills here yet."
+msgstr "Il n'y a pas encore de skill ici."
+
+#: engine/src/gui/assistant/AssistantEngine.cpp
+msgctxt "assistant-engine.no-sound-yet"
+msgid "No sound yet from {boxes}: steps, notes or a sound file may be missing."
+msgstr ""
+"Pas encore de son : {boxes}. Il manque peut-être des pas, des notes ou un "
+"fichier son."
+
+#: engine/src/gui/assistant/AssistantEngineTools.cpp
+msgctxt "assistant-engine.no-such-skill"
+msgid "No skill is called /{name}. Skills to start a request with: {skills}"
+msgstr ""
+"Aucune skill ne s'appelle /{name}. Skills pour commencer une demande : "
+"{skills}"
+
+#: engine/src/gui/assistant/AssistantEngine.cpp
+msgctxt "assistant-engine.not-heard"
+msgid "You will not hear {boxes}: no cord leads from there to {output}."
+msgstr "Tu n'entendras pas {boxes} : aucun câble ne mène de là à {output}."
+
+#: engine/src/gui/assistant/AssistantEngine.cpp
+msgctxt "assistant-engine.nothing-answers"
+msgid "Nothing that can change a patch is chosen. Pick what answers under Answered by."
+msgstr ""
+"Rien qui puisse modifier un patch n'est choisi. Choisis ce qui répond sous "
+"Répondu par."
 
 #: engine/src/gui/assistant/AssistantEngine.cpp
 msgctxt "assistant-engine.reply-claims-edits"
@@ -275,6 +450,39 @@ msgstr ""
 "d'appels d'outils) - je demande au modèle de le faire pour de vrai."
 
 #: engine/src/gui/assistant/AssistantEngine.cpp
+msgctxt "assistant-engine.silent-bare-lanes"
+msgid "No sound yet from {boxes}: the lanes with hits have no sound file."
+msgstr ""
+"Pas encore de son : {boxes}. Les lignes avec des coups n'ont pas de fichier "
+"son."
+
+#: engine/src/gui/assistant/AssistantEngine.cpp
+msgctxt "assistant-engine.silent-no-file"
+msgid "No sound yet from {boxes}: no sound file is loaded."
+msgstr "Pas encore de son : {boxes}. Aucun fichier son n'est chargé."
+
+#: engine/src/gui/assistant/AssistantEngine.cpp
+msgctxt "assistant-engine.silent-no-notes"
+msgid "No sound yet from {boxes}: no notes arrive."
+msgstr "Pas encore de son : {boxes}. Aucune note n'arrive."
+
+#: engine/src/gui/assistant/AssistantEngine.cpp
+msgctxt "assistant-engine.silent-no-steps"
+msgid "No sound yet from {boxes}: no steps are set."
+msgstr "Pas encore de son : {boxes}. Aucun pas n'est réglé."
+
+#: engine/src/gui/assistant/AssistantEngine.cpp
+msgctxt "assistant-engine.silent-notes-nowhere"
+msgid "No sound yet from {boxes}: its notes reach no box that makes a sound."
+msgstr ""
+"Pas encore de son : {boxes}. Ses notes n'arrivent à rien qui joue un son."
+
+#: engine/src/gui/assistant/AssistantEngineTools.cpp
+msgctxt "assistant-engine.skills"
+msgid "Skills to start a request with: {skills}"
+msgstr "Skills pour commencer une demande : {skills}"
+
+#: engine/src/gui/assistant/AssistantEngine.cpp
 msgctxt "assistant-engine.stopped"
 msgid "Stopped. Anything already changed stays changed."
 msgstr "Arrêté. Ce qui a déjà été modifié le reste."
@@ -284,25 +492,142 @@ msgctxt "assistant-engine.too-many-tool-rounds"
 msgid "Stopped: too many tool rounds for one request."
 msgstr "Arrêté : trop de tours d'outils pour une seule demande."
 
+#: engine/src/gui/assistant/TurnWords.cpp
+msgctxt "assistant-outcome.added"
+msgid "Added {box}."
+msgstr "{box} ajouté."
+
+#: engine/src/gui/assistant/TurnWords.cpp
+msgctxt "assistant-outcome.automation"
+msgid "Changed the automation of {box}."
+msgstr "Automation de {box} modifiée."
+
+#: engine/src/gui/assistant/TurnWords.cpp
+msgctxt "assistant-outcome.balanced"
+msgid "Balanced the mix."
+msgstr "Mix équilibré."
+
+#: engine/src/gui/assistant/TurnWords.cpp
+msgctxt "assistant-outcome.changed"
+msgid "Changed, as one Undo step:"
+msgstr "Modifié, en une seule étape d'Annuler :"
+
+#: engine/src/gui/assistant/TurnWords.cpp
+msgctxt "assistant-outcome.connected"
+msgid "Connected {from} to {to}."
+msgstr "{from} relié à {to}."
+
+#: engine/src/gui/assistant/TurnWords.cpp
+msgctxt "assistant-outcome.disconnected"
+msgid "Disconnected {from} from {to}."
+msgstr "{from} détaché de {to}."
+
+#: engine/src/gui/assistant/TurnWords.cpp
+msgctxt "assistant-outcome.made"
+msgid "Made {file}."
+msgstr "Créé {file}."
+
+#: engine/src/gui/assistant/TurnWords.cpp
+msgctxt "assistant-outcome.mixed"
+msgid "Put {box} in the mix."
+msgstr "{box} mis dans le mix."
+
+#: engine/src/gui/assistant/TurnWords.cpp
+msgctxt "assistant-outcome.more"
+msgid "And {count} more change."
+msgid_plural "And {count} more changes."
+msgstr[0] "Et {count} autre modification."
+msgstr[1] "Et {count} autres modifications."
+
+#: engine/src/gui/assistant/TurnWords.cpp
+msgctxt "assistant-outcome.muted"
+msgid "Changed mute or solo on {box}."
+msgstr "Mute ou solo modifié sur {box}."
+
+#: engine/src/gui/assistant/TurnWords.cpp
+msgctxt "assistant-outcome.notes"
+msgid "Wrote notes for {box}."
+msgstr "Notes écrites pour {box}."
+
+#: engine/src/gui/assistant/TurnWords.cpp
+msgctxt "assistant-outcome.nothing"
+msgid "Nothing changed."
+msgstr "Rien n'a changé."
+
+#: engine/src/gui/assistant/TurnWords.cpp
+msgctxt "assistant-outcome.other"
+msgid "Ran {tool}."
+msgstr "{tool} exécuté."
+
+#: engine/src/gui/assistant/TurnWords.cpp
+msgctxt "assistant-outcome.patch-as-it-was"
+msgid "The patch is as it was."
+msgstr "Le patch est resté tel quel."
+
+#: engine/src/gui/assistant/TurnWords.cpp
+msgctxt "assistant-outcome.preset"
+msgid "Loaded {preset} on {box}."
+msgstr "{preset} chargé sur {box}."
+
+#: engine/src/gui/assistant/TurnWords.cpp
+msgctxt "assistant-outcome.removed"
+msgid "Removed {box}."
+msgstr "{box} supprimé."
+
+#: engine/src/gui/assistant/TurnWords.cpp
+msgctxt "assistant-outcome.renamed"
+msgid "Renamed {box} to {name}."
+msgstr "{box} renommé en {name}."
+
+#: engine/src/gui/assistant/TurnWords.cpp
+msgctxt "assistant-outcome.replaced"
+msgid "Turned {box} into a {class}."
+msgstr "{box} transformé en {class}."
+
+#: engine/src/gui/assistant/TurnWords.cpp
+msgctxt "assistant-outcome.resized"
+msgid "Resized {box}."
+msgstr "{box} redimensionné."
+
+#: engine/src/gui/assistant/TurnWords.cpp
+msgctxt "assistant-outcome.set"
+msgid "Set {param} on {box} to {value}."
+msgstr "{param} de {box} réglé sur {value}."
+
+#: engine/src/gui/assistant/TurnWords.cpp
+msgctxt "assistant-outcome.set-text"
+msgid "Set {param} on {box}."
+msgstr "{param} de {box} réglé."
+
+#: engine/src/gui/assistant/TurnWords.cpp
+msgctxt "assistant-outcome.song"
+msgid "Changed the song."
+msgstr "Morceau modifié."
+
+#: engine/src/gui/assistant/TurnWords.cpp
+msgctxt "assistant-outcome.steps"
+msgid "Wrote steps for {box}."
+msgstr "Pas écrits pour {box}."
+
+#: engine/src/gui/assistant/TurnWords.cpp
+msgctxt "assistant-outcome.tempo"
+msgid "Set the tempo to {bpm} BPM."
+msgstr "Tempo réglé sur {bpm} BPM."
+
 #: engine/src/gui/assistant/AssistantPane.h
 msgctxt "assistant-pane.ai-assistant"
 msgid "AI Assistant"
 msgstr "Assistant IA"
 
 #: engine/src/gui/assistant/AssistantPane.h
-msgctxt "assistant-pane.api-key"
-msgid "API key:"
-msgstr "Clé API :"
+msgctxt "assistant-pane.answered-by"
+msgid "Answered by:"
+msgstr "Répondu par :"
 
-#: engine/src/gui/assistant/AssistantPane.h
-msgctxt "assistant-pane.ask"
-msgid "Ask for a patch, a chain, a tweak...  (Enter sends)"
-msgstr "Demande un patch, une chaîne, un réglage...  (Enter pour envoyer)"
-
-#: engine/src/gui/assistant/AssistantPane.h
-msgctxt "assistant-pane.cancel"
-msgid "Cancel"
-msgstr "Annuler"
+#: engine/src/gui/assistant/ChatInput.h
+msgctxt "assistant-pane.ask-lines"
+msgid "Ask for a patch, a chain, a tweak..."
+msgstr "Demande un patch, une chaîne, un réglage..."
 
 #: engine/src/gui/assistant/AssistantPane.h
 msgctxt "assistant-pane.greeting"
@@ -311,30 +636,35 @@ msgstr ""
 "Je peux construire et modifier ce patch. Essaie **mets un delay avec trémolo "
 "sur le master**, ou demande **pourquoi ça ne sonne pas ?**"
 
-#: engine/src/gui/assistant/AssistantPane.h
-msgctxt "assistant-pane.paste-your-key"
-msgid "Paste your Claude API key (stored for next time)."
-msgstr "Colle ta clé API Claude (mémorisée pour la prochaine fois)."
-
-#: engine/src/gui/assistant/AssistantPane.h
-msgctxt "assistant-pane.save"
-msgid "Save"
-msgstr "Enregistrer"
-
-#: engine/src/gui/assistant/AssistantPane.h
+#: engine/src/gui/assistant/ChatInput.h
 msgctxt "assistant-pane.send"
 msgid "Send"
 msgstr "Envoyer"
 
-#: engine/src/gui/assistant/AssistantPane.h
+#: engine/src/gui/assistant/ChatInput.h
 msgctxt "assistant-pane.stop"
 msgid "Stop"
 msgstr "Arrêter"
 
-#: engine/src/gui/assistant/AssistantPane.h
-msgctxt "assistant-pane.working"
-msgid "Working..."
-msgstr "En cours..."
+#: engine/src/gui/assistant/ChatSuggestions.h
+msgctxt "assistant-pane.suggest-beat"
+msgid "Make a techno beat at 128 BPM"
+msgstr "Fais un beat techno à 128 BPM"
+
+#: engine/src/gui/assistant/ChatSuggestions.h
+msgctxt "assistant-pane.suggest-delay"
+msgid "Add a tremolo delay on the master"
+msgstr "Ajoute un délai avec trémolo sur le master"
+
+#: engine/src/gui/assistant/ChatSuggestions.h
+msgctxt "assistant-pane.suggest-silent"
+msgid "Why is this silent?"
+msgstr "Pourquoi on n'entend rien ?"
+
+#: engine/src/gui/assistant/ChatInput.h
+msgctxt "assistant-pane.working-for"
+msgid "Working... {seconds} s"
+msgstr "En cours... {seconds} s"
 
 #: engine/src/gui/assistant/TranscriptLines.h
 msgctxt "assistant-transcript.assistant"
@@ -361,10 +691,29 @@ msgctxt "assistant-transcript.select-all"
 msgid "Select all"
 msgstr "Tout sélectionner"
 
+#: engine/src/gui/assistant/TranscriptPaint.h
+msgctxt "assistant-transcript.steps"
+msgid "{count} step"
+msgid_plural "{count} steps"
+msgstr[0] "{count} étape"
+msgstr[1] "{count} étapes"
+
+#: engine/src/gui/assistant/TranscriptPaint.h
+msgctxt "assistant-transcript.steps-failed"
+msgid "{count} steps, {failed} failed"
+msgid_plural "{count} steps, {failed} failed"
+msgstr[0] "{count} étapes, {failed} échouée"
+msgstr[1] "{count} étapes, {failed} échouées"
+
 #: engine/src/gui/assistant/TranscriptLines.h
 msgctxt "assistant-transcript.you"
 msgid "You"
 msgstr "Toi"
+
+#: engine/src/gui/settings/AudioSettingsPanel.h
+msgctxt "audio-settings.about"
+msgid "The sound card Humus plays through and records from."
+msgstr "La carte son par laquelle Humus joue et enregistre."
 
 #: engine/src/gui/settings/AudioSettingsPanel.h
 msgctxt "audio-settings.audio"
@@ -438,6 +787,11 @@ msgctxt "bank-browser.gone"
 msgid "Not found - click the cross to forget it: {ref}"
 msgstr "Introuvable - clique sur la croix pour l'oublier : {ref}"
 
+#: engine/src/gui/bricks/BankBrowser.h
+msgctxt "bank-browser.heart"
+msgid "Click the heart to keep it under Favourites: {ref}"
+msgstr "Clique sur le cœur pour le garder dans les Favoris : {ref}"
+
 #: engine/src/gui/bricks/BankFileSlot.h
 msgctxt "bank-browser.next-bank"
 msgid "Next bank"
@@ -484,6 +838,11 @@ msgstr "Incluses"
 msgctxt "bank-browser.source-factory"
 msgid "Factory"
 msgstr "D'usine"
+
+#: engine/src/gui/bricks/BankBrowser.h
+msgctxt "bank-browser.source-favourites"
+msgid "Favourites"
+msgstr "Favoris"
 
 #: engine/src/gui/bricks/BankBrowser.h
 msgctxt "bank-browser.source-imported"
@@ -546,12 +905,17 @@ msgctxt "bassline-import.tooltip"
 msgid "Pattern dumps, .seq or MIDI files"
 msgstr "Dumps de patterns, fichiers .seq ou MIDI"
 
-#: engine/src/gui/app/BounceWindow.h
+#: engine/src/gui/app/BounceWindow.cpp
 msgctxt "bounce.audio"
 msgid "Audio"
 msgstr "Audio"
 
-#: engine/src/gui/app/BounceWindow.h
+#: engine/src/gui/app/BounceWindow.cpp
+msgctxt "bounce.audio-inside"
+msgid "Goes inside the video"
+msgstr "Intégré à la vidéo"
+
+#: engine/src/gui/app/BounceWindow.cpp
 msgctxt "bounce.bars"
 msgid "bars"
 msgstr "mesures"
@@ -561,7 +925,7 @@ msgctxt "bounce.best"
 msgid "best"
 msgstr "qualité max."
 
-#: engine/src/gui/app/BounceWindow.h
+#: engine/src/gui/app/BounceWindow.cpp
 msgctxt "bounce.bounce"
 msgid "Bounce"
 msgstr "Exporter"
@@ -571,52 +935,32 @@ msgctxt "bounce.bouncing"
 msgid "Bouncing"
 msgstr "Export en cours"
 
-#: engine/src/gui/app/BounceWindow.h
-msgctxt "bounce.camera-only"
-msgid "a camera has no timeline to render"
-msgstr "une caméra n'a pas de timeline à rendre"
-
-#: engine/src/gui/app/BounceWindow.h
+#: engine/src/gui/app/BounceWindow.cpp
 msgctxt "bounce.cancel"
 msgid "Cancel"
 msgstr "Annuler"
 
-#: engine/src/gui/app/BounceWindow.h
+#: engine/src/gui/app/BounceWindow.cpp
 msgctxt "bounce.choose"
 msgid "Choose..."
 msgstr "Choisir..."
 
-#: engine/src/gui/app/BounceWindow.h
+#: engine/src/gui/app/BounceWindow.cpp
 msgctxt "bounce.draft"
 msgid "Draft"
 msgstr "Brouillon"
-
-#: engine/src/gui/app/BounceWindow.h
-msgctxt "bounce.estimated-bounce-time"
-msgid "Estimated bounce time"
-msgstr "Durée estimée de l'export"
-
-#: engine/src/gui/app/BounceWindow.h
-msgctxt "bounce.estimated-size"
-msgid "Estimated size"
-msgstr "Taille estimée"
 
 #: engine/src/gui/app/BounceJob.h
 msgctxt "bounce.estimating"
 msgid "estimating time left..."
 msgstr "estimation du temps restant..."
 
-#: engine/src/gui/app/BounceWindow.h
-msgctxt "bounce.estimations"
-msgid "ESTIMATIONS"
-msgstr "ESTIMATIONS"
-
 #: engine/src/gui/app/BounceReceipt.h
 msgctxt "bounce.flac"
 msgid "FLAC, 24-bit"
 msgstr "FLAC, 24 bits"
 
-#: engine/src/gui/app/BounceWindow.h
+#: engine/src/gui/app/BounceWindow.cpp
 msgctxt "bounce.from-the-start"
 msgid "From the start"
 msgstr "Depuis le début"
@@ -626,37 +970,32 @@ msgctxt "bounce.go-to-folder"
 msgid "Go to folder"
 msgstr "Ouvrir le dossier"
 
-#: engine/src/gui/app/BounceWindow.h
+#: engine/src/gui/app/BounceWindow.cpp
 msgctxt "bounce.good"
 msgid "Good"
 msgstr "Bonne"
 
-#: engine/src/gui/app/BounceWindow.h
+#: engine/src/gui/app/BounceWindow.cpp
 msgctxt "bounce.high"
 msgid "High"
 msgstr "Haute"
 
-#: engine/src/gui/app/BounceWindow.h
+#: engine/src/gui/app/BounceWindow.cpp
 msgctxt "bounce.highest"
 msgid "Highest"
 msgstr "Maximale"
-
-#: engine/src/gui/app/BounceWindow.h
-msgctxt "bounce.inside-the-video"
-msgid "goes inside the video"
-msgstr "intégré à la vidéo"
 
 #: engine/src/gui/app/BounceReceipt.h
 msgctxt "bounce.kbit-per-second"
 msgid "kbit/s"
 msgstr "kbit/s"
 
-#: engine/src/gui/app/BounceWindow.h
+#: engine/src/gui/app/BounceWindow.cpp
 msgctxt "bounce.length"
 msgid "Length"
 msgstr "Durée"
 
-#: engine/src/gui/app/BounceWindow.h
+#: engine/src/gui/app/BounceWindow.cpp
 msgctxt "bounce.midi"
 msgid "MIDI"
 msgstr "MIDI"
@@ -666,45 +1005,25 @@ msgctxt "bounce.mp3"
 msgid "MP3"
 msgstr "MP3"
 
-#: engine/src/gui/app/BounceWindow.h
+#: engine/src/gui/app/BounceWindow.cpp
 msgctxt "bounce.name"
 msgid "Name"
 msgstr "Nom"
 
-#: engine/src/gui/app/BounceWindow.h
-msgctxt "bounce.no-encoder"
-msgid "this build has no video encoder"
-msgstr "cette version n'a pas d'encodeur vidéo"
-
-#: engine/src/gui/app/BounceWindow.h
+#: engine/src/gui/app/BounceWindow.cpp
 msgctxt "bounce.no-loop"
 msgid "none set"
 msgstr "aucune définie"
-
-#: engine/src/gui/app/BounceWindow.h
-msgctxt "bounce.no-notes"
-msgid "no notes to write"
-msgstr "aucune note à écrire"
 
 #: engine/src/gui/app/BounceJob.h
 msgctxt "bounce.no-notes-written"
 msgid "No notes were written."
 msgstr "Aucune note n'a été écrite."
 
-#: engine/src/gui/app/BounceWindow.h
-msgctxt "bounce.no-output"
-msgid "(none)"
-msgstr "(aucune)"
-
-#: engine/src/gui/app/BounceWindow.h
+#: engine/src/gui/app/BounceWindow.cpp
 msgctxt "bounce.no-selection"
 msgid "nothing selected"
 msgstr "aucune sélection"
-
-#: engine/src/gui/app/BounceWindow.h
-msgctxt "bounce.no-sound"
-msgid "nothing in this patch reaches the master"
-msgstr "rien dans ce patch n'atteint le master"
 
 #: engine/src/gui/app/BounceJob.h
 msgctxt "bounce.no-sound-file"
@@ -716,20 +1035,10 @@ msgctxt "bounce.no-sound-made"
 msgid "Nothing was rendered."
 msgstr "Aucun rendu n'a été produit."
 
-#: engine/src/gui/app/BounceWindow.h
-msgctxt "bounce.no-video-out"
-msgid "no video output in this patch"
-msgstr "aucune sortie vidéo dans ce patch"
-
 #: engine/src/gui/app/BounceJob.h
 msgctxt "bounce.nothing-chosen"
 msgid "Nothing was chosen to write."
 msgstr "Tu n'as rien choisi à écrire."
-
-#: engine/src/gui/app/BounceWindow.h
-msgctxt "bounce.nothing-yet"
-msgid "Nothing yet. Tick something above."
-msgstr "Rien pour l'instant. Coche quelque chose ci-dessus."
 
 #: engine/src/gui/app/BounceReceipt.h
 msgctxt "bounce.ogg"
@@ -741,12 +1050,12 @@ msgctxt "bounce.opening-plugins"
 msgid "Opening plug-ins..."
 msgstr "Ouverture des plug-ins..."
 
-#: engine/src/gui/app/BounceWindow.h
+#: engine/src/gui/app/BounceWindow.cpp
 msgctxt "bounce.picture"
 msgid "Picture"
 msgstr "Image"
 
-#: engine/src/gui/app/BounceWindow.h
+#: engine/src/gui/app/BounceWindow.cpp
 msgctxt "bounce.quality"
 msgid "Quality"
 msgstr "Qualité"
@@ -761,10 +1070,30 @@ msgctxt "bounce.rendering-video"
 msgid "Rendering video..."
 msgstr "Rendu de la vidéo..."
 
-#: engine/src/gui/app/BounceWindow.h
+#: engine/src/gui/app/BounceWindow.cpp
 msgctxt "bounce.save-to"
 msgid "Save to"
 msgstr "Enregistrer dans"
+
+#: engine/src/gui/app/BounceWindow.cpp
+msgctxt "bounce.state-no-length"
+msgid "No length"
+msgstr "Aucune durée"
+
+#: engine/src/gui/app/BounceWindow.cpp
+msgctxt "bounce.state-no-name"
+msgid "Needs a name"
+msgstr "Il faut un nom"
+
+#: engine/src/gui/app/BounceWindow.cpp
+msgctxt "bounce.state-nothing"
+msgid "Nothing ticked"
+msgstr "Rien de coché"
+
+#: engine/src/gui/app/BounceWindow.cpp
+msgctxt "bounce.state-ready"
+msgid "Ready to bounce"
+msgstr "Prêt à exporter"
 
 #: engine/src/gui/app/BounceJob.h
 msgctxt "bounce.stop"
@@ -776,22 +1105,37 @@ msgctxt "bounce.stopped"
 msgid "Stopped."
 msgstr "Arrêté."
 
-#: engine/src/gui/app/BounceWindow.h
+#: engine/src/gui/app/BounceWindow.cpp
+msgctxt "bounce.summary"
+msgid "{length}, {size}, takes about {time} to make."
+msgstr "{length}, {size}, prêt en {time} environ."
+
+#: engine/src/gui/app/BounceWindow.cpp
 msgctxt "bounce.the-loop"
 msgid "The loop"
 msgstr "La boucle"
 
-#: engine/src/gui/app/BounceWindow.h
+#: engine/src/gui/app/BounceWindow.cpp
 msgctxt "bounce.the-selection"
 msgid "The selection"
 msgstr "La sélection"
+
+#: engine/src/gui/app/BounceWindow.cpp
+msgctxt "bounce.tick-something"
+msgid "Tick what to make below."
+msgstr "Coche ci-dessous ce qu'il faut créer."
 
 #: engine/src/gui/app/BounceJob.h
 msgctxt "bounce.time-left-of"
 msgid "{time} left"
 msgstr "{time} restant"
 
-#: engine/src/gui/app/BounceWindow.h
+#: engine/src/gui/app/BounceWindow.cpp
+msgctxt "bounce.untitled"
+msgid "Untitled"
+msgstr "Sans titre"
+
+#: engine/src/gui/app/BounceWindow.cpp
 msgctxt "bounce.video"
 msgid "Video"
 msgstr "Vidéo"
@@ -801,10 +1145,35 @@ msgctxt "bounce.wav"
 msgid "WAV, 24-bit"
 msgstr "WAV, 24 bits"
 
-#: engine/src/gui/app/BounceWindow.h
+#: engine/src/gui/app/BounceWindow.cpp
 msgctxt "bounce.whole-song"
 msgid "Whole song"
 msgstr "Morceau entier"
+
+#: engine/src/gui/app/BounceWindow.cpp
+msgctxt "bounce.why-camera"
+msgid "A camera has no timeline to render"
+msgstr "Une caméra n'a pas de timeline à rendre"
+
+#: engine/src/gui/app/BounceWindow.cpp
+msgctxt "bounce.why-no-encoder"
+msgid "This build has no video encoder"
+msgstr "Cette version n'a pas d'encodeur vidéo"
+
+#: engine/src/gui/app/BounceWindow.cpp
+msgctxt "bounce.why-no-notes"
+msgid "No notes to write"
+msgstr "Aucune note à écrire"
+
+#: engine/src/gui/app/BounceWindow.cpp
+msgctxt "bounce.why-no-output"
+msgid "No video output in this patch"
+msgstr "Aucune sortie vidéo dans ce patch"
+
+#: engine/src/gui/app/BounceWindow.cpp
+msgctxt "bounce.why-no-sound"
+msgid "Nothing in this patch reaches the master"
+msgstr "Rien dans ce patch n'atteint le master"
 
 #: engine/src/gui/app/BounceJob.h
 msgctxt "bounce.wrote"
@@ -1153,11 +1522,6 @@ msgctxt "browser.no-rating"
 msgid "No rating"
 msgstr "Non noté"
 
-#: engine/src/gui/browser/FileBrowserMenus.cpp
-msgctxt "browser.ok"
-msgid "OK"
-msgstr "OK"
-
 #: engine/src/gui/browser/FileBrowserView.cpp
 msgctxt "browser.open"
 msgid "Open"
@@ -1177,6 +1541,11 @@ msgstr "Choisir plutôt avec le sélecteur de fichiers du système"
 msgctxt "browser.pin"
 msgid "Pin to Sidebar"
 msgstr "Épingler dans la barre latérale"
+
+#: engine/src/gui/browser/BrowserSidebar.h
+msgctxt "browser.place-downloads"
+msgid "Downloads"
+msgstr "Téléchargements"
 
 #: engine/src/gui/browser/BrowserSidebar.h
 msgctxt "browser.place-favourites"
@@ -1352,10 +1721,25 @@ msgctxt "browser.yours"
 msgid "YOURS"
 msgstr "TES FICHIERS"
 
+#: engine/src/gui/app/MainComponentDemo.cpp
+msgctxt "build-demo.about-minutes"
+msgid "about {minutes}:{seconds}"
+msgstr "environ {minutes}:{seconds}"
+
+#: engine/src/gui/app/MainComponentDemo.cpp
+msgctxt "build-demo.about-seconds"
+msgid "about {seconds} s"
+msgstr "environ {seconds} s"
+
+#: engine/src/gui/app/MainComponentDemo.cpp
+msgctxt "build-demo.failed"
+msgid "Could not build the demo: {reason}"
+msgstr "Impossible de construire la démo : {reason}"
+
 #: engine/src/gui/editor/video/VideoModels.h
-msgctxt "cam-preview.camera-off-turn-on-enabled"
-msgid "Camera off - turn on Enabled below"
-msgstr "Caméra désactivée - active Enabled ci-dessous"
+msgctxt "cam-preview.camera-closed"
+msgid "Camera closed - press Open"
+msgstr "Caméra fermée - appuie sur Open"
 
 #: engine/src/gui/editor/video/VideoModels.h
 msgctxt "cam-preview.motion"
@@ -1376,6 +1760,236 @@ msgstr "aucune image n'arrive - la source est-elle allumée ?"
 msgctxt "cam-preview.show-a-hand-to-the"
 msgid "show a hand to the camera"
 msgstr "montre une main à la caméra"
+
+#: engine/src/gui/patcher/PatcherCanvasAddMenu.cpp
+msgctxt "canvas-notes.add-note"
+msgid "Add Note"
+msgstr "Ajouter une note"
+
+#: engine/src/gui/patcher/PatcherCanvasAnnotationMenu.cpp
+msgctxt "canvas-notes.align"
+msgid "Align"
+msgstr "Aligner"
+
+#: engine/src/gui/patcher/PatcherCanvasAnnotationMenu.cpp
+msgctxt "canvas-notes.align-centre"
+msgid "Centre"
+msgstr "Centre"
+
+#: engine/src/gui/patcher/PatcherCanvasAnnotationMenu.cpp
+msgctxt "canvas-notes.align-left"
+msgid "Left"
+msgstr "Gauche"
+
+#: engine/src/gui/patcher/PatcherCanvasAnnotationMenu.cpp
+msgctxt "canvas-notes.align-right"
+msgid "Right"
+msgstr "Droite"
+
+#: engine/src/gui/patcher/PatcherCanvasAnnotationMenu.cpp
+msgctxt "canvas-notes.bring-to-front"
+msgid "Bring to Front"
+msgstr "Mettre au premier plan"
+
+#: engine/src/gui/patcher/PatcherCanvasAnnotationMenu.cpp
+msgctxt "canvas-notes.colour"
+msgid "Colour"
+msgstr "Couleur"
+
+#: engine/src/gui/patcher/PatcherCanvasAnnotationMenu.cpp
+msgctxt "canvas-notes.colour-accent"
+msgid "Accent"
+msgstr "Accent"
+
+#: engine/src/gui/patcher/PatcherCanvasAnnotationMenu.cpp
+msgctxt "canvas-notes.colour-motion"
+msgid "Motion"
+msgstr "Mouvement"
+
+#: engine/src/gui/patcher/PatcherCanvasAnnotationMenu.cpp
+msgctxt "canvas-notes.colour-muted"
+msgid "Muted"
+msgstr "Atténué"
+
+#: engine/src/gui/patcher/PatcherCanvasAnnotationMenu.cpp
+msgctxt "canvas-notes.colour-plain"
+msgid "Plain"
+msgstr "Simple"
+
+#: engine/src/gui/patcher/PatcherCanvasAnnotationMenu.cpp
+msgctxt "canvas-notes.colour-sense"
+msgid "Sense"
+msgstr "Perception"
+
+#: engine/src/gui/patcher/PatcherCanvasAnnotationMenu.cpp
+msgctxt "canvas-notes.colour-time"
+msgid "Time"
+msgstr "Temps"
+
+#: engine/src/gui/patcher/PatcherCanvasAnnotationMenu.cpp
+msgctxt "canvas-notes.delete"
+msgid "Delete"
+msgstr "Supprimer"
+
+#: engine/src/gui/patcher/PatcherCanvasAnnotationMenu.cpp
+msgctxt "canvas-notes.edit-row"
+msgid "Edit Note"
+msgstr "Modifier la note"
+
+#: engine/src/gui/patcher/PatcherCanvasAnnotationMenu.cpp
+msgctxt "canvas-notes.edit-text"
+msgid "Edit Text"
+msgstr "Modifier le texte"
+
+#: engine/src/gui/patcher/PatcherCanvasAnnotationMenu.cpp
+msgctxt "canvas-notes.lock"
+msgid "Lock"
+msgstr "Verrouiller"
+
+#: engine/src/gui/patcher/PatcherCanvasAnnotationMenu.cpp
+msgctxt "canvas-notes.send-to-back"
+msgid "Send to Back"
+msgstr "Mettre à l'arrière-plan"
+
+#: engine/src/gui/patcher/PatcherCanvasAnnotationMenu.cpp
+msgctxt "canvas-notes.size"
+msgid "Size"
+msgstr "Taille"
+
+#: engine/src/gui/patcher/PatcherCanvasAnnotationMenu.cpp
+msgctxt "canvas-notes.size-body"
+msgid "Body"
+msgstr "Texte"
+
+#: engine/src/gui/patcher/PatcherCanvasAnnotationMenu.cpp
+msgctxt "canvas-notes.size-heading"
+msgid "Heading"
+msgstr "Intertitre"
+
+#: engine/src/gui/patcher/PatcherCanvasAnnotationMenu.cpp
+msgctxt "canvas-notes.size-title"
+msgid "Title"
+msgstr "Titre"
+
+#: engine/src/gui/patcher/PatcherCanvasAnnotationMenu.cpp
+msgctxt "canvas-notes.transparent"
+msgid "Transparent"
+msgstr "Transparente"
+
+#: engine/src/gui/patcher/PatcherCanvasAddMenu.cpp
+msgctxt "canvas-pictures.add-picture"
+msgid "Add Picture..."
+msgstr "Ajouter une image..."
+
+#: engine/src/gui/patcher/PatcherCanvasBackgroundMenu.cpp
+msgctxt "canvas-pictures.background"
+msgid "Background"
+msgstr "Arrière-plan"
+
+#: engine/src/gui/patcher/PatcherCanvasBackgroundMenu.cpp
+msgctxt "canvas-pictures.background-picture"
+msgid "Picture..."
+msgstr "Image..."
+
+#: engine/src/gui/patcher/PatcherCanvasBackgroundMenu.cpp
+msgctxt "canvas-pictures.background-video"
+msgid "Video"
+msgstr "Vidéo"
+
+#: engine/src/gui/patcher/PatcherCanvasAnnotationMenu.cpp
+msgctxt "canvas-pictures.blur"
+msgid "Blur"
+msgstr "Flou"
+
+#: engine/src/gui/patcher/PatcherCanvasAnnotationMenu.cpp
+msgctxt "canvas-pictures.blur-medium"
+msgid "Medium"
+msgstr "Moyen"
+
+#: engine/src/gui/patcher/PatcherCanvasAnnotationMenu.cpp
+msgctxt "canvas-pictures.blur-off"
+msgid "Off"
+msgstr "Aucun"
+
+#: engine/src/gui/patcher/PatcherCanvasAnnotationMenu.cpp
+msgctxt "canvas-pictures.blur-soft"
+msgid "Soft"
+msgstr "Léger"
+
+#: engine/src/gui/patcher/PatcherCanvasAnnotationMenu.cpp
+msgctxt "canvas-pictures.blur-strong"
+msgid "Strong"
+msgstr "Fort"
+
+#: engine/src/gui/patcher/AnnotationPainter.cpp
+msgctxt "canvas-pictures.cant-show"
+msgid "Can't show this picture"
+msgstr "Impossible d'afficher cette image"
+
+#: engine/src/gui/patcher/PatcherCanvasAnnotationMenu.cpp
+msgctxt "canvas-pictures.choose"
+msgid "Choose a picture"
+msgstr "Choisis une image"
+
+#: engine/src/gui/patcher/PatcherCanvasAnnotationMenu.cpp
+msgctxt "canvas-pictures.edit-background"
+msgid "Edit Background"
+msgstr "Modifier l'arrière-plan"
+
+#: engine/src/gui/patcher/PatcherCanvasAnnotationMenu.cpp
+msgctxt "canvas-pictures.edit-row"
+msgid "Edit Picture"
+msgstr "Modifier l'image"
+
+#: engine/src/gui/patcher/PictureImport.cpp
+msgctxt "canvas-pictures.not-a-picture"
+msgid "This file isn't a PNG, JPEG or GIF picture."
+msgstr "Ce fichier n'est pas une image PNG, JPEG ou GIF."
+
+#: engine/src/gui/patcher/PatcherCanvasAnnotationMenu.cpp
+msgctxt "canvas-pictures.opacity"
+msgid "Opacity"
+msgstr "Opacité"
+
+#: engine/src/gui/patcher/PatcherCanvasAnnotationMenu.cpp
+msgctxt "canvas-pictures.original-size"
+msgid "Original Size"
+msgstr "Taille d'origine"
+
+#: engine/src/gui/patcher/PatcherCanvasAnnotations.cpp
+msgctxt "canvas-pictures.refused-title"
+msgid "Picture not added"
+msgstr "Image non ajoutée"
+
+#: engine/src/gui/patcher/PatcherCanvasAnnotationMenu.cpp
+msgctxt "canvas-pictures.replace"
+msgid "Replace Picture..."
+msgstr "Remplacer l'image..."
+
+#: engine/src/gui/patcher/PatcherCanvasAnnotationMenu.cpp
+msgctxt "canvas-pictures.source"
+msgid "Source"
+msgstr "Source"
+
+#: engine/src/gui/patcher/PictureImport.cpp
+msgctxt "canvas-pictures.too-large"
+msgid "This picture has too many pixels. Make it smaller and try again."
+msgstr "Cette image a trop de pixels. Réduis-la et réessaie."
+
+#: engine/src/gui/patcher/PictureImport.cpp
+msgctxt "canvas-pictures.too-many-bytes"
+msgid "This file is over 64 MB, too big for a picture."
+msgstr "Ce fichier dépasse 64 Mo, c'est trop pour une image."
+
+#: engine/src/gui/patcher/PictureImport.cpp
+msgctxt "canvas-pictures.unreadable"
+msgid "This picture can't be read. Save it as PNG and try again."
+msgstr "Impossible de lire cette image. Enregistre-la en PNG et réessaie."
+
+#: engine/src/gui/patcher/PatcherCanvasAnnotationMenu.cpp
+msgctxt "canvas-pictures.use-as-background"
+msgid "Use as Background"
+msgstr "Utiliser comme arrière-plan"
 
 #: engine/src/gui/app/TimedCard.h
 msgctxt "cards.ok"
@@ -1564,10 +2178,142 @@ msgctxt "clip-grid.set-the-out-point-here"
 msgid "Set the Out point here"
 msgstr "Placer le point Out ici"
 
+#: engine/src/gui/app/MainComponentShare.cpp
+msgctxt "collect.copy"
+msgid "Collect"
+msgstr "Rassembler"
+
+#: engine/src/gui/app/MainComponentShare.cpp
+msgctxt "collect.done"
+msgid "copied {n} file into the project"
+msgid_plural "copied {n} files into the project"
+msgstr[0] "{n} fichier copié dans le projet"
+msgstr[1] "{n} fichiers copiés dans le projet"
+
+#: engine/src/gui/app/MainComponentShare.cpp
+msgctxt "collect.failed"
+msgid "collecting failed: {reason}"
+msgstr "la collecte a échoué : {reason}"
+
+#: engine/src/gui/app/MainComponentShare.cpp
+msgctxt "collect.heading"
+msgid "Copy the ticked files into {project} and point the boxes at the copies. Untick a file to leave it where it is."
+msgstr ""
+"Copie les fichiers cochés dans {project} et fait pointer les boîtes vers les "
+"copies. Décoche un fichier pour le laisser où il est."
+
+#: engine/src/gui/app/MainComponentShare.cpp
+msgctxt "collect.nothing"
+msgid "every file this patch uses is already in its project folder"
+msgstr "chaque fichier utilisé par ce patch est déjà dans le dossier du projet"
+
+#: engine/src/gui/app/MainComponentShare.cpp
+msgctxt "collect.save-as"
+msgid "Save As..."
+msgstr "Enregistrer sous..."
+
+#: engine/src/gui/app/MainComponentShare.cpp
+msgctxt "collect.save-first"
+msgid "Collecting copies files into the patch's project folder, so save the patch as a project first."
+msgstr ""
+"La collecte copie les fichiers dans le dossier du projet du patch : "
+"enregistrez d'abord le patch comme projet."
+
+#: engine/src/gui/app/MainComponentShare.cpp
+msgctxt "collect.title"
+msgid "Collect Files into Project"
+msgstr "Rassembler les fichiers dans le projet"
+
 #: engine/src/gui/settings/ColourSwatch.h
 msgctxt "colour-swatch.hex"
 msgid "Hex colour - Return to apply"
 msgstr "Couleur hexadécimale - Return pour appliquer"
+
+#: engine/src/gui/integrations/CommandMenu.cpp
+msgctxt "command-menu.generate"
+msgid "Generate with AI"
+msgstr "Générer avec l'IA"
+
+#: engine/src/gui/integrations/FieldWords.h
+msgctxt "command-prompt.at-least"
+msgid "at least {low}"
+msgstr "au moins {low}"
+
+#: engine/src/gui/integrations/FieldWords.h
+msgctxt "command-prompt.at-most"
+msgid "at most {high}"
+msgstr "au plus {high}"
+
+#: engine/src/gui/integrations/CommandPrompt.cpp
+msgctxt "command-prompt.needed"
+msgid "{field} is needed"
+msgstr "Il faut renseigner {field}"
+
+#: engine/src/gui/integrations/CommandPrompt.cpp
+msgctxt "command-prompt.not-a-number"
+msgid "{field} must be a number"
+msgstr "{field} doit être un nombre"
+
+#: engine/src/gui/integrations/CommandPrompt.cpp
+msgctxt "command-prompt.not-whole"
+msgid "{field} must be a whole number"
+msgstr "{field} doit être un nombre entier"
+
+#: engine/src/gui/integrations/CommandPrompt.cpp
+msgctxt "command-prompt.out-of-range"
+msgid "{field} must be {range}"
+msgstr "{field} doit être {range}"
+
+#: engine/src/gui/integrations/FieldWords.h
+msgctxt "command-prompt.range"
+msgid "{low} to {high}"
+msgstr "de {low} à {high}"
+
+#: engine/src/gui/integrations/CommandPrompt.cpp
+msgctxt "command-prompt.run"
+msgid "Run"
+msgstr "Lancer"
+
+#: engine/src/gui/integrations/CommandDesk.cpp
+msgctxt "command.box-gone"
+msgid "Made {file}, but its box is gone, so it waits in Downloads"
+msgstr "{file} est prêt, mais sa boîte a disparu : il attend dans Downloads"
+
+#: engine/src/gui/integrations/CommandDesk.cpp
+msgctxt "command.failed"
+msgid "{command} with {integration} did not finish: {reason}"
+msgstr "{command} avec {integration} n'a pas abouti : {reason}"
+
+#: engine/src/gui/integrations/CommandDesk.cpp
+msgctxt "command.fill-in"
+msgid "Fill in {setting} to run {command}"
+msgstr "Renseigne {setting} pour lancer {command}"
+
+#: engine/src/gui/integrations/CommandDesk.cpp
+msgctxt "command.no-file"
+msgid "{command} with {integration} finished, but no file came back"
+msgstr ""
+"{command} avec {integration} est terminé, mais aucun fichier n'est revenu"
+
+#: engine/src/gui/integrations/CommandDesk.cpp
+msgctxt "command.progress"
+msgid "{command} with {integration}: {message}"
+msgstr "{command} avec {integration} : {message}"
+
+#: engine/src/gui/integrations/CommandDesk.cpp
+msgctxt "command.running"
+msgid "{command} with {integration}"
+msgstr "{command} avec {integration}"
+
+#: engine/src/gui/integrations/CommandDesk.cpp
+msgctxt "command.running-for-client"
+msgid "{command} with {integration}, for an AI client"
+msgstr "{command} avec {integration}, pour un client IA"
+
+#: engine/src/gui/integrations/CommandDesk.cpp
+msgctxt "command.stop"
+msgid "Stop"
+msgstr "Arrêter"
 
 #: engine/src/gui/properties/ControlModeText.h
 msgctxt "control-mode.any-channel"
@@ -1766,6 +2512,207 @@ msgctxt "control-summary.osc-line"
 msgid "OSC: {address} - {behaviour}"
 msgstr "OSC : {address} - {behaviour}"
 
+#: engine/src/gui/settings/CordStylePreview.h
+msgctxt "cord-style-preview.level-and-upright"
+msgid "Level and upright"
+msgstr "Horizontaux et verticaux"
+
+#: engine/src/gui/settings/CordStylePreview.h
+msgctxt "cord-style-preview.port-to-port"
+msgid "Port to port"
+msgstr "De port à port"
+
+#: engine/src/gui/settings/CordStylePreview.h
+msgctxt "cord-style-preview.soft-curves"
+msgid "Soft curves"
+msgstr "Courbes douces"
+
+#: engine/src/gui/common/CordStyleNames.h
+msgctxt "cord-style.loose"
+msgid "Loose"
+msgstr "Souples"
+
+#: engine/src/gui/common/CordStyleNames.h
+msgctxt "cord-style.right-angles"
+msgid "Right Angles"
+msgstr "Angles droits"
+
+#: engine/src/gui/common/CordStyleNames.h
+msgctxt "cord-style.straight"
+msgid "Straight"
+msgstr "Droits"
+
+#: engine/src/gui/bricks/CueCommandsView.cpp
+msgctxt "cue-commands.add"
+msgid "Add command"
+msgstr "Ajouter une commande"
+
+#: engine/src/gui/bricks/CueCommandRow.cpp
+msgctxt "cue-commands.at-once"
+msgid "at once"
+msgstr "aussitôt"
+
+#: engine/src/gui/bricks/CueCommandRow.cpp
+msgctxt "cue-commands.box-tip"
+msgid "Choose the box this command sets."
+msgstr "Choisis la boîte que règle cette commande."
+
+#: engine/src/gui/bricks/CueCommandRow.cpp
+msgctxt "cue-commands.choose-box"
+msgid "Box..."
+msgstr "Boîte..."
+
+#: engine/src/gui/bricks/CueCommandRow.cpp
+msgctxt "cue-commands.choose-param"
+msgid "Control..."
+msgstr "Contrôle..."
+
+#: engine/src/gui/editor/lists/CueCommandsModel.cpp
+msgctxt "cue-commands.count"
+msgid "{n} command"
+msgid_plural "{n} commands"
+msgstr[0] "{n} commande"
+msgstr[1] "{n} commandes"
+
+#: engine/src/gui/editor/lists/CueCommandsModel.h
+msgctxt "cue-commands.count-time"
+msgid "{commands}, {seconds} s"
+msgstr "{commands}, {seconds} s"
+
+#: engine/src/gui/bricks/CueCommandsView.cpp
+msgctxt "cue-commands.empty"
+msgid "Nothing yet. Add a command to set or glide a control."
+msgstr ""
+"Rien pour l'instant. Ajoute une commande pour régler un contrôle d'un coup "
+"ou en glissant."
+
+#: engine/src/gui/bricks/CueCommandRow.cpp
+msgctxt "cue-commands.fast-in"
+msgid "Fast in"
+msgstr "Rapide au début"
+
+#: engine/src/gui/bricks/CueCommandRow.cpp
+msgctxt "cue-commands.jumps"
+msgid "jumps"
+msgstr "d'un coup"
+
+#: engine/src/gui/bricks/CueCommandRow.cpp
+msgctxt "cue-commands.metapad"
+msgid "Metapad"
+msgstr "Metapad"
+
+#: engine/src/gui/bricks/CueCommandRow.cpp
+msgctxt "cue-commands.missing"
+msgid "{box} is no longer in the patch."
+msgstr "{box} n'est plus dans le patch."
+
+#: engine/src/gui/bricks/CueCommandRow.cpp
+msgctxt "cue-commands.more"
+msgid "More"
+msgstr "Autres"
+
+#: engine/src/gui/editor/lists/CueCommandsModel.h
+msgctxt "cue-commands.none"
+msgid "no commands"
+msgstr "aucune commande"
+
+#: engine/src/gui/bricks/CueCommandsView.cpp
+msgctxt "cue-commands.off"
+msgid "Off"
+msgstr "Éteint"
+
+#: engine/src/gui/bricks/CueCommandsView.cpp
+msgctxt "cue-commands.on"
+msgid "On"
+msgstr "Allumé"
+
+#: engine/src/gui/bricks/CueCommandRow.cpp
+msgctxt "cue-commands.over"
+msgid "over"
+msgstr "en"
+
+#: engine/src/gui/bricks/CueCommandRow.cpp
+msgctxt "cue-commands.param-tip"
+msgid "Choose which of the box's controls it sets."
+msgstr "Choisis quel contrôle de la boîte elle règle."
+
+#: engine/src/gui/bricks/CueCommandsView.cpp
+msgctxt "cue-commands.pick-cue"
+msgid "Add a cue, then give it commands here."
+msgstr "Ajoute un cue, puis donne-lui ses commandes ici."
+
+#: engine/src/gui/bricks/CueCommandRow.cpp
+msgctxt "cue-commands.play"
+msgid "Play"
+msgstr "Lire"
+
+#: engine/src/gui/bricks/CueCommandRow.cpp
+msgctxt "cue-commands.presses"
+msgid "presses it"
+msgstr "appuie dessus"
+
+#: engine/src/gui/bricks/CueCommandRow.cpp
+msgctxt "cue-commands.range"
+msgid "From {min} to {max}"
+msgstr "De {min} à {max}"
+
+#: engine/src/gui/bricks/CueCommandRow.cpp
+msgctxt "cue-commands.recall"
+msgid "Recall"
+msgstr "Rappeler"
+
+#: engine/src/gui/bricks/CueCommandRow.cpp
+msgctxt "cue-commands.remove"
+msgid "Remove this command"
+msgstr "Retirer cette commande"
+
+#: engine/src/gui/bricks/CueCommandRow.cpp
+msgctxt "cue-commands.run"
+msgid "Run just this command now. It lights while it runs."
+msgstr ""
+"Lance seulement cette commande maintenant. Elle s'allume pendant qu'elle "
+"tourne."
+
+#: engine/src/gui/bricks/CueCommandRow.cpp
+msgctxt "cue-commands.seconds"
+msgid "s"
+msgstr "s"
+
+#: engine/src/gui/bricks/CueCommandRow.cpp
+msgctxt "cue-commands.set"
+msgid "Set"
+msgstr "Régler"
+
+#: engine/src/gui/bricks/CueCommandRow.cpp
+msgctxt "cue-commands.smooth"
+msgid "Smooth"
+msgstr "Douce"
+
+#: engine/src/gui/bricks/CueCommandRow.cpp
+msgctxt "cue-commands.stop"
+msgid "Stop"
+msgstr "Arrêter"
+
+#: engine/src/gui/bricks/CueCommandRow.cpp
+msgctxt "cue-commands.straight"
+msgid "Straight"
+msgstr "Linéaire"
+
+#: engine/src/gui/bricks/CueCommandRow.cpp
+msgctxt "cue-commands.tempo"
+msgid "Tempo"
+msgstr "Tempo"
+
+#: engine/src/gui/bricks/CueCommandRow.cpp
+msgctxt "cue-commands.to"
+msgid "to"
+msgstr "à"
+
+#: engine/src/gui/bricks/CueCommandRow.cpp
+msgctxt "cue-commands.transport"
+msgid "Transport"
+msgstr "Transport"
+
 #: engine/src/gui/bricks/DeckControls.h
 msgctxt "deck-controls.clear"
 msgid "Clear"
@@ -1800,6 +2747,18 @@ msgstr "Maintiens pour effacer tous les repères de cette platine"
 msgctxt "deck-controls.how-far-each-nudge-moves-a-cue"
 msgid "How far each nudge moves a cue"
 msgstr "De combien chaque décalage déplace un repère"
+
+#: engine/src/gui/bricks/DeckControls.h
+msgctxt "deck-controls.latch"
+msgid "Latch"
+msgstr "Latch"
+
+#: engine/src/gui/bricks/DeckControls.h
+msgctxt "deck-controls.latch-tip"
+msgid "A roll pad stays on when you let go, until you press it again"
+msgstr ""
+"Un pad de roll reste actif quand tu le lâches, jusqu'à ce que tu appuies de "
+"nouveau"
 
 #: engine/src/gui/bricks/DeckControls.h
 msgctxt "deck-controls.loop"
@@ -2024,6 +2983,11 @@ msgid "Detach into a floating window"
 msgstr "Détacher dans une fenêtre flottante"
 
 #: engine/src/gui/app/Dock.h
+msgctxt "dock.fold-this-list"
+msgid "Fold this list to the edge"
+msgstr "Replier cette liste sur le bord"
+
+#: engine/src/gui/app/Dock.h
 msgctxt "dock.hide-this-pane"
 msgid "Hide this pane"
 msgstr "Masquer ce panneau"
@@ -2053,7 +3017,12 @@ msgctxt "engine-host.cord-to-an-instrument-first"
 msgid "cord {name} to an instrument first"
 msgstr "relie d'abord {name} à un instrument"
 
-#: engine/src/gui/host/EngineHostMedia.cpp
+#: engine/src/gui/host/EngineHostProject.cpp
+msgctxt "engine-host.could-not-copy"
+msgid "could not copy {path}"
+msgstr "impossible de copier {path}"
+
+#: engine/src/gui/host/EngineHostProject.cpp
 msgctxt "engine-host.could-not-create"
 msgid "could not create {path}"
 msgstr "impossible de créer {path}"
@@ -2160,6 +3129,26 @@ msgctxt "event-log.pause"
 msgid "Pause"
 msgstr "Pause"
 
+#: engine/src/gui/patcher/FavouriteMenu.h
+msgctxt "favourites.add"
+msgid "Add to Favourites"
+msgstr "Ajouter aux favoris"
+
+#: engine/src/gui/patcher/FavouriteMenu.h
+msgctxt "favourites.menu"
+msgid "Favourites"
+msgstr "Favoris"
+
+#: engine/src/gui/patcher/FavouriteMenu.h
+msgctxt "favourites.other"
+msgid "Other"
+msgstr "Autres"
+
+#: engine/src/gui/patcher/FavouriteMenu.h
+msgctxt "favourites.remove"
+msgid "Remove from Favourites"
+msgstr "Retirer des favoris"
+
 #: engine/src/gui/bricks/FileTransport.h
 msgctxt "file-transport.arm-to-record"
 msgid "Arm to record"
@@ -2194,6 +3183,73 @@ msgstr "Revenir au début"
 msgctxt "file-transport.stop-rewind-to-start"
 msgid "Stop (rewind to start)"
 msgstr "Stop (retour au début)"
+
+#: engine/src/gui/patcher/FindBoxPalette.cpp
+msgctxt "find-box.kind-in-pod"
+msgid "{kind} in {pod}"
+msgstr "{kind} dans {pod}"
+
+#: engine/src/gui/patcher/FindBoxPalette.cpp
+msgctxt "find-box.no-matches"
+msgid "No box matches - Esc to close"
+msgstr "Aucune boîte ne correspond - Esc pour fermer"
+
+#: engine/src/gui/patcher/FindBoxPalette.cpp
+msgctxt "find-box.pod"
+msgid "Pod"
+msgstr "Pod"
+
+#: engine/src/gui/patcher/FindBoxPalette.cpp
+msgctxt "find-box.search"
+msgid "Find a box..."
+msgstr "Trouver une boîte..."
+
+#: engine/src/gui/app/MainComponentShelf.cpp
+msgctxt "folder-request.after"
+msgid "The folder joins your Library's watched folders, where you can remove it again."
+msgstr ""
+"Le dossier rejoint les dossiers surveillés de ta Bibliothèque, d'où tu peux "
+"le retirer."
+
+#: engine/src/gui/app/MainComponentShelf.cpp
+msgctxt "folder-request.allow"
+msgid "Allow"
+msgstr "Autoriser"
+
+#: engine/src/gui/app/MainComponentShelf.cpp
+msgctxt "folder-request.choose"
+msgid "Choose a folder of sounds to share with the AI client"
+msgstr "Choisis un dossier de sons à partager avec le client IA"
+
+#: engine/src/gui/app/MainComponentShelf.cpp
+msgctxt "folder-request.choose-button"
+msgid "Choose Folder..."
+msgstr "Choisir un dossier..."
+
+#: engine/src/gui/app/MainComponentShelf.cpp
+msgctxt "folder-request.dont"
+msgid "Don't"
+msgstr "Non"
+
+#: engine/src/gui/app/MainComponentShelf.cpp
+msgctxt "folder-request.named"
+msgid "An AI client wants to search {folder} for sounds."
+msgstr "Un client IA veut chercher des sons dans {folder}."
+
+#: engine/src/gui/app/MainComponentShelf.cpp
+msgctxt "folder-request.reason"
+msgid "It says: \"{reason}\""
+msgstr "Il dit : \"{reason}\""
+
+#: engine/src/gui/app/MainComponentShelf.cpp
+msgctxt "folder-request.title"
+msgid "Share a folder with an AI client?"
+msgstr "Partager un dossier avec un client IA ?"
+
+#: engine/src/gui/app/MainComponentShelf.cpp
+msgctxt "folder-request.unnamed"
+msgid "An AI client wants to search a folder of yours for sounds. Which one should it be?"
+msgstr "Un client IA veut chercher des sons dans un de tes dossiers. Lequel ?"
 
 #: engine/src/gui/bricks/FormulaBrick.h
 msgctxt "formula.does-not-parse"
@@ -2282,6 +3338,100 @@ msgctxt "genie.organism-gone"
 msgid "That organism is no longer in the patch."
 msgstr "Cet organism n'est plus dans le patch."
 
+#: engine/src/gui/integrations/GetMenu.cpp
+msgctxt "get-menu.describe-sound"
+msgid "Describe the sound"
+msgstr "Décris le son"
+
+#: engine/src/gui/integrations/GetMenu.cpp
+msgctxt "get-menu.describe-sound-example"
+msgid "warm tape hiss with distant thunder"
+msgstr "souffle chaud de bande avec un tonnerre lointain"
+
+#: engine/src/gui/integrations/GetMenu.cpp
+msgctxt "get-menu.get-sound"
+msgid "Get sound from link..."
+msgstr "Récupérer un son depuis un lien..."
+
+#: engine/src/gui/integrations/GetMenu.cpp
+msgctxt "get-menu.get-video"
+msgid "Get video from link..."
+msgstr "Récupérer une vidéo depuis un lien..."
+
+#: engine/src/gui/integrations/GetMenu.cpp
+msgctxt "get-menu.make-sound"
+msgid "Make sound..."
+msgstr "Faire un son..."
+
+#: engine/src/gui/integrations/GetMenu.cpp
+msgctxt "get-menu.paste-sound"
+msgid "Paste the link to a sound"
+msgstr "Colle le lien vers un son"
+
+#: engine/src/gui/integrations/GetMenu.cpp
+msgctxt "get-menu.paste-video"
+msgid "Paste the link to a video"
+msgstr "Colle le lien vers une vidéo"
+
+#: engine/src/gui/integrations/GetDesk.cpp
+msgctxt "get.bad-link"
+msgid "{link} is not a web link"
+msgstr "{link} n'est pas un lien web"
+
+#: engine/src/gui/integrations/GetDesk.cpp
+msgctxt "get.box-gone"
+msgid "Got {file}, but its box is gone, so it waits in Downloads"
+msgstr ""
+"{file} est arrivé, mais sa boîte n'existe plus, il attend donc dans "
+"Téléchargements"
+
+#: engine/src/gui/integrations/GetDesk.cpp
+msgctxt "get.did-not-start"
+msgid "{provider} did not start"
+msgstr "{provider} n'a pas démarré"
+
+#: engine/src/gui/integrations/GetDesk.cpp
+msgctxt "get.failed"
+msgid "{provider} could not get {link}"
+msgstr "{provider} n'a pas pu récupérer {link}"
+
+#: engine/src/gui/integrations/GetDesk.cpp
+msgctxt "get.getting"
+msgid "Getting {link} with {provider}"
+msgstr "Récupération de {link} avec {provider}"
+
+#: engine/src/gui/integrations/GetDesk.cpp
+msgctxt "get.no-file"
+msgid "{provider} finished, but no file came back"
+msgstr "{provider} a terminé, mais aucun fichier n'est revenu"
+
+#: engine/src/gui/integrations/GetDesk.cpp
+msgctxt "get.no-program"
+msgid "{provider} cannot find its program. Choose it in Settings, Integrations"
+msgstr ""
+"{provider} ne trouve pas son programme. Choisis-le dans Réglages, "
+"Intégrations"
+
+#: engine/src/gui/integrations/GetDesk.cpp
+msgctxt "get.outside"
+msgid "{provider} put the file somewhere else, so Humus left it alone"
+msgstr "{provider} a mis le fichier ailleurs, Humus n'y a donc pas touché"
+
+#: engine/src/gui/integrations/GetDesk.cpp
+msgctxt "get.stop"
+msgid "Stop"
+msgstr "Arrêter"
+
+#: engine/src/gui/integrations/GetDesk.cpp
+msgctxt "get.timed-out"
+msgid "{provider} took too long, so it was stopped"
+msgstr "{provider} a pris trop de temps, il a donc été arrêté"
+
+#: engine/src/gui/integrations/GetDesk.cpp
+msgctxt "get.too-much"
+msgid "{provider} said too much, so it was stopped"
+msgstr "{provider} en a trop dit, il a donc été arrêté"
+
 #: engine/src/gui/help/GuideView.h
 msgctxt "guide.back"
 msgid "Back"
@@ -2338,9 +3488,28 @@ msgid "Start Growing"
 msgstr "Commencer à cultiver"
 
 #: engine/src/gui/bricks/HandGestureBrick.h
-msgctxt "hand-gesture.empty"
-msgid "empty"
-msgstr "vide"
+msgctxt "hand-gesture.add"
+msgid "Add"
+msgstr "Encore"
+
+#: engine/src/gui/bricks/HandGestureBrick.h
+msgctxt "hand-gesture.add-tip"
+msgid "Add another take of the same pose, so it is recognised more reliably."
+msgstr ""
+"Ajoute une autre prise de la même pose, pour qu'elle soit reconnue plus "
+"sûrement."
+
+#: engine/src/gui/bricks/HandGestureBrick.h
+msgctxt "hand-gesture.bar-tip"
+msgid "How closely the hand matches this pose. Drag to move the white mark: past it, the pose counts and its note plays."
+msgstr ""
+"À quel point la main ressemble à cette pose. Fais glisser la marque blanche "
+": au-delà, la pose compte et sa note joue."
+
+#: engine/src/gui/bricks/HandGestureBrick.h
+msgctxt "hand-gesture.clear-tip"
+msgid "Forget this pose."
+msgstr "Oublier cette pose."
 
 #: engine/src/gui/bricks/HandGestureBrick.h
 msgctxt "hand-gesture.learn"
@@ -2348,16 +3517,23 @@ msgid "Learn"
 msgstr "Learn"
 
 #: engine/src/gui/bricks/HandGestureBrick.h
-msgctxt "hand-gesture.reinf"
-msgid "Reinf"
-msgstr "Renf"
+msgctxt "hand-gesture.learn-tip"
+msgid "Hold a pose in front of the camera and press Learn to keep it in this slot."
+msgstr ""
+"Tiens une pose devant la caméra et appuie sur Learn pour la garder dans cet "
+"emplacement."
 
 #: engine/src/gui/bricks/HandGestureBrick.h
-msgctxt "hand-gesture.reinforce"
-msgid "Capture a variation of the same pose and fold it into the template (running average)"
+msgctxt "hand-gesture.no-pose"
+msgid "No pose yet - hold one and press Learn"
+msgstr "Pas encore de pose - tiens-en une et appuie sur Learn"
+
+#: engine/src/gui/bricks/HandGestureBrick.h
+msgctxt "hand-gesture.note-tip"
+msgid "The note this pose plays. Drag up or down, or scroll, to change it."
 msgstr ""
-"Capturer une variante de la même pose et l'intégrer au modèle (moyenne "
-"glissante)"
+"La note que joue cette pose. Fais glisser vers le haut ou le bas, ou utilise "
+"la molette, pour la changer."
 
 #: engine/src/gui/help/HelpBrowser.cpp
 msgctxt "help-browser.no-matches"
@@ -2601,6 +3777,28 @@ msgid "DAW Macros"
 msgstr "Macros de la DAW"
 
 #: engine/src/plugin/HumusEditor.cpp
+msgctxt "humus-editor.export-failed"
+msgid "The project was not exported"
+msgstr "Le projet n'a pas été exporté"
+
+#: engine/src/plugin/HumusEditor.cpp
+msgctxt "humus-editor.export-project"
+msgid "Export project..."
+msgstr "Exporter le projet..."
+
+#: engine/src/plugin/HumusEditor.cpp
+msgctxt "humus-editor.export-project-tip"
+msgid "Saves this patch as a project the Humus app opens, with a copy of every sound it uses"
+msgstr ""
+"Enregistre ce patch comme un projet que l'app Humus ouvre, avec une copie de "
+"chaque son qu'il utilise"
+
+#: engine/src/plugin/HumusEditor.cpp
+msgctxt "humus-editor.export-project-title"
+msgid "Export project"
+msgstr "Exporter le projet"
+
+#: engine/src/plugin/HumusEditor.cpp
 msgctxt "humus-editor.load-patch"
 msgid "Load patch..."
 msgstr "Charger un patch..."
@@ -2685,6 +3883,675 @@ msgctxt "inlet-lamp.aud"
 msgid "AUD"
 msgstr "AUD"
 
+#: engine/src/gui/integrations/ServiceAnswers.cpp
+msgctxt "integrations.answered-by"
+msgid "{service} is answered by"
+msgstr "{service} passe par"
+
+#: engine/src/gui/integrations/ServiceAnswers.cpp
+msgctxt "integrations.answers-get"
+msgid "Getting sound and video from links"
+msgstr "La récupération du son et de la vidéo depuis un lien"
+
+#: engine/src/gui/integrations/ServiceAnswers.cpp
+msgctxt "integrations.answers-hear"
+msgid "Hearing tempo and key"
+msgstr "La détection du tempo et de la tonalité"
+
+#: engine/src/gui/integrations/ServiceAnswers.cpp
+msgctxt "integrations.answers-text-to-sound"
+msgid "Making sound from words"
+msgstr "Faire du son à partir de mots"
+
+#: engine/src/gui/integrations/ServiceAnswers.cpp
+msgctxt "integrations.answers-text-to-text"
+msgid "Writing text"
+msgstr "Écrire du texte"
+
+#: engine/src/gui/integrations/IntegrationRow.cpp
+msgctxt "integrations.app-only"
+msgid "Only the Humus app runs it"
+msgstr "Ne fonctionne que dans l'app Humus"
+
+#: engine/src/gui/integrations/IntegrationRow.cpp
+msgctxt "integrations.broken"
+msgid "Cannot be used: {reason}"
+msgstr "Inutilisable : {reason}"
+
+#: engine/src/gui/integrations/ServiceAnswers.cpp
+msgctxt "integrations.built-in"
+msgid "Built in"
+msgstr "Intégré"
+
+#: engine/src/gui/integrations/IntegrationRow.cpp
+msgctxt "integrations.built-in-tag"
+msgid "built in"
+msgstr "intégré"
+
+#: engine/src/gui/integrations/SettingField.cpp
+msgctxt "integrations.choose"
+msgid "Choose..."
+msgstr "Choisir..."
+
+#: engine/src/gui/integrations/IntegrationRow.cpp
+msgctxt "integrations.choose-program"
+msgid "Choose where {program} is"
+msgstr "Choisis où se trouve {program}"
+
+#: engine/src/gui/integrations/SettingField.cpp
+msgctxt "integrations.choose-title"
+msgid "Choose where {program} is"
+msgstr "Choisis où se trouve {program}"
+
+#: engine/src/gui/integrations/IntegrationRow.cpp
+msgctxt "integrations.copy-address"
+msgid "Copy address"
+msgstr "Copier l'adresse"
+
+#: engine/src/gui/integrations/IntegrationRow.cpp
+msgctxt "integrations.copy-address-tip"
+msgid "Copies the address to give a program that connects to it."
+msgstr "Copie l'adresse à donner à un programme qui s'y connecte."
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.files-and-more"
+msgid "{files} and {n} more"
+msgid_plural "{files} and {n} more"
+msgstr[0] "{files} et {n} autre"
+msgstr[1] "{files} et {n} autres"
+
+#: engine/src/gui/integrations/IntegrationRow.cpp
+msgctxt "integrations.fill-in"
+msgid "Fill in {setting} in its settings"
+msgstr "Renseigne {setting} dans ses réglages"
+
+#: engine/src/gui/integrations/IntegrationsView.cpp
+msgctxt "integrations.get-more"
+msgid "Get more..."
+msgstr "D'autres..."
+
+#: engine/src/gui/integrations/IntegrationRow.cpp
+msgctxt "integrations.held-changed"
+msgid "Switched off: its code changed outside Humus. Switch it on to accept the change."
+msgstr ""
+"Désactivée : son code a changé en dehors de Humus. Active-la pour accepter "
+"le changement."
+
+#: engine/src/gui/integrations/IntegrationRow.cpp
+msgctxt "integrations.held-opaque"
+msgid "Switched off: {file} is code Humus cannot show you"
+msgstr "Désactivée : {file} est du code que Humus ne peut pas te montrer"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.info-accepted"
+msgid "Accepted"
+msgstr "Acceptée"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.info-as-installed"
+msgid "As it was installed"
+msgstr "Telle qu'elle a été installée"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.info-asks-nothing"
+msgid "None: it asks Humus for nothing."
+msgstr "Aucune : elle ne demande rien à Humus."
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.info-author"
+msgid "Author"
+msgstr "Auteur"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.info-built-in"
+msgid "Built into Humus. It runs inside the app and nothing else is installed."
+msgstr ""
+"Intégrée à Humus. Elle fonctionne dans l'app et rien d'autre n'est installé."
+
+#: engine/src/gui/integrations/IntegrationInfo.cpp
+msgctxt "integrations.info-cancel"
+msgid "Cancel"
+msgstr "Annuler"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.info-changed"
+msgid "Its files changed since then."
+msgstr "Ses fichiers ont changé depuis."
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.info-changed-by-you"
+msgid "Changed by you since it was installed"
+msgstr "Modifiée par toi depuis son installation"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.info-changed-files"
+msgid "Changed by you: {files}"
+msgstr "Modifiés par toi : {files}"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.info-changes"
+msgid "Changes"
+msgstr "Modifications"
+
+#: engine/src/gui/integrations/IntegrationInfo.cpp
+msgctxt "integrations.info-close"
+msgid "Close"
+msgstr "Fermer"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.info-code-changed"
+msgid "Its code changed outside Humus{files}. It stays off until you switch it on, which accepts the change."
+msgstr ""
+"Son code a changé en dehors de Humus{files}. Elle reste désactivée jusqu'à "
+"ce que tu l'actives, ce qui accepte le changement."
+
+#: engine/src/gui/integrations/IntegrationInfo.cpp
+msgctxt "integrations.info-copy-fingerprint"
+msgid "Copy fingerprint"
+msgstr "Copier l'empreinte"
+
+#: engine/src/gui/integrations/IntegrationInfo.cpp
+msgctxt "integrations.info-details"
+msgid "Details"
+msgstr "Détails"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.info-files"
+msgid "{n} file, {size}"
+msgid_plural "{n} files, {size}"
+msgstr[0] "{n} fichier, {size}"
+msgstr[1] "{n} fichiers, {size}"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.info-files-label"
+msgid "Files"
+msgstr "Fichiers"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.info-fingerprint"
+msgid "Fingerprint"
+msgstr "Empreinte"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.info-homepage"
+msgid "Homepage"
+msgstr "Site web"
+
+#: engine/src/gui/integrations/IntegrationInfo.cpp
+msgctxt "integrations.info-install"
+msgid "Install"
+msgstr "Installer"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.info-installed"
+msgid "Installed"
+msgstr "Installée"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.info-installed-from"
+msgid "{when}, from {file}"
+msgstr "{when}, depuis {file}"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.info-its-files"
+msgid "its files"
+msgstr "ses fichiers"
+
+#: engine/src/gui/integrations/IntegrationInfo.cpp
+msgctxt "integrations.info-keep-mine"
+msgid "Keep mine"
+msgstr "Garder la mienne"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.info-no-author"
+msgid "Not given"
+msgstr "Non indiqué"
+
+#: engine/src/gui/integrations/IntegrationOffers.cpp
+msgctxt "integrations.info-read-me"
+msgid "Read me"
+msgstr "Lisez-moi"
+
+#: engine/src/gui/integrations/IntegrationInfo.cpp
+msgctxt "integrations.info-replace-mine"
+msgid "Replace my changes"
+msgstr "Remplacer mes modifications"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.info-replaces"
+msgid "{version}, replacing {installed}"
+msgstr "{version}, remplace {installed}"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.info-replaces-changes"
+msgid "You changed {files} since it was installed, and this replaces your changes. Keep mine leaves them as they are."
+msgstr ""
+"Tu as modifié {files} depuis son installation, et cette version remplace tes "
+"modifications. Garder la mienne les laisse telles quelles."
+
+#: engine/src/gui/integrations/IntegrationInfo.cpp
+msgctxt "integrations.info-restore"
+msgid "Restore original"
+msgstr "Restaurer l'original"
+
+#: engine/src/gui/integrations/IntegrationInfo.cpp
+msgctxt "integrations.info-restore-tip"
+msgid "Puts its files back as they were installed, undoing your changes."
+msgstr ""
+"Remet ses fichiers tels qu'ils étaient à l'installation, en annulant tes "
+"modifications."
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.info-runs"
+msgid "Runs"
+msgstr "Lance"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.info-section"
+msgid "{section}, on {page}"
+msgstr "{section}, dans {page}"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.info-sections"
+msgid "Adds to Settings"
+msgstr "Ajoute aux Réglages"
+
+#: engine/src/gui/integrations/IntegrationInfo.cpp
+msgctxt "integrations.info-show-files"
+msgid "Show files"
+msgstr "Afficher les fichiers"
+
+#: engine/src/gui/integrations/IntegrationInfo.cpp
+msgctxt "integrations.info-show-files-tip"
+msgid "Opens the folder holding its files, so you can read them."
+msgstr ""
+"Ouvre le dossier qui contient ses fichiers, pour que tu puisses les lire."
+
+#: engine/src/gui/integrations/IntegrationRow.cpp
+msgctxt "integrations.info-tip"
+msgid "Who made it, what it runs, what it may do in Humus, and its fingerprint."
+msgstr ""
+"Qui l'a faite, ce qu'elle lance, ce qu'elle peut faire dans Humus, et son "
+"empreinte."
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.info-version"
+msgid "Version"
+msgstr "Version"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.info-warning"
+msgid "When you use it, it runs {program} on your computer, with your access to your files. Humus does not check what a program does: install it only if you trust where it comes from."
+msgstr ""
+"Quand tu l'utilises, elle lance {program} sur ton ordinateur, avec ton accès "
+"à tes fichiers. Humus ne vérifie pas ce que fait un programme : installe-la "
+"seulement si tu as confiance en sa provenance."
+
+#: engine/src/gui/integrations/IntegrationsView.cpp
+msgctxt "integrations.info-window"
+msgid "About {name}"
+msgstr "À propos de {name}"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.info-your-changes"
+msgid "Your changes"
+msgstr "Tes modifications"
+
+#: engine/src/gui/integrations/IntegrationsView.cpp
+msgctxt "integrations.install"
+msgid "Install from file..."
+msgstr "Installer depuis un fichier..."
+
+#: engine/src/gui/integrations/IntegrationsView.cpp
+msgctxt "integrations.install-failed"
+msgid "Could not install {file}: {reason}"
+msgstr "Impossible d'installer {file} : {reason}"
+
+#: engine/src/gui/integrations/IntegrationsView.cpp
+msgctxt "integrations.install-title"
+msgid "Install an integration"
+msgstr "Installer une intégration"
+
+#: engine/src/gui/integrations/IntegrationsView.cpp
+msgctxt "integrations.install-window"
+msgid "Install {name}?"
+msgstr "Installer {name} ?"
+
+#: engine/src/gui/integrations/IntegrationsView.cpp
+msgctxt "integrations.installed"
+msgid "Installed {name}. Check its program, then switch it on."
+msgstr "{name} installé. Vérifie son programme, puis active-le."
+
+#: engine/src/gui/integrations/IntegrationsView.cpp
+msgctxt "integrations.intro"
+msgid "Integrations connect Humus to programs you install yourself. Their programs run with your access to your files, so install only ones you trust. Humus never downloads them, and a new one stays off until you switch it on."
+msgstr ""
+"Les intégrations relient Humus à des programmes que tu installes toi-même. "
+"Leurs programmes tournent avec ton accès à tes fichiers, alors n'installe "
+"que celles en qui tu as confiance. Humus ne les télécharge jamais, et une "
+"nouvelle intégration reste désactivée jusqu'à ce que tu l'actives."
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.may-commands"
+msgid "Run the commands of other integrations you switched on"
+msgstr "Lancer les commandes d'autres intégrations que tu as activées"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.may-edit"
+msgid "Change the patch and the song, each change one undo step"
+msgstr ""
+"Modifier le patch et le morceau, chaque modification une seule étape "
+"d'annulation"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.may-files"
+msgid "Find and read files in the folders you share with Humus, and ask you to share another"
+msgstr ""
+"Trouver et lire les fichiers des dossiers que tu partages avec Humus, et te "
+"demander d'en partager un autre"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.may-listen"
+msgid "Hear what plays, and render the song to measure it"
+msgstr "Entendre ce qui joue, et faire le rendu du morceau pour le mesurer"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.may-network"
+msgid "Fetch from the web through another integration"
+msgstr "Récupérer depuis le web via une autre intégration"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.may-read"
+msgid "The patch and the song"
+msgstr "Le patch et le morceau"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.may-save"
+msgid "The open patch, or a copy under a new name in your Patches folder"
+msgstr "Le patch ouvert, ou une copie sous un nouveau nom dans ton dossier Patches"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.may-transport"
+msgid "Start and stop playback"
+msgstr "Lancer et arrêter la lecture"
+
+#: engine/src/gui/integrations/IntegrationsView.cpp
+msgctxt "integrations.none"
+msgid "No integrations yet."
+msgstr "Aucune intégration pour l'instant."
+
+#: engine/src/gui/integrations/SettingField.cpp
+msgctxt "integrations.not-set"
+msgid "Not set"
+msgstr "Non défini"
+
+#: engine/src/gui/integrations/IntegrationOffers.cpp
+msgctxt "integrations.offer-get"
+msgid "Get it on humus.art"
+msgstr "La télécharger sur humus.art"
+
+#: engine/src/gui/integrations/IntegrationOffers.cpp
+msgctxt "integrations.offer-installed"
+msgid "Installed"
+msgstr "Installée"
+
+#: engine/src/gui/integrations/IntegrationOffers.cpp
+msgctxt "integrations.offer-not-installed"
+msgid "Not installed"
+msgstr "Non installée"
+
+#: engine/src/gui/integrations/IntegrationOffers.cpp
+msgctxt "integrations.offer-update"
+msgid "You have {installed}; {offered} is on humus.art"
+msgstr "Tu as la {installed} ; la {offered} est sur humus.art"
+
+#: engine/src/gui/integrations/IntegrationOffers.cpp
+msgctxt "integrations.offers-asking"
+msgid "Asking humus.art..."
+msgstr "Interrogation de humus.art..."
+
+#: engine/src/gui/integrations/IntegrationOffers.cpp
+msgctxt "integrations.offers-intro"
+msgid "These come from humus.art. Download one from your account there, then install it here with Install from file..."
+msgstr ""
+"Elles viennent de humus.art. Télécharge-en une depuis ton compte là-bas, "
+"puis installe-la ici avec Installer depuis un fichier..."
+
+#: engine/src/gui/integrations/IntegrationOffers.cpp
+msgctxt "integrations.offers-none"
+msgid "humus.art offers no integrations yet."
+msgstr "humus.art ne propose encore aucune intégration."
+
+#: engine/src/gui/integrations/IntegrationOffers.cpp
+msgctxt "integrations.offers-retry"
+msgid "Try again"
+msgstr "Réessayer"
+
+#: engine/src/gui/integrations/IntegrationOffers.cpp
+msgctxt "integrations.offers-unreachable"
+msgid "Could not reach humus.art. Check your connection, then try again."
+msgstr "Impossible de joindre humus.art. Vérifie ta connexion, puis réessaie."
+
+#: engine/src/gui/integrations/IntegrationOffers.cpp
+msgctxt "integrations.offers-unreadable"
+msgid "humus.art answered with a list Humus cannot read. Try again later."
+msgstr ""
+"humus.art a répondu avec une liste que Humus ne sait pas lire. Réessaie plus "
+"tard."
+
+#: engine/src/gui/integrations/IntegrationsView.cpp
+msgctxt "integrations.offers-window"
+msgid "Integrations on humus.art"
+msgstr "Intégrations sur humus.art"
+
+#: engine/src/gui/integrations/IntegrationsView.cpp
+msgctxt "integrations.only-built-in"
+msgid "Only the built-in ones so far."
+msgstr "Seulement celles intégrées pour l'instant."
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.permission-commands"
+msgid "Commands"
+msgstr "Commandes"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.permission-edit"
+msgid "Edit"
+msgstr "Modifier"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.permission-files"
+msgid "Files"
+msgstr "Fichiers"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.permission-listen"
+msgid "Listen"
+msgstr "Écouter"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.permission-network"
+msgid "Network"
+msgstr "Réseau"
+
+#: engine/src/gui/integrations/IntegrationPermissionList.cpp
+msgctxt "integrations.permission-new"
+msgid "New in this version, so it starts switched off."
+msgstr "Nouveau dans cette version, donc désactivé au départ."
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.permission-read"
+msgid "Read"
+msgstr "Lire"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.permission-save"
+msgid "Save"
+msgstr "Enregistrer"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.permission-transport"
+msgid "Transport"
+msgstr "Transport"
+
+#: engine/src/gui/integrations/IntegrationFactSheet.cpp
+msgctxt "integrations.permissions"
+msgid "Permissions"
+msgstr "Autorisations"
+
+#: engine/src/gui/integrations/IntegrationsView.cpp
+msgctxt "integrations.read-me-window"
+msgid "{name}: Read me"
+msgstr "{name} : Lisez-moi"
+
+#: engine/src/gui/assistant/MakerPicker.cpp
+msgctxt "integrations.ready"
+msgid "Ready"
+msgstr "Prête"
+
+#: engine/src/gui/integrations/IntegrationsView.cpp
+msgctxt "integrations.restore-failed"
+msgid "Could not restore {name}: {reason}"
+msgstr "Impossible de restaurer {name} : {reason}"
+
+#: engine/src/gui/integrations/IntegrationRow.cpp
+msgctxt "integrations.settings-tip"
+msgid "Settings"
+msgstr "Réglages"
+
+#: engine/src/gui/integrations/IntegrationsView.cpp
+msgctxt "integrations.show-folder"
+msgid "Show folder"
+msgstr "Afficher le dossier"
+
+#: engine/src/gui/integrations/IntegrationRow.cpp
+msgctxt "integrations.state-checking"
+msgid "Checking..."
+msgstr "Vérification..."
+
+#: engine/src/gui/integrations/ReadinessText.h
+msgctxt "integrations.state-failed"
+msgid "Failed"
+msgstr "Échec"
+
+#: engine/src/gui/integrations/ReadinessText.h
+msgctxt "integrations.state-needs-key"
+msgid "Needs a key"
+msgstr "Il faut une clé"
+
+#: engine/src/gui/integrations/ReadinessText.h
+msgctxt "integrations.state-no-model"
+msgid "No model"
+msgstr "Pas de modèle"
+
+#: engine/src/gui/integrations/ReadinessText.h
+msgctxt "integrations.state-no-program"
+msgid "Program not found"
+msgstr "Programme introuvable"
+
+#: engine/src/gui/integrations/ReadinessText.h
+msgctxt "integrations.state-not-answering"
+msgid "Not answering"
+msgstr "Ne répond pas"
+
+#: engine/src/gui/integrations/ServiceAnswers.cpp
+msgctxt "integrations.state-nothing"
+msgid "nothing installed answers this yet"
+msgstr "aucune intégration installée ne le fait encore"
+
+#: engine/src/gui/integrations/BuiltInSound.cpp
+msgctxt "integrations.state-nothing-writes"
+msgid "nothing writes text"
+msgstr "rien n'écrit de texte"
+
+#: engine/src/gui/integrations/ReadinessText.h
+msgctxt "integrations.state-off"
+msgid "Off"
+msgstr "Éteint"
+
+#: engine/src/gui/integrations/ReadinessText.h
+msgctxt "integrations.state-ready"
+msgid "Ready"
+msgstr "Prêt"
+
+#: engine/src/gui/integrations/ReadinessText.h
+msgctxt "integrations.state-with-detail"
+msgid "{state}: {detail}"
+msgstr "{state} : {detail}"
+
+#: engine/src/gui/integrations/IntegrationRow.cpp
+msgctxt "integrations.switch-tip"
+msgid "Switch it on or off"
+msgstr "Active-la ou désactive-la"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.tag-changed"
+msgid "changed outside Humus"
+msgstr "changée en dehors de Humus"
+
+#: engine/src/gui/integrations/IntegrationFacts.cpp
+msgctxt "integrations.tag-modified"
+msgid "modified by you"
+msgstr "modifiée par toi"
+
+#: engine/src/gui/integrations/ServiceAnswers.cpp
+msgctxt "integrations.test-service"
+msgid "Test"
+msgstr "Tester"
+
+#: engine/src/gui/integrations/IntegrationsView.cpp
+msgctxt "integrations.title"
+msgid "Integrations"
+msgstr "Intégrations"
+
+#: engine/src/gui/integrations/IntegrationsView.cpp
+msgctxt "integrations.uninstall"
+msgid "Uninstall"
+msgstr "Désinstaller"
+
+#: engine/src/gui/integrations/IntegrationsView.cpp
+msgctxt "integrations.uninstall-cancel"
+msgid "Cancel"
+msgstr "Annuler"
+
+#: engine/src/gui/integrations/IntegrationsView.cpp
+msgctxt "integrations.uninstall-failed"
+msgid "Could not uninstall {name}: {reason}"
+msgstr "Impossible de désinstaller {name} : {reason}"
+
+#: engine/src/gui/integrations/IntegrationsView.cpp
+msgctxt "integrations.uninstall-question"
+msgid "{name} and every file in its folder will be deleted from this computer. A program you installed for it, such as Python, stays."
+msgstr ""
+"{name} et tous les fichiers de son dossier seront supprimés de cet "
+"ordinateur. Le programme que tu as installé pour l'utiliser, comme Python, "
+"reste."
+
+#: engine/src/gui/integrations/IntegrationRow.cpp
+msgctxt "integrations.uninstall-tip"
+msgid "Uninstall"
+msgstr "Désinstaller"
+
+#: engine/src/gui/integrations/IntegrationsView.cpp
+msgctxt "integrations.uninstall-title"
+msgid "Uninstall {name}?"
+msgstr "Désinstaller {name} ?"
+
+#: engine/src/gui/integrations/IntegrationsView.cpp
+msgctxt "integrations.uninstalled"
+msgid "Uninstalled {name}"
+msgstr "{name} désinstallée"
+
+#: engine/src/gui/integrations/IntegrationRow.cpp
+msgctxt "integrations.version"
+msgid "v{version}"
+msgstr "v{version}"
+
+#: engine/src/gui/integrations/IntegrationRow.cpp
+msgctxt "integrations.version-tagged"
+msgid "v{version}, {state}"
+msgstr "v{version}, {state}"
+
 #: engine/src/gui/bricks/IntervalRowsBrick.h
 msgctxt "interval-rows.tooltip"
 msgid "Each row's interval over the root - click a key to override the chord for that row; click the lit key again to follow the chord"
@@ -2692,6 +4559,116 @@ msgstr ""
 "Intervalle de chaque rangée au-dessus de la fondamentale - clique sur une "
 "touche pour remplacer l'accord de cette rangée ; clique à nouveau sur la "
 "touche allumée pour suivre l'accord"
+
+#: engine/src/gui/bricks/ItemListBrick.cpp
+msgctxt "item-list.add-item"
+msgid "Add {item}"
+msgstr "Ajouter {item}"
+
+#: engine/src/gui/bricks/ItemListBrickMenu.cpp
+msgctxt "item-list.clear-inlet-note"
+msgid "Clear Inlet Note"
+msgstr "Effacer la note d'entrée"
+
+#: engine/src/gui/bricks/ItemListBrick.cpp
+msgctxt "item-list.delete"
+msgid "Delete"
+msgstr "Supprimer"
+
+#: engine/src/gui/bricks/ItemListBrick.cpp
+msgctxt "item-list.delete-this"
+msgid "Delete this {item}"
+msgstr "Supprimer {item}"
+
+#: engine/src/gui/bricks/ItemListBrickPaint.cpp
+msgctxt "item-list.empty-press"
+msgid "Nothing here yet. Press {add}."
+msgstr "Rien ici pour l'instant. Appuie sur {add}."
+
+#: engine/src/gui/editor/lists/ItemListModel.h
+msgctxt "item-list.end"
+msgid "End of the list"
+msgstr "Fin de la liste"
+
+#: engine/src/gui/editor/lists/ItemListModel.h
+msgctxt "item-list.item"
+msgid "Item"
+msgstr "Élément"
+
+#: engine/src/gui/bricks/ItemListBrickMenu.cpp
+msgctxt "item-list.learn-inlet-note"
+msgid "Learn Inlet Note"
+msgstr "Apprendre la note d'entrée"
+
+#: engine/src/gui/bricks/ItemListBrickPaint.cpp
+msgctxt "item-list.list"
+msgid "List"
+msgstr "Liste"
+
+#: engine/src/gui/bricks/ItemListBrickMenu.cpp
+msgctxt "item-list.map"
+msgid "Map"
+msgstr "Assigner"
+
+#: engine/src/gui/bricks/ItemListBrickMenu.cpp
+msgctxt "item-list.move-down"
+msgid "Move Down"
+msgstr "Descendre"
+
+#: engine/src/gui/bricks/ItemListBrickMenu.cpp
+msgctxt "item-list.move-up"
+msgid "Move Up"
+msgstr "Monter"
+
+#: engine/src/gui/bricks/ItemListBrick.cpp
+msgctxt "item-list.name"
+msgid "Name"
+msgstr "Nom"
+
+#: engine/src/gui/editor/lists/ItemListModel.h
+msgctxt "item-list.new-item"
+msgid "{name} {number}"
+msgstr "{name} {number}"
+
+#: engine/src/gui/editor/lists/ItemListModel.h
+msgctxt "item-list.next-item"
+msgid "{number}  {name}"
+msgstr "{number}  {name}"
+
+#: engine/src/gui/editor/lists/ItemListModel.h
+msgctxt "item-list.nothing-yet"
+msgid "Nothing yet"
+msgstr "Rien pour l'instant"
+
+#: engine/src/gui/bricks/ItemListBrickPaint.cpp
+msgctxt "item-list.pads"
+msgid "Pads"
+msgstr "Pads"
+
+#: engine/src/gui/bricks/ItemListBrickMenu.cpp
+msgctxt "item-list.play-note"
+msgid "Play"
+msgstr "Jouer"
+
+#: engine/src/gui/bricks/ItemListBrickMenu.cpp
+msgctxt "item-list.rename"
+msgid "Rename..."
+msgstr "Renommer..."
+
+#: engine/src/gui/bricks/ItemListBrick.cpp
+msgctxt "item-list.rename-prompt"
+msgid "A new name"
+msgstr "Un nouveau nom"
+
+#: engine/src/gui/bricks/ItemListBrick.cpp
+msgctxt "item-list.rename-title"
+msgid "Rename"
+msgstr "Renommer"
+
+#: engine/src/gui/bricks/ItemListBrick.cpp
+msgctxt "item-list.title"
+msgid "{item} {number}"
+msgstr "{item} {number}"
 
 #: engine/src/gui/common/JuceStrings.h
 msgctxt "juce.active-input-channels"
@@ -2820,6 +4797,96 @@ msgctxt "knob-grid.mute-this-operator"
 msgid "Mute this operator"
 msgstr "Rendre cet opérateur muet"
 
+#: engine/src/gui/bricks/LaunchGridBrick.cpp
+msgctxt "launch-grid.choose-files"
+msgid "Choose sound files..."
+msgstr "Choisir des fichiers audio..."
+
+#: engine/src/gui/editor/grids/LaunchGridModel.h
+msgctxt "launch-grid.choose-stems"
+msgid "Choose sound files for this song"
+msgstr "Choisir les fichiers audio de ce morceau"
+
+#: engine/src/gui/bricks/LaunchGridBrick.cpp
+msgctxt "launch-grid.clear-part"
+msgid "Clear part"
+msgstr "Vider la partie"
+
+#: engine/src/gui/bricks/LaunchGridBrick.cpp
+msgctxt "launch-grid.clear-row"
+msgid "Clear row"
+msgstr "Vider la ligne"
+
+#: engine/src/gui/bricks/LaunchGridBrick.cpp
+msgctxt "launch-grid.detected-tempo"
+msgid "Use the detected tempo"
+msgstr "Utiliser le tempo détecté"
+
+#: engine/src/gui/bricks/LaunchGridBrick.cpp
+msgctxt "launch-grid.double-tempo"
+msgid "Double the tempo, to {bpm} BPM"
+msgstr "Doubler le tempo, à {bpm} BPM"
+
+#: engine/src/gui/bricks/LaunchGridBrickPaint.cpp
+msgctxt "launch-grid.drop-or-click"
+msgid "+ Drop or click"
+msgstr "+ Déposez ou cliquez"
+
+#: engine/src/gui/bricks/LaunchGridBrick.cpp
+msgctxt "launch-grid.edit-loop"
+msgid "Edit loop..."
+msgstr "Modifier la boucle..."
+
+#: engine/src/gui/bricks/LaunchGridBrick.cpp
+msgctxt "launch-grid.halve-tempo"
+msgid "Halve the tempo, to {bpm} BPM"
+msgstr "Diviser le tempo par deux, à {bpm} BPM"
+
+#: engine/src/gui/bricks/LaunchGridBrickPaint.cpp
+msgctxt "launch-grid.loading"
+msgid "loading"
+msgstr "chargement"
+
+#: engine/src/gui/bricks/LaunchGridBrick.cpp
+msgctxt "launch-grid.master-tempo"
+msgid "Master Tempo"
+msgstr "Tempo maître"
+
+#: engine/src/gui/bricks/LaunchGridBrickPaint.cpp
+msgctxt "launch-grid.moving"
+msgid "Moving to {bpm} BPM"
+msgstr "Vers {bpm} BPM"
+
+#: engine/src/gui/bricks/LaunchGridBrickPaint.cpp
+msgctxt "launch-grid.row"
+msgid "Row {n}"
+msgstr "Ligne {n}"
+
+#: engine/src/gui/bricks/LaunchGridBrickPaint.cpp
+msgctxt "launch-grid.row-coming"
+msgid "Row {n} comes in next"
+msgstr "La ligne {n} entre ensuite"
+
+#: engine/src/gui/bricks/LaunchGridBrick.cpp
+msgctxt "launch-grid.row-tempo-prompt"
+msgid "Beats per minute for this row"
+msgstr "Battements par minute pour cette ligne"
+
+#: engine/src/gui/bricks/LaunchGridBrick.cpp
+msgctxt "launch-grid.row-tempo-title"
+msgid "Row Tempo"
+msgstr "Tempo de la ligne"
+
+#: engine/src/gui/bricks/LaunchGridBrickPaint.cpp
+msgctxt "launch-grid.tempo"
+msgid "{bpm} BPM"
+msgstr "{bpm} BPM"
+
+#: engine/src/gui/bricks/LaunchGridBrick.cpp
+msgctxt "launch-grid.type-tempo"
+msgid "Set the tempo..."
+msgstr "Régler le tempo..."
+
 #: engine/src/gui/editor/FaceplateCombo.cpp
 msgctxt "layout-editor.unavailable"
 msgid "{value} (unavailable)"
@@ -2829,6 +4896,11 @@ msgstr "{value} (indisponible)"
 msgctxt "library-pane.choose-the-library-folder"
 msgid "Choose the library folder"
 msgstr "Choisis le dossier de la bibliothèque"
+
+#: engine/src/gui/settings/LicensePanel.h
+msgctxt "license.about"
+msgid "Your code, if you have one, and what Humus sends over the network."
+msgstr "Ton code, si tu en as un, et ce que Humus envoie sur le réseau."
 
 #: engine/src/gui/settings/LicensePanel.h
 msgctxt "license.activate"
@@ -2929,6 +5001,100 @@ msgctxt "license.unregistered"
 msgid "Unregistered"
 msgstr "Non enregistré"
 
+#: engine/src/gui/integrations/LinePrompt.h
+msgctxt "line-prompt.make"
+msgid "Make"
+msgstr "Faire"
+
+#: engine/src/gui/integrations/LinePrompt.h
+msgctxt "link-prompt.get"
+msgid "Get"
+msgstr "Récupérer"
+
+#: engine/src/gui/bricks/LoopEditView.cpp
+msgctxt "loop-edit.bars"
+msgid "{n} bar"
+msgid_plural "{n} bars"
+msgstr[0] "{n} mesure"
+msgstr[1] "{n} mesures"
+
+#: engine/src/gui/bricks/LoopEditViewPaint.cpp
+msgctxt "loop-edit.beats"
+msgid "{n} beat"
+msgid_plural "{n} beats"
+msgstr[0] "{n} temps"
+msgstr[1] "{n} temps"
+
+#: engine/src/gui/bricks/LoopEditView.cpp
+msgctxt "loop-edit.found"
+msgid "Auto"
+msgstr "Auto"
+
+#: engine/src/gui/bricks/LoopEditView.cpp
+msgctxt "loop-edit.found-tip"
+msgid "Go back to the loop Setlist found where the file's hits fall"
+msgstr ""
+"Revenir à la boucle que Setlist a trouvée là où tombent les coups du fichier"
+
+#: engine/src/gui/bricks/LoopEditView.cpp
+msgctxt "loop-edit.loop-is"
+msgid "Loop"
+msgstr "Boucle"
+
+#: engine/src/gui/bricks/LoopEditViewPaint.cpp
+msgctxt "loop-edit.part-beats"
+msgid "{n} beats"
+msgstr "{n} temps"
+
+#: engine/src/gui/bricks/LoopEditViewPaint.cpp
+msgctxt "loop-edit.part-no-tempo"
+msgid "This part's tempo is not known yet: make it its row's Master Tempo, then type one from the row button's right-click menu."
+msgstr ""
+"Le tempo de cette partie n'est pas encore connu : faites-en le Tempo maître "
+"de sa ligne, puis tapez-en un depuis le menu clic droit du bouton de la "
+"ligne."
+
+#: engine/src/gui/bricks/LoopEditView.cpp
+msgctxt "loop-edit.part-tempo"
+msgid "Part tempo {bpm} BPM"
+msgstr "Tempo de la partie {bpm} BPM"
+
+#: engine/src/gui/bricks/LoopEditView.cpp
+msgctxt "loop-edit.part-tempo-unknown"
+msgid "Part tempo not known yet"
+msgstr "Tempo de la partie pas encore connu"
+
+#: engine/src/gui/bricks/LoopEditViewPaint.cpp
+msgctxt "loop-edit.plays-found"
+msgid "Repeats {length}, found where the file's hits fall. Drag an edge to change it."
+msgstr ""
+"Répète {length}, trouvée là où tombent les coups du fichier. Faites glisser "
+"un bord pour la changer."
+
+#: engine/src/gui/bricks/LoopEditViewPaint.cpp
+msgctxt "loop-edit.plays-part"
+msgid "Repeats {length} from bar {bar}, beat {beat}. Hold Shift for quarter beats."
+msgstr ""
+"Répète {length} à partir de la mesure {bar}, temps {beat}. Maintenez Maj "
+"pour les quarts de temps."
+
+#: engine/src/gui/bricks/LoopEditViewPaint.cpp
+msgctxt "loop-edit.plays-whole"
+msgid "Plays the whole file, {length}. Drag an edge to repeat part of it."
+msgstr ""
+"Joue tout le fichier, {length}. Faites glisser un bord pour n'en répéter "
+"qu'une partie."
+
+#: engine/src/gui/bricks/LoopEditViewPaint.cpp
+msgctxt "loop-edit.reading"
+msgid "Reading the file..."
+msgstr "Lecture du fichier..."
+
+#: engine/src/gui/bricks/LaunchGridBrick.cpp
+msgctxt "loop-edit.window"
+msgid "Loop: {file}"
+msgstr "Boucle : {file}"
+
 #: engine/src/gui/app/MainComponentAutosave.cpp
 msgctxt "main-autosave.autosave-failed"
 msgid "autosave failed: {reason}"
@@ -2949,15 +5115,15 @@ msgctxt "main-autosave.recovery-failed"
 msgid "recovery failed: {reason}"
 msgstr "échec de la récupération : {reason}"
 
-#: engine/src/gui/app/MainComponentLanguage.cpp
+#: engine/src/gui/app/PatcherBody.cpp
 msgctxt "main-dock.organisms"
 msgid "Organisms"
 msgstr "Organisms"
 
 #: engine/src/gui/app/MainComponentLanguage.cpp
 msgctxt "main-dock.organisms-rail"
-msgid "Organisms and plug-ins (drag one onto the patcher)"
-msgstr "Organisms et plug-ins (glisses-en un dans le patcher)"
+msgid "Organisms"
+msgstr "Organisms"
 
 #: engine/src/gui/app/MainComponentLanguage.cpp
 msgctxt "main-dock.patcher"
@@ -2984,7 +5150,7 @@ msgctxt "main-files.bounce-failed"
 msgid "bounce failed: {reason}"
 msgstr "échec de l'export : {reason}"
 
-#: engine/src/gui/app/MainComponentFiles.cpp
+#: engine/src/gui/app/FilePickWindow.cpp
 msgctxt "main-files.cancel"
 msgid "Cancel"
 msgstr "Annuler"
@@ -3277,7 +5443,7 @@ msgctxt "main-transport.before-recording"
 msgid "Before recording"
 msgstr "Avant l'enregistrement"
 
-#: engine/src/gui/app/MainComponentLanguage.cpp
+#: engine/src/gui/app/MainComponentTransportMenus.cpp
 msgctxt "main-transport.click"
 msgid "Click"
 msgstr "Clic"
@@ -3403,7 +5569,7 @@ msgctxt "main-transport.master-output-level"
 msgid "Master output level"
 msgstr "Niveau de sortie Master"
 
-#: engine/src/gui/app/MainComponentLanguage.cpp
+#: engine/src/gui/app/MainComponentTransportMenus.cpp
 msgctxt "main-transport.metronome"
 msgid "Metronome"
 msgstr "Métronome"
@@ -3608,28 +5774,28 @@ msgstr "Rechercher des mises à jour..."
 
 #: engine/src/gui/app/MainComponentLanguage.cpp
 msgctxt "main.document-switcher-rail"
-msgid "Document Switcher (a set of patches for live switching, F9)"
-msgstr "Sélecteur de documents (un ensemble de patchs à enchaîner en live, F9)"
+msgid "Document Switcher"
+msgstr "Sélecteur de documents"
 
-#: engine/src/gui/app/MainComponentLanguage.cpp
+#: engine/src/gui/app/TransportTexts.h
 msgctxt "main.enable-automation-loop"
 msgid "Enable Automation Loop"
 msgstr "Activer la boucle d'automation"
 
-#: engine/src/gui/app/MainComponentLanguage.cpp
+#: engine/src/gui/app/TransportTexts.h
 msgctxt "main.go-to-end"
-msgid "Go to end"
-msgstr "Aller à la fin"
+msgid "Go to end (End)"
+msgstr "Aller à la fin (Fin)"
 
-#: engine/src/gui/app/MainComponentLanguage.cpp
+#: engine/src/gui/app/TransportTexts.h
 msgctxt "main.go-to-start"
-msgid "Go to start"
-msgstr "Aller au début"
+msgid "Go to start (Home)"
+msgstr "Aller au début (Origine)"
 
 #: engine/src/gui/app/MainComponentLanguage.cpp
 msgctxt "main.help-browse-every-organism-s"
-msgid "Help (browse every organism's reference)"
-msgstr "Aide (parcourir la référence de chaque organism)"
+msgid "Help"
+msgstr "Aide"
 
 #: engine/src/gui/app/Main.cpp
 msgctxt "main.humus-hung-last-time"
@@ -3656,10 +5822,8 @@ msgstr "Garder les 8 dernières mesures"
 
 #: engine/src/gui/app/MainComponentLanguage.cpp
 msgctxt "main.library-rail"
-msgid "Library (your samples and impulses - drag onto file slots)"
-msgstr ""
-"Bibliothèque (tes échantillons et impulsions - à glisser sur les "
-"emplacements de fichier)"
+msgid "Library"
+msgstr "Bibliothèque"
 
 #: engine/src/gui/app/MainComponent.cpp
 msgctxt "main.load-beat"
@@ -3692,8 +5856,8 @@ msgstr "Chargement de {file}"
 
 #: engine/src/gui/app/MainComponentLanguage.cpp
 msgctxt "main.metapad-rail"
-msgid "Metapad (morph the whole patch between snapshots)"
-msgstr "Metapad (morphing du patch entier entre instantanés)"
+msgid "Metapad"
+msgstr "Metapad"
 
 #: engine/src/gui/app/MainComponentLanguage.cpp
 msgctxt "main.midi-on-off"
@@ -3702,25 +5866,25 @@ msgstr "Activer ou désactiver le MIDI"
 
 #: engine/src/gui/app/MainComponentLanguage.cpp
 msgctxt "main.notes-free-text-saved-with"
-msgid "Notes (free text, saved with the patch)"
-msgstr "Notes (texte libre, enregistré avec le patch)"
+msgid "Notes"
+msgstr "Notes"
 
 #: engine/src/gui/app/Main.cpp
 msgctxt "main.open-patch"
 msgid "Open patch"
 msgstr "Ouvrir un patch"
 
-#: engine/src/gui/app/MainComponentLanguage.cpp
+#: engine/src/gui/app/TransportTexts.h
 msgctxt "main.panic"
 msgid "Panic - stop every hanging note"
 msgstr "Panique - couper toutes les notes bloquées"
 
 #: engine/src/gui/app/MainComponentLanguage.cpp
 msgctxt "main.parameter-control-rail"
-msgid "Parameter Control (MIDI / OSC / modulation and follow routes, F3)"
-msgstr "Contrôle des paramètres (routages MIDI / OSC / modulation et suivi, F3)"
+msgid "Parameter Control"
+msgstr "Contrôle des paramètres"
 
-#: engine/src/gui/app/MainComponentLanguage.cpp
+#: engine/src/gui/app/TransportTexts.h
 msgctxt "main.play-from-start"
 msgid "Play From Start"
 msgstr "Lire depuis le début"
@@ -3730,7 +5894,7 @@ msgctxt "main.play-notes-from-the-computer-keyboard"
 msgid "Play notes from the computer keyboard"
 msgstr "Jouer des notes au clavier de l'ordinateur"
 
-#: engine/src/gui/app/MainComponentLanguage.cpp
+#: engine/src/gui/app/TransportTexts.h
 msgctxt "main.play-space"
 msgid "Play (Space)"
 msgstr "Lire (Space)"
@@ -3757,12 +5921,12 @@ msgstr ""
 "impossible de reconstruire le patch, le dernier qui fonctionnait continue de "
 "jouer : {reason}"
 
-#: engine/src/gui/app/MainComponentLanguage.cpp
+#: engine/src/gui/app/TransportTexts.h
 msgctxt "main.record-the-performance"
 msgid "Record the performance"
 msgstr "Enregistrer la performance"
 
-#: engine/src/gui/app/MainComponentLanguage.cpp
+#: engine/src/gui/app/TransportTexts.h
 msgctxt "main.redo"
 msgid "Redo (Ctrl+Shift+Z)"
 msgstr "Rétablir (Ctrl+Shift+Z)"
@@ -3777,7 +5941,7 @@ msgctxt "main.settings-menu"
 msgid "Settings..."
 msgstr "Réglages..."
 
-#: engine/src/gui/app/MainComponentLanguage.cpp
+#: engine/src/gui/app/TransportTexts.h
 msgctxt "main.stop"
 msgid "Stop"
 msgstr "Stop"
@@ -3787,14 +5951,14 @@ msgctxt "main.stop-loading"
 msgid "Stop"
 msgstr "Arrêter"
 
-#: engine/src/gui/app/MainComponentLanguage.cpp
+#: engine/src/gui/app/TransportTexts.h
 msgctxt "main.toolbar-controls-that-do-not-fit"
 msgid "Toolbar controls that do not fit at this window width"
 msgstr ""
 "Commandes de la barre d'outils qui ne tiennent pas dans cette largeur de "
 "fenêtre"
 
-#: engine/src/gui/app/MainComponentLanguage.cpp
+#: engine/src/gui/app/TransportTexts.h
 msgctxt "main.undo"
 msgid "Undo (Ctrl+Z)"
 msgstr "Annuler (Ctrl+Z)"
@@ -3803,6 +5967,90 @@ msgstr "Annuler (Ctrl+Z)"
 msgctxt "main.untitled"
 msgid "Untitled"
 msgstr "Sans titre"
+
+#: engine/src/gui/integrations/GetDeskMake.cpp
+msgctxt "make.box-gone"
+msgid "Made {file}, but its box is gone, so it waits in your Library"
+msgstr ""
+"{file} est fait, mais sa boîte n'est plus là, alors il attend dans ta "
+"Bibliothèque"
+
+#: engine/src/gui/integrations/GetDeskMake.cpp
+msgctxt "make.making"
+msgid "Making \"{words}\" with {provider}"
+msgstr "Fabrication de « {words} » avec {provider}"
+
+#: engine/src/gui/assistant/MakerPicker.cpp
+msgctxt "maker.cannot-change-a-patch"
+msgid "{maker} writes presets and Sample Lab recipes, but cannot change a patch."
+msgstr ""
+"{maker} écrit des presets et des recettes pour le Sample Lab, mais ne peut "
+"pas modifier un patch."
+
+#: engine/src/gui/assistant/MakerPicker.cpp
+msgctxt "maker.choose"
+msgid "Choose..."
+msgstr "Choisir..."
+
+#: engine/src/gui/assistant/MakerPicker.cpp
+msgctxt "maker.choose-model"
+msgid "Choose a model to answer."
+msgstr "Choisis un modèle pour répondre."
+
+#: engine/src/gui/assistant/MakerPicker.cpp
+msgctxt "maker.default-model"
+msgid "Default model ({model})"
+msgstr "Modèle par défaut ({model})"
+
+#: engine/src/gui/assistant/MakerPicker.cpp
+msgctxt "maker.did-not-download"
+msgid "{model} did not download; its settings say why."
+msgstr "{model} n'a pas été téléchargé ; ses réglages disent pourquoi."
+
+#: engine/src/gui/assistant/MakerPicker.cpp
+msgctxt "maker.downloading"
+msgid "Downloading {model}: {done}"
+msgstr "Téléchargement de {model} : {done}"
+
+#: engine/src/gui/assistant/MakerPicker.cpp
+msgctxt "maker.gear-tip"
+msgid "Settings"
+msgstr "Réglages"
+
+#: engine/src/gui/assistant/MakerPicker.cpp
+msgctxt "maker.integrations"
+msgid "Integrations..."
+msgstr "Intégrations..."
+
+#: engine/src/gui/assistant/MakerPicker.cpp
+msgctxt "maker.needed-state"
+msgid "{maker}: {state}"
+msgstr "{maker} : {state}"
+
+#: engine/src/gui/assistant/MakerPicker.cpp
+msgctxt "maker.not-here"
+msgid "{model} is not on this computer yet."
+msgstr "{model} n'est pas encore sur cet ordinateur."
+
+#: engine/src/gui/assistant/MakerPicker.cpp
+msgctxt "maker.not-here-size"
+msgid "{model} is not on this computer yet: {size} to download."
+msgstr "{model} n'est pas encore sur cet ordinateur : {size} à télécharger."
+
+#: engine/src/gui/assistant/MakerPicker.cpp
+msgctxt "maker.nothing-answers"
+msgid "Nothing is set up to answer."
+msgstr "Rien n'est configuré pour répondre."
+
+#: engine/src/gui/assistant/MakerPicker.cpp
+msgctxt "maker.nothing-writes-recipes"
+msgid "Nothing is set up to write its recipes."
+msgstr "Rien n'est configuré pour écrire ses recettes."
+
+#: engine/src/gui/assistant/MakerPicker.cpp
+msgctxt "maker.settings"
+msgid "{maker} settings..."
+msgstr "Réglages de {maker}..."
 
 #: engine/src/gui/properties/MappingInspector.cpp
 msgctxt "mapping-shape.behaviour"
@@ -3863,6 +6111,90 @@ msgstr "le paramètre est ici - le bouton rotatif prend le relais en le croisant
 msgctxt "mapping-shape.you-press"
 msgid "you press"
 msgstr "tu appuies"
+
+#: engine/src/gui/app/MainComponentMappings.cpp
+msgctxt "mappings.conflicts"
+msgid "{n} imported mapping uses a control this patch already maps. Replace this patch's, or keep it?"
+msgid_plural "{n} imported mappings use controls this patch already maps. Replace this patch's, or keep them?"
+msgstr[0] ""
+"{n} assignation importée utilise un contrôle que ce patch assigne déjà. "
+"Remplacer celle du patch, ou la garder ?"
+msgstr[1] ""
+"{n} assignations importées utilisent des contrôles que ce patch assigne "
+"déjà. Remplacer celles du patch, ou les garder ?"
+
+#: engine/src/gui/app/MainComponentMappings.cpp
+msgctxt "mappings.default-name"
+msgid "Mappings"
+msgstr "Assignations"
+
+#: engine/src/gui/app/MainComponentMappings.cpp
+msgctxt "mappings.export-failed"
+msgid "Could not write {name}"
+msgstr "Impossible d'écrire {name}"
+
+#: engine/src/gui/app/MainComponentMappings.cpp
+msgctxt "mappings.export-title"
+msgid "Export Mappings"
+msgstr "Exporter les assignations"
+
+#: engine/src/gui/app/MainComponentMappings.cpp
+msgctxt "mappings.export-to"
+msgid "Export mappings to"
+msgstr "Exporter les assignations vers"
+
+#: engine/src/gui/app/MainComponentMappings.cpp
+msgctxt "mappings.import-from"
+msgid "Import mappings from"
+msgstr "Importer des assignations depuis"
+
+#: engine/src/gui/app/MainComponentMappings.cpp
+msgctxt "mappings.import-title"
+msgid "Import Mappings"
+msgstr "Importer des assignations"
+
+#: engine/src/gui/app/MainComponentMappings.cpp
+msgctxt "mappings.keep"
+msgid "Keep"
+msgstr "Garder"
+
+#: engine/src/gui/app/MainComponentMappings.cpp
+msgctxt "mappings.left-out"
+msgid "These boxes are not in this patch, so their mappings were left out: {names}. A mapping goes to the box with the same name and kind, or else to a box of the same kind."
+msgstr ""
+"Ces boîtes ne sont pas dans ce patch, leurs assignations ont donc été "
+"laissées de côté : {names}. Une assignation va à la boîte de même nom et de "
+"même type, sinon à une boîte du même type."
+
+#: engine/src/gui/app/MainComponentMappings.cpp
+msgctxt "mappings.not-a-mapping-file"
+msgid "{name} holds no Humus mappings."
+msgstr "{name} ne contient aucune assignation Humus."
+
+#: engine/src/gui/app/MainComponentMappings.cpp
+msgctxt "mappings.nothing-to-export"
+msgid "This patch has no MIDI or OSC mappings to export."
+msgstr "Ce patch n'a aucune assignation MIDI ou OSC à exporter."
+
+#: engine/src/gui/app/MainComponentMappings.cpp
+msgctxt "mappings.replace"
+msgid "Replace"
+msgstr "Remplacer"
+
+#: engine/src/gui/mcp/McpIntegration.cpp
+msgctxt "mcp-server.listening"
+msgid "Listening at {address}"
+msgstr "À l'écoute sur {address}"
+
+#: engine/src/gui/mcp/McpIntegration.cpp
+msgctxt "mcp-server.off"
+msgid "Off"
+msgstr "Éteint"
+
+#: engine/src/gui/mcp/McpIntegration.cpp
+msgctxt "mcp-server.port-busy"
+msgid "Not listening: port {port} is in use by another app"
+msgstr "Pas à l'écoute : le port {port} est utilisé par une autre app"
 
 #: engine/src/gui/tracks/MediaInfo.h
 msgctxt "media-info.at"
@@ -4207,14 +6539,19 @@ msgid "About Humus..."
 msgstr "À propos d'Humus..."
 
 #: engine/src/gui/app/MainComponentMenu.cpp
-msgctxt "menu.ai-assistant"
-msgid "AI Assistant..."
-msgstr "Assistant IA..."
+msgctxt "menu.ai.assistant"
+msgid "Assistant..."
+msgstr "Assistant..."
 
 #: engine/src/gui/app/MainComponentMenu.cpp
-msgctxt "menu.ai-sample-lab"
-msgid "AI Sample Lab..."
-msgstr "Sample Lab IA..."
+msgctxt "menu.ai.sample-lab"
+msgid "Sample Lab..."
+msgstr "Sample Lab..."
+
+#: engine/src/gui/app/MainComponentMenu.cpp
+msgctxt "menu.all-cords"
+msgid "All Cords"
+msgstr "Tous les câbles"
 
 #: engine/src/gui/app/MainComponentMenu.cpp
 msgctxt "menu.arranged-as-a-top-down"
@@ -4264,6 +6601,16 @@ msgctxt "menu.bounce-win"
 msgid "Bounce... (Ctrl+B)"
 msgstr "Exporter... (Ctrl+B)"
 
+#: engine/src/gui/app/MainComponentViews.cpp
+msgctxt "menu.bring-view"
+msgid "{view} ({keys})"
+msgstr "{view} ({keys})"
+
+#: engine/src/gui/app/MainComponentMenu.cpp
+msgctxt "menu.build-demo"
+msgid "Build Demo of This Patch"
+msgstr "Construire la démo de ce patch"
+
 #: engine/src/gui/app/MainComponentMenu.cpp
 msgctxt "menu.capture-performance-mac"
 msgid "Capture Performance (Cmd+R)"
@@ -4310,6 +6657,11 @@ msgid "Close Project (Ctrl+W)"
 msgstr "Fermer le projet (Ctrl+W)"
 
 #: engine/src/gui/app/MainComponentMenu.cpp
+msgctxt "menu.collect-files"
+msgid "Collect Files into Project..."
+msgstr "Rassembler les fichiers dans le projet..."
+
+#: engine/src/gui/app/MainComponentMenu.cpp
 msgctxt "menu.control"
 msgid "Control"
 msgstr "Contrôle"
@@ -4333,6 +6685,11 @@ msgstr "Couper"
 msgctxt "menu.cut-time"
 msgid "Cut Time"
 msgstr "Couper le temps"
+
+#: engine/src/gui/app/MainComponentViews.cpp
+msgctxt "menu.default-layout"
+msgid "Default Layout ({keys})"
+msgstr "Disposition par défaut ({keys})"
 
 #: engine/src/gui/app/MainComponentMenu.cpp
 msgctxt "menu.delete-time"
@@ -4380,14 +6737,49 @@ msgid "Examples"
 msgstr "Exemples"
 
 #: engine/src/gui/app/MainComponentMenu.cpp
+msgctxt "menu.export-mappings"
+msgid "Export Mappings..."
+msgstr "Exporter les assignations..."
+
+#: engine/src/gui/app/MainComponentMenu.cpp
 msgctxt "menu.file"
 msgid "File"
 msgstr "Fichier"
 
 #: engine/src/gui/app/MainComponentMenu.cpp
+msgctxt "menu.find-box-mac"
+msgid "Find Box... (Cmd+F)"
+msgstr "Trouver une boîte... (Cmd+F)"
+
+#: engine/src/gui/app/MainComponentMenu.cpp
+msgctxt "menu.find-box-win"
+msgid "Find Box... (Ctrl+F)"
+msgstr "Trouver une boîte... (Ctrl+F)"
+
+#: engine/src/gui/app/MainComponentMenu.cpp
+msgctxt "menu.find-next-mac"
+msgid "Find Next (Cmd+G)"
+msgstr "Rechercher la suivante (Cmd+G)"
+
+#: engine/src/gui/app/MainComponentMenu.cpp
+msgctxt "menu.find-next-win"
+msgid "Find Next (Ctrl+G)"
+msgstr "Rechercher la suivante (Ctrl+G)"
+
+#: engine/src/gui/app/MainComponentMenu.cpp
+msgctxt "menu.fit-to-screen"
+msgid "Fit to Screen"
+msgstr "Ajuster à la fenêtre"
+
+#: engine/src/gui/app/MainComponentMenu.cpp
 msgctxt "menu.generate-midi-clock"
 msgid "Generate MIDI Clock"
 msgstr "Générer l'horloge MIDI"
+
+#: engine/src/gui/app/MainComponentMenu.cpp
+msgctxt "menu.generative-ai"
+msgid "Generative AI"
+msgstr "IA générative"
 
 #: engine/src/gui/app/MainComponentMenu.cpp
 msgctxt "menu.go-to-start"
@@ -4410,6 +6802,11 @@ msgid "Humus Help"
 msgstr "Aide d'Humus"
 
 #: engine/src/gui/app/MainComponentMenu.cpp
+msgctxt "menu.import-mappings"
+msgid "Import Mappings..."
+msgstr "Importer des assignations..."
+
+#: engine/src/gui/app/MainComponentMenu.cpp
 msgctxt "menu.insert-time"
 msgid "Insert Time"
 msgstr "Insérer du temps"
@@ -4428,6 +6825,11 @@ msgstr "Localiser les médias manquants..."
 msgctxt "menu.loop-selection"
 msgid "Loop Selection"
 msgstr "Boucler la sélection"
+
+#: engine/src/gui/app/MainComponentMenu.cpp
+msgctxt "menu.mappings"
+msgid "Mappings"
+msgstr "Assignations"
 
 #: engine/src/gui/app/MainComponentMenu.cpp
 msgctxt "menu.meet-humus"
@@ -4560,6 +6962,21 @@ msgid "Setup Wizard..."
 msgstr "Configuration guidée..."
 
 #: engine/src/gui/app/MainComponentMenu.cpp
+msgctxt "menu.share-patch"
+msgid "Share Patch..."
+msgstr "Partager le patch..."
+
+#: engine/src/gui/app/MainComponentMenu.cpp
+msgctxt "menu.show-key-mappings-mac"
+msgid "Show Key Mappings (Cmd+K)"
+msgstr "Afficher les assignations de touches (Cmd+K)"
+
+#: engine/src/gui/app/MainComponentMenu.cpp
+msgctxt "menu.show-key-mappings-win"
+msgid "Show Key Mappings (Ctrl+K)"
+msgstr "Afficher les assignations de touches (Ctrl+K)"
+
+#: engine/src/gui/app/MainComponentMenu.cpp
 msgctxt "menu.start-window"
 msgid "Start Window..."
 msgstr "Fenêtre de démarrage..."
@@ -4589,10 +7006,20 @@ msgctxt "menu.video-outputs"
 msgid "Video Outputs"
 msgstr "Sorties vidéo"
 
+#: engine/src/gui/app/MainComponentViews.cpp
+msgctxt "menu.video-window"
+msgid "Video Window ({keys})"
+msgstr "Fenêtre vidéo ({keys})"
+
 #: engine/src/gui/app/MainComponentMenu.cpp
 msgctxt "menu.whats-new"
 msgid "What's New..."
 msgstr "Nouveautés..."
+
+#: engine/src/gui/app/MainComponentMenu.cpp
+msgctxt "menu.window"
+msgid "Window"
+msgstr "Fenêtre"
 
 #: engine/src/gui/properties/MetapadMaskPanel.h
 msgctxt "metapad-mask-panel.all"
@@ -4754,7 +7181,7 @@ msgctxt "midi-log.waiting-for-midi"
 msgid "waiting for MIDI..."
 msgstr "en attente de MIDI..."
 
-#: engine/src/gui/settings/MidiSettingsView.cpp
+#: engine/src/gui/settings/MidiMappingList.cpp
 msgctxt "midi-settings.also-fire-this-button-s"
 msgid "Also fire this button's own mapping when it is pressed"
 msgstr ""
@@ -4775,12 +7202,12 @@ msgctxt "midi-settings.clock-sync"
 msgid "Clock sync"
 msgstr "Synchro d'horloge"
 
-#: engine/src/gui/settings/MidiSettingsView.cpp
+#: engine/src/gui/settings/MidiMappingList.cpp
 msgctxt "midi-settings.combo-key"
 msgid "{source}   combo key"
 msgstr "{source}   touche de combinaison"
 
-#: engine/src/gui/settings/MidiSettingsView.cpp
+#: engine/src/gui/settings/MidiPortGrid.cpp
 msgctxt "midi-settings.device-not-connected"
 msgid "{name} (not connected)"
 msgstr "{name} (non connecté)"
@@ -4810,42 +7237,58 @@ msgctxt "midi-settings.generate-send-clock-to-midiout1"
 msgid "Generate (send clock to MidiOut1)"
 msgstr "Générer (envoyer l'horloge à MidiOut1)"
 
-#: engine/src/gui/settings/MidiSettingsView.cpp
+#: engine/src/gui/settings/MidiMappingList.cpp
 msgctxt "midi-settings.latching"
 msgid "Latching"
 msgstr "Verrouillage"
 
+#: engine/src/gui/settings/MidiPortGrid.cpp
+msgctxt "midi-settings.later-ports"
+msgid "Ports {from} to {to}"
+msgstr "Ports {from} à {to}"
+
 #: engine/src/gui/settings/MidiSettingsView.cpp
-msgctxt "midi-settings.mappings-right-click-any-knob"
-msgid "Mappings (right-click any knob -> MIDI / OSC Learn; hold a button while learning for a shift combo)"
+msgctxt "midi-settings.mappings"
+msgid "Mappings"
+msgstr "Assignations"
+
+#: engine/src/gui/settings/MidiSettingsView.cpp
+msgctxt "midi-settings.mappings-how"
+msgid "Right-click any control and choose MIDI Learn or OSC Learn. Hold a mapped button while learning to make a combo."
 msgstr ""
-"Assignations (clic droit sur un bouton rotatif -> Apprentissage MIDI / OSC ; "
-"maintiens un bouton pendant l'apprentissage pour une combinaison shift)"
+"Fais un clic droit sur une commande et choisis Apprentissage MIDI ou "
+"Apprentissage OSC. Maintiens un bouton déjà assigné pendant l'apprentissage "
+"pour créer une combinaison."
 
 #: engine/src/gui/settings/MidiSettingsView.cpp
 msgctxt "midi-settings.midi-and-osc"
 msgid "MIDI & OSC"
 msgstr "MIDI et OSC"
 
-#: engine/src/gui/settings/MidiSettingsView.cpp
+#: engine/src/gui/settings/MidiPortGrid.cpp
 msgctxt "midi-settings.midi-inputs"
 msgid "MIDI Inputs"
 msgstr "Entrées MIDI"
 
-#: engine/src/gui/settings/MidiSettingsView.cpp
+#: engine/src/gui/settings/MidiPortGrid.cpp
 msgctxt "midi-settings.midi-outputs"
 msgid "MIDI Outputs"
 msgstr "Sorties MIDI"
 
-#: engine/src/gui/settings/MidiSettingsView.cpp
+#: engine/src/gui/settings/MidiPortGrid.cpp
 msgctxt "midi-settings.midiin"
 msgid "MidiIn"
 msgstr "MidiIn"
 
-#: engine/src/gui/settings/MidiSettingsView.cpp
+#: engine/src/gui/settings/MidiPortGrid.cpp
 msgctxt "midi-settings.midiout"
 msgid "MidiOut"
 msgstr "MidiOut"
+
+#: engine/src/gui/settings/MidiMappingList.cpp
+msgctxt "midi-settings.no-mappings"
+msgid "Nothing is mapped yet"
+msgstr "Aucune assignation pour l'instant"
 
 #: engine/src/gui/host/EngineHostChoices.cpp
 msgctxt "midi-settings.none"
@@ -4857,10 +7300,10 @@ msgctxt "midi-settings.none-connected"
 msgid "none connected"
 msgstr "aucune connectée"
 
-#: engine/src/gui/settings/MidiSettingsView.cpp
-msgctxt "midi-settings.none-yet"
-msgid "none yet"
-msgstr "aucune pour l'instant"
+#: engine/src/gui/settings/MidiPortGrid.cpp
+msgctxt "midi-settings.none-in-use"
+msgid "None in use"
+msgstr "Aucun utilisé"
 
 #: engine/src/gui/host/EngineHostChoices.cpp
 msgctxt "midi-settings.not-connected"
@@ -4926,7 +7369,7 @@ msgctxt "midi-settings.osc-this-computer"
 msgid "This computer: {address}"
 msgstr "Cet ordinateur : {address}"
 
-#: engine/src/gui/settings/MidiSettingsView.cpp
+#: engine/src/gui/settings/MidiMappingList.cpp
 msgctxt "midi-settings.own-action"
 msgid "Own action"
 msgstr "Action propre"
@@ -4944,7 +7387,14 @@ msgstr ""
 "envoie au périphérique de son port. Les changements s'appliquent tant que le "
 "MIDI est activé (le bouton MIDI de la barre d'outils)."
 
-#: engine/src/gui/settings/MidiSettingsView.cpp
+#: engine/src/gui/settings/MidiPortGrid.cpp
+msgctxt "midi-settings.ports-in-use"
+msgid "{n} in use"
+msgid_plural "{n} in use"
+msgstr[0] "{n} utilisé"
+msgstr[1] "{n} utilisés"
+
+#: engine/src/gui/settings/MidiMappingList.cpp
 msgctxt "midi-settings.remove"
 msgid "Remove"
 msgstr "Retirer"
@@ -4954,7 +7404,7 @@ msgctxt "midi-settings.serial-auto"
 msgid "Auto - first USB serial"
 msgstr "Auto - premier port série USB"
 
-#: engine/src/gui/settings/MidiSettingsView.cpp
+#: engine/src/gui/settings/MidiMappingList.cpp
 msgctxt "midi-settings.tap-once-to-switch-the"
 msgid "Tap once to switch the bank on, tap again to switch it off"
 msgstr ""
@@ -5030,6 +7480,96 @@ msgstr[1] "et {n} autres"
 msgctxt "missing-media.title"
 msgid "Missing media"
 msgstr "Médias manquants"
+
+#: engine/src/gui/integrations/ModelWords.h
+msgctxt "model.cannot-run"
+msgid "{model}: {why}"
+msgstr "{model} : {why}"
+
+#: engine/src/gui/integrations/ModelShelf.cpp
+msgctxt "model.done-of"
+msgid "{done} of {size}"
+msgstr "{done} sur {size}"
+
+#: engine/src/gui/assistant/MakerPicker.cpp
+msgctxt "model.download"
+msgid "Download"
+msgstr "Télécharger"
+
+#: engine/src/gui/integrations/ModelWords.h
+msgctxt "model.downloaded"
+msgid "{model}, downloaded"
+msgstr "{model}, téléchargé"
+
+#: engine/src/gui/integrations/ModelWords.h
+msgctxt "model.failed"
+msgid "{model} did not download: {reason}"
+msgstr "{model} n'a pas été téléchargé : {reason}"
+
+#: engine/src/gui/integrations/SettingField.cpp
+msgctxt "model.free"
+msgid "{size} free on this disk"
+msgstr "{size} libres sur ce disque"
+
+#: engine/src/gui/integrations/ModelShelf.cpp
+msgctxt "model.here"
+msgid "Downloaded"
+msgstr "Téléchargé"
+
+#: engine/src/gui/integrations/ModelWords.h
+msgctxt "model.in-memory"
+msgid "{model}, in memory"
+msgstr "{model}, en mémoire"
+
+#: engine/src/gui/integrations/ModelShelf.cpp
+msgctxt "model.in-use"
+msgid "In use"
+msgstr "Utilisé"
+
+#: engine/src/gui/integrations/ModelWords.h
+msgctxt "model.not-downloaded"
+msgid "{model}, not downloaded yet"
+msgstr "{model}, pas encore téléchargé"
+
+#: engine/src/gui/integrations/ModelShelf.cpp
+msgctxt "model.not-finished"
+msgid "It did not download"
+msgstr "Il n'a pas été téléchargé"
+
+#: engine/src/gui/integrations/ModelShelf.cpp
+msgctxt "model.not-here"
+msgid "Does not run here"
+msgstr "Ne tourne pas sur cet ordinateur"
+
+#: engine/src/gui/integrations/ModelShelf.cpp
+msgctxt "model.page"
+msgid "Open its page"
+msgstr "Ouvrir sa page"
+
+#: engine/src/gui/integrations/ModelShelf.cpp
+msgctxt "model.starting"
+msgid "Starting..."
+msgstr "Démarrage..."
+
+#: engine/src/gui/integrations/ModelShelf.cpp
+msgctxt "model.state-in-memory"
+msgid "In memory"
+msgstr "En mémoire"
+
+#: engine/src/gui/assistant/MakerPicker.cpp
+msgctxt "model.stop"
+msgid "Stop"
+msgstr "Arrêter"
+
+#: engine/src/gui/integrations/ModelWords.h
+msgctxt "model.to-download"
+msgid "{model}, {size} to download"
+msgstr "{model}, {size} à télécharger"
+
+#: engine/src/gui/integrations/ModelShelf.cpp
+msgctxt "model.try-again"
+msgid "Try again"
+msgstr "Réessayer"
 
 #: engine/src/gui/patcher/ModernPicker.h
 msgctxt "modern-picker.no-matches-esc-to-close"
@@ -5214,6 +7754,11 @@ msgid "Clear all control"
 msgstr "Effacer tous les contrôles"
 
 #: engine/src/gui/editor/AutomateMenu.h
+msgctxt "organism-editor.clear-key"
+msgid "Clear Key"
+msgstr "Effacer la touche"
+
+#: engine/src/gui/editor/AutomateMenu.h
 msgctxt "organism-editor.clear-midi"
 msgid "Clear MIDI"
 msgstr "Effacer le MIDI"
@@ -5270,6 +7815,38 @@ msgctxt "organism-editor.from-a-list"
 msgid "From a list"
 msgstr "Depuis une liste"
 
+#: engine/src/gui/editor/AutomateMenu.h
+msgctxt "organism-editor.key-learn"
+msgid "Key Learn"
+msgstr "Apprentissage de touche"
+
+#: engine/src/gui/editor/KeyLearner.h
+msgctxt "organism-editor.key-learn-card"
+msgid "Press a key to control\n{target}"
+msgstr ""
+"Appuie sur une touche pour piloter\n"
+"{target}"
+
+#: engine/src/gui/editor/KeyLearner.h
+msgctxt "organism-editor.key-learn-timed-out"
+msgid "Key Learn timed out (no key pressed)"
+msgstr "Apprentissage de touche expiré (aucune touche pressée)"
+
+#: engine/src/gui/editor/KeyLearner.h
+msgctxt "organism-editor.key-mapped"
+msgid "Key: mapped {source} to {target}"
+msgstr "Touche : {source} assignée à {target}"
+
+#: engine/src/gui/editor/KeyLearner.h
+msgctxt "organism-editor.key-mapped-reassigned"
+msgid "Key: mapped {source} to {target} (reassigned from {previous})"
+msgstr "Touche : {source} assignée à {target} (réassignée depuis {previous})"
+
+#: engine/src/gui/editor/KeyLearner.h
+msgctxt "organism-editor.key-word"
+msgid "Key"
+msgstr "Touche"
+
 #: engine/src/gui/editor/ParamLearners.h
 msgctxt "organism-editor.learn-card-combo"
 msgid "For a combo, hold a pad or button first,\nthen move the control it unlocks."
@@ -5315,18 +7892,6 @@ msgid "MIDI Learn"
 msgstr "Apprentissage MIDI"
 
 #: engine/src/gui/editor/ParamLearners.h
-msgctxt "organism-editor.midi-learn-cancelled"
-msgid "MIDI Learn cancelled"
-msgstr "Apprentissage MIDI annulé"
-
-#: engine/src/gui/editor/ParamLearners.h
-msgctxt "organism-editor.midi-learn-move-a-controller"
-msgid "MIDI Learn: move a controller or play a note for {param} (waiting {n}s)"
-msgstr ""
-"Apprentissage MIDI : bouge un contrôleur ou joue une note pour {param} "
-"(attente {n}s)"
-
-#: engine/src/gui/editor/ParamLearners.h
 msgctxt "organism-editor.midi-learn-timed-out-nothing"
 msgid "MIDI Learn timed out (nothing received)"
 msgstr "Apprentissage MIDI expiré (rien reçu)"
@@ -5343,14 +7908,14 @@ msgstr ""
 "MIDI : {source} ({mode}) assigné à {target} (réassigné depuis {previous})"
 
 #: engine/src/gui/editor/AutomateMenu.h
+msgctxt "organism-editor.midi-mapping"
+msgid "MIDI Mapping..."
+msgstr "Assignation MIDI..."
+
+#: engine/src/gui/editor/AutomateMenu.h
 msgctxt "organism-editor.osc-learn"
 msgid "OSC Learn"
 msgstr "Apprentissage OSC"
-
-#: engine/src/gui/editor/ParamLearners.h
-msgctxt "organism-editor.osc-learn-cancelled"
-msgid "OSC Learn cancelled"
-msgstr "Apprentissage OSC annulé"
 
 #: engine/src/gui/editor/ParamLearners.h
 msgctxt "organism-editor.osc-learn-card"
@@ -5358,13 +7923,6 @@ msgid "Move an OSC control (port {port}) to control\n{target}"
 msgstr ""
 "Bouge une commande OSC (port {port}) pour piloter\n"
 "{target}"
-
-#: engine/src/gui/editor/ParamLearners.h
-msgctxt "organism-editor.osc-learn-move-an-osc-control"
-msgid "OSC Learn: move an OSC control for {param} (port {port}, waiting {n}s)"
-msgstr ""
-"Apprentissage OSC : bouge une commande OSC pour {param} (port {port}, "
-"attente {n}s)"
 
 #: engine/src/gui/editor/ParamLearners.h
 msgctxt "organism-editor.osc-learn-timed-out-nothing"
@@ -5390,6 +7948,11 @@ msgstr "Contrôle des paramètres..."
 msgctxt "organism-editor.pick-a-control"
 msgid "Pick a control..."
 msgstr "Choisir une commande..."
+
+#: engine/src/gui/editor/KeyLearner.h
+msgctxt "organism-editor.quick-map-key"
+msgid "Quick Map Key"
+msgstr "Assignation rapide d'une touche"
 
 #: engine/src/gui/editor/ParamLearners.h
 msgctxt "organism-editor.quick-map-midi-control"
@@ -5426,129 +7989,142 @@ msgctxt "organism-editor.unautomate"
 msgid "Unautomate"
 msgstr "Retirer l'automation"
 
-#: engine/src/gui/plugins/OrganismManagerView.h
+#: engine/src/gui/plugins/OrganismManagerView.cpp
 msgctxt "organism-manager.check-for-updates"
 msgid "Check for updates"
 msgstr "Rechercher des mises à jour"
 
-#: engine/src/gui/plugins/OrganismManagerView.h
+#: engine/src/gui/plugins/OrganismManagerView.cpp
 msgctxt "organism-manager.checking-for-updates"
 msgid "Checking for updates..."
 msgstr "Recherche de mises à jour..."
 
-#: engine/src/gui/plugins/OrganismManagerView.h
+#: engine/src/gui/plugins/OrganismManagerView.cpp
 msgctxt "organism-manager.checksum-mismatch"
 msgid "the download's checksum does not match the manifest"
 msgstr "la somme de contrôle du téléchargement ne correspond pas au manifeste"
 
-#: engine/src/gui/plugins/OrganismManagerView.h
+#: engine/src/gui/plugins/OrganismManagerView.cpp
 msgctxt "organism-manager.could-not-reach"
 msgid "Could not reach {host}"
 msgstr "Impossible de joindre {host}"
 
-#: engine/src/gui/plugins/OrganismManagerView.h
+#: engine/src/gui/plugins/OrganismManagerView.cpp
+msgctxt "organism-manager.count-built-in"
+msgid "{count}, built in"
+msgstr "{count}, intégré"
+
+#: engine/src/gui/plugins/OrganismManagerView.cpp
+msgctxt "organism-manager.count-installed"
+msgid "{count}, installed"
+msgstr "{count}, installé"
+
+#: engine/src/gui/plugins/OrganismManagerView.cpp
 msgctxt "organism-manager.download-failed-for"
 msgid "Download failed for {pack}"
 msgstr "Échec du téléchargement de {pack}"
 
-#: engine/src/gui/plugins/OrganismManagerView.h
+#: engine/src/gui/plugins/OrganismManagerView.cpp
 msgctxt "organism-manager.downloading"
 msgid "Downloading {pack} v{version}..."
 msgstr "Téléchargement de {pack} v{version}..."
 
-#: engine/src/gui/plugins/OrganismManagerView.h
+#: engine/src/gui/plugins/OrganismManagerView.cpp
 msgctxt "organism-manager.everything-is-up-to-date"
 msgid "Everything is up to date"
 msgstr "Tout est à jour"
 
-#: engine/src/gui/plugins/OrganismManagerView.h
+#: engine/src/gui/plugins/OrganismManagerView.cpp
 msgctxt "organism-manager.install-failed"
 msgid "Install failed: {reason}"
 msgstr "Échec de l'installation : {reason}"
 
-#: engine/src/gui/plugins/OrganismManagerView.h
+#: engine/src/gui/plugins/OrganismManagerView.cpp
 msgctxt "organism-manager.install-organism-pack"
 msgid "Install organism pack"
 msgstr "Installer un pack d'organisms"
 
-#: engine/src/gui/plugins/OrganismManagerView.h
+#: engine/src/gui/plugins/OrganismManagerView.cpp
 msgctxt "organism-manager.install-pack"
 msgid "Install pack..."
 msgstr "Installer un pack..."
 
-#: engine/src/gui/plugins/OrganismManagerView.h
+#: engine/src/gui/plugins/OrganismManagerView.cpp
 msgctxt "organism-manager.installed"
 msgid "Installed {pack}"
 msgstr "{pack} installé"
 
-#: engine/src/gui/plugins/OrganismManagerView.h
-msgctxt "organism-manager.installed-organism-packs"
-msgid "Installed organism packs"
-msgstr "Packs d'organisms installés"
+#: engine/src/gui/plugins/OrganismManagerView.cpp
+msgctxt "organism-manager.intro"
+msgid "Each pack brings a family of organisms. Switch one off to take its organisms out of the menus."
+msgstr ""
+"Chaque pack apporte une famille d'organisms. Désactive-en un pour retirer "
+"ses organisms des menus."
 
-#: engine/src/gui/plugins/OrganismManagerView.h
+#: engine/src/gui/plugins/OrganismManagerView.cpp
 msgctxt "organism-manager.organism-count"
 msgid "{n} organism"
 msgid_plural "{n} organisms"
 msgstr[0] "{n} organism"
 msgstr[1] "{n} organisms"
 
-#: engine/src/gui/plugins/OrganismManagerView.h
-msgctxt "organism-manager.pack-row"
-msgid "{pack}   v{version}   -   {count}"
-msgstr "{pack}   v{version}   -   {count}"
-
-#: engine/src/gui/plugins/OrganismManagerView.h
-msgctxt "organism-manager.pack-row-installed"
-msgid "{pack}   v{version}   -   {count}   (installed)"
-msgstr "{pack}   v{version}   -   {count}   (installé)"
-
-#: engine/src/gui/plugins/OrganismManagerView.h
+#: engine/src/gui/plugins/OrganismManagerView.cpp
 msgctxt "organism-manager.refused-no-checksum"
 msgid "Refused: the update for {pack} carries no checksum"
 msgstr "Refusé : la mise à jour de {pack} n'a pas de somme de contrôle"
 
-#: engine/src/gui/plugins/OrganismManagerView.h
+#: engine/src/gui/plugins/OrganismManagerView.cpp
 msgctxt "organism-manager.refused-plain-url"
 msgid "Refused: the update for {pack} is not offered over https"
 msgstr "Refusé : la mise à jour de {pack} n'est pas proposée en https"
 
-#: engine/src/gui/plugins/OrganismManagerView.h
+#: engine/src/gui/plugins/OrganismManagerView.cpp
+msgctxt "organism-manager.switch-tip"
+msgid "Switch the pack on or off: off takes its organisms out of the menus"
+msgstr ""
+"Active ou désactive le pack : désactivé, ses organisms quittent les menus"
+
+#: engine/src/gui/plugins/OrganismManagerView.cpp
 msgctxt "organism-manager.uninstall"
 msgid "Uninstall"
 msgstr "Désinstaller"
 
-#: engine/src/gui/plugins/OrganismManagerView.h
+#: engine/src/gui/plugins/OrganismManagerView.cpp
 msgctxt "organism-manager.uninstall-failed"
 msgid "Uninstall failed: {reason}"
 msgstr "Échec de la désinstallation : {reason}"
 
-#: engine/src/gui/plugins/OrganismManagerView.h
+#: engine/src/gui/plugins/OrganismManagerView.cpp
 msgctxt "organism-manager.uninstalled"
 msgid "Uninstalled {pack}"
 msgstr "{pack} désinstallé"
 
-#: engine/src/gui/plugins/OrganismManagerView.h
+#: engine/src/gui/plugins/OrganismManagerView.cpp
 msgctxt "organism-manager.update-failed"
 msgid "Update failed: {reason}"
 msgstr "Échec de la mise à jour : {reason}"
 
-#: engine/src/gui/plugins/OrganismManagerView.h
+#: engine/src/gui/plugins/OrganismManagerView.cpp
 msgctxt "organism-manager.update-to-version"
 msgid "Update to v{version}"
 msgstr "Passer à la v{version}"
 
-#: engine/src/gui/plugins/OrganismManagerView.h
+#: engine/src/gui/plugins/OrganismManagerView.cpp
 msgctxt "organism-manager.updated"
 msgid "Updated {pack} to v{version}"
 msgstr "{pack} mis à jour en v{version}"
 
-#: engine/src/gui/plugins/OrganismManagerView.h
+#: engine/src/gui/plugins/OrganismManagerView.cpp
 msgctxt "organism-manager.updates-available"
 msgid "{n} update available"
 msgid_plural "{n} updates available"
 msgstr[0] "{n} mise à jour disponible"
 msgstr[1] "{n} mises à jour disponibles"
+
+#: engine/src/gui/plugins/OrganismManagerView.cpp
+msgctxt "organism-manager.version"
+msgid "v{version}"
+msgstr "v{version}"
 
 #: engine/src/gui/patcher/OrganismTreePanel.cpp
 msgctxt "organism-tree.collapse-all"
@@ -5711,6 +8287,11 @@ msgstr ""
 msgctxt "parameter-control.in"
 msgid "in"
 msgstr "entrée"
+
+#: engine/src/gui/properties/ParameterControlRows.cpp
+msgctxt "parameter-control.key-row"
+msgid "Key: {key}"
+msgstr "Touche : {key}"
 
 #: engine/src/gui/properties/ParameterControlView.cpp
 msgctxt "parameter-control.learn"
@@ -5960,67 +8541,42 @@ msgctxt "parameter.plugin-not-responding"
 msgid "Plugin not responding"
 msgstr "Le plug-in ne répond pas"
 
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
-msgctxt "patcher-canvas-menus.add-pod-control-inlet"
-msgid "Add Pod Control Inlet"
-msgstr "Ajouter une entrée de contrôle au pod"
+#: engine/src/gui/app/PatcherBody.cpp
+msgctxt "patcher-body.show-organisms"
+msgid "Show the Organisms list"
+msgstr "Afficher la liste des Organisms"
 
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
-msgctxt "patcher-canvas-menus.add-pod-control-outlet"
-msgid "Add Pod Control Outlet"
-msgstr "Ajouter une sortie de contrôle au pod"
-
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+#: engine/src/gui/patcher/PatcherCanvasAddMenu.cpp
 msgctxt "patcher-canvas-menus.add-pod-inlet"
 msgid "Add Pod Inlet"
 msgstr "Ajouter une entrée au pod"
 
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
-msgctxt "patcher-canvas-menus.add-pod-midi-inlet"
-msgid "Add Pod MIDI Inlet"
-msgstr "Ajouter une entrée MIDI au pod"
-
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
-msgctxt "patcher-canvas-menus.add-pod-midi-outlet"
-msgid "Add Pod MIDI Outlet"
-msgstr "Ajouter une sortie MIDI au pod"
-
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+#: engine/src/gui/patcher/PatcherCanvasAddMenu.cpp
 msgctxt "patcher-canvas-menus.add-pod-outlet"
 msgid "Add Pod Outlet"
 msgstr "Ajouter une sortie au pod"
 
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
-msgctxt "patcher-canvas-menus.add-pod-video-inlet"
-msgid "Add Pod Video Inlet"
-msgstr "Ajouter une entrée vidéo au pod"
-
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
-msgctxt "patcher-canvas-menus.add-pod-video-outlet"
-msgid "Add Pod Video Outlet"
-msgstr "Ajouter une sortie vidéo au pod"
-
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+#: engine/src/gui/patcher/PatcherCanvasNodeMenu.cpp
 msgctxt "patcher-canvas-menus.all-takes"
 msgid "All"
 msgstr "Toutes"
 
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+#: engine/src/gui/patcher/PatcherCanvasNodeMenu.cpp
 msgctxt "patcher-canvas-menus.audio-to-track"
 msgid "Audio to Track"
 msgstr "Audio vers piste"
 
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+#: engine/src/gui/patcher/PatcherCanvasAddMenu.cpp
 msgctxt "patcher-canvas-menus.auto-arrange"
 msgid "Auto-arrange"
 msgstr "Disposer automatiquement"
 
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+#: engine/src/gui/patcher/PatcherCanvasAddMenu.cpp
 msgctxt "patcher-canvas-menus.auto-arrange-selection"
 msgid "Auto-arrange Selection"
 msgstr "Disposer automatiquement la sélection"
 
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+#: engine/src/gui/patcher/PatcherCanvasNodeMenu.cpp
 msgctxt "patcher-canvas-menus.bypass"
 msgid "Bypass"
 msgstr "Bypass"
@@ -6035,17 +8591,17 @@ msgctxt "patcher-canvas-menus.channel"
 msgid "Channel {n}"
 msgstr "Canal {n}"
 
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+#: engine/src/gui/patcher/PatcherCanvasNodeMenu.cpp
 msgctxt "patcher-canvas-menus.channel-2"
 msgid "Channel"
 msgstr "Canal"
 
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+#: engine/src/gui/patcher/PatcherCanvasNodeMenu.cpp
 msgctxt "patcher-canvas-menus.copy"
 msgid "Copy"
 msgstr "Copier"
 
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+#: engine/src/gui/patcher/PatcherCanvasNodeMenu.cpp
 msgctxt "patcher-canvas-menus.cut"
 msgid "Cut"
 msgstr "Couper"
@@ -6062,7 +8618,12 @@ msgid_plural "Delete {n} Cords"
 msgstr[0] "Supprimer {n} câble"
 msgstr[1] "Supprimer {n} câbles"
 
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+#: engine/src/gui/patcher/PatcherCanvasNodeMenu.cpp
+msgctxt "patcher-canvas-menus.detach"
+msgid "Detach"
+msgstr "Détacher"
+
+#: engine/src/gui/patcher/PatcherCanvasNodeMenu.cpp
 msgctxt "patcher-canvas-menus.disconnect"
 msgid "Disconnect"
 msgstr "Déconnecter"
@@ -6072,12 +8633,17 @@ msgctxt "patcher-canvas-menus.duplicate"
 msgid "Duplicate"
 msgstr "Dupliquer"
 
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+#: engine/src/gui/patcher/PatcherCanvasNodeMenu.cpp
 msgctxt "patcher-canvas-menus.edit"
 msgid "Edit"
 msgstr "Modifier"
 
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+#: engine/src/gui/patcher/PatcherCanvasAddMenu.cpp
+msgctxt "patcher-canvas-menus.fit-to-screen"
+msgid "Fit to Screen"
+msgstr "Ajuster à la fenêtre"
+
+#: engine/src/gui/patcher/PatcherCanvasNodeMenu.cpp
 msgctxt "patcher-canvas-menus.help"
 msgid "Help"
 msgstr "Aide"
@@ -6087,22 +8653,22 @@ msgctxt "patcher-canvas-menus.insert"
 msgid "Insert"
 msgstr "Insérer"
 
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+#: engine/src/gui/patcher/PatcherCanvasNodeMenu.cpp
 msgctxt "patcher-canvas-menus.insert-after"
 msgid "Insert After"
 msgstr "Insérer après"
 
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+#: engine/src/gui/patcher/PatcherCanvasNodeMenu.cpp
 msgctxt "patcher-canvas-menus.insert-after-dots"
 msgid "Insert After..."
 msgstr "Insérer après..."
 
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+#: engine/src/gui/patcher/PatcherCanvasNodeMenu.cpp
 msgctxt "patcher-canvas-menus.insert-before"
 msgid "Insert Before"
 msgstr "Insérer avant"
 
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+#: engine/src/gui/patcher/PatcherCanvasNodeMenu.cpp
 msgctxt "patcher-canvas-menus.insert-before-dots"
 msgid "Insert Before..."
 msgstr "Insérer avant..."
@@ -6112,7 +8678,7 @@ msgctxt "patcher-canvas-menus.insert-dots"
 msgid "Insert..."
 msgstr "Insérer..."
 
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+#: engine/src/gui/patcher/PatcherCanvasNodeMenu.cpp
 msgctxt "patcher-canvas-menus.make-pod"
 msgid "Make Pod"
 msgstr "Créer un pod"
@@ -6127,12 +8693,12 @@ msgctxt "patcher-canvas-menus.midi-channel"
 msgid "MIDI Channel"
 msgstr "Canal MIDI"
 
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+#: engine/src/gui/patcher/PatcherCanvasNodeMenu.cpp
 msgctxt "patcher-canvas-menus.midi-receive"
 msgid "MIDI Receive"
 msgstr "Réception MIDI"
 
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+#: engine/src/gui/patcher/PatcherCanvasNodeMenu.cpp
 msgctxt "patcher-canvas-menus.midi-to-track"
 msgid "MIDI to Track"
 msgstr "MIDI vers piste"
@@ -6142,12 +8708,12 @@ msgctxt "patcher-canvas-menus.new-name-for"
 msgid "New name for \"{name}\":"
 msgstr "Nouveau nom pour \"{name}\" :"
 
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+#: engine/src/gui/patcher/PatcherCanvasAddMenu.cpp
 msgctxt "patcher-canvas-menus.new-organism"
 msgid "New Organism..."
 msgstr "Nouvel organism..."
 
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+#: engine/src/gui/patcher/PatcherCanvasAddMenu.cpp
 msgctxt "patcher-canvas-menus.new-pod"
 msgid "New Pod..."
 msgstr "Nouveau pod..."
@@ -6157,7 +8723,7 @@ msgctxt "patcher-canvas-menus.ok"
 msgid "OK"
 msgstr "OK"
 
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+#: engine/src/gui/patcher/PatcherCanvasNodeMenu.cpp
 msgctxt "patcher-canvas-menus.omni"
 msgid "Omni"
 msgstr "Omni"
@@ -6167,7 +8733,7 @@ msgctxt "patcher-canvas-menus.omni-all-channels"
 msgid "Omni (all channels)"
 msgstr "Omni (tous les canaux)"
 
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+#: engine/src/gui/patcher/PatcherCanvasNodeMenu.cpp
 msgctxt "patcher-canvas-menus.open-plugin-ui"
 msgid "Open Plugin UI"
 msgstr "Ouvrir l'interface du plug-in"
@@ -6177,25 +8743,45 @@ msgctxt "patcher-canvas-menus.open-pod"
 msgid "Open Pod"
 msgstr "Ouvrir le pod"
 
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+#: engine/src/gui/patcher/PatcherCanvasNodeMenu.cpp
 msgctxt "patcher-canvas-menus.open-visuals"
 msgid "Open Visuals"
 msgstr "Ouvrir les visuels"
 
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+#: engine/src/gui/patcher/PatcherCanvasNodeMenu.cpp
 msgctxt "patcher-canvas-menus.parameter-control"
 msgid "Parameter Control"
 msgstr "Contrôle des paramètres"
 
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+#: engine/src/gui/patcher/PatcherCanvasNodeMenu.cpp
 msgctxt "patcher-canvas-menus.patch-cords-only"
 msgid "Patch cords only"
 msgstr "Câbles du patch seulement"
 
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+#: engine/src/gui/patcher/PatcherCanvasAddMenu.cpp
 msgctxt "patcher-canvas-menus.pod-from-patch"
 msgid "Pod from Patch..."
 msgstr "Pod depuis un patch..."
+
+#: engine/src/gui/patcher/PatcherCanvasAddMenu.cpp
+msgctxt "patcher-canvas-menus.pod-port-audio"
+msgid "Audio"
+msgstr "Audio"
+
+#: engine/src/gui/patcher/PatcherCanvasAddMenu.cpp
+msgctxt "patcher-canvas-menus.pod-port-control"
+msgid "Control"
+msgstr "Contrôle"
+
+#: engine/src/gui/patcher/PatcherCanvasAddMenu.cpp
+msgctxt "patcher-canvas-menus.pod-port-midi"
+msgid "MIDI"
+msgstr "MIDI"
+
+#: engine/src/gui/patcher/PatcherCanvasAddMenu.cpp
+msgctxt "patcher-canvas-menus.pod-port-video"
+msgid "Video"
+msgstr "Vidéo"
 
 #: engine/src/gui/patcher/PatcherCanvasPodMenus.cpp
 msgctxt "patcher-canvas-menus.protect-pod"
@@ -6208,6 +8794,16 @@ msgid "Randomise This Pod"
 msgstr "Randomiser ce pod"
 
 #: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+msgctxt "patcher-canvas-menus.remove-bend"
+msgid "Remove Bend"
+msgstr "Supprimer le pli"
+
+#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+msgctxt "patcher-canvas-menus.remove-bends"
+msgid "Remove Bends"
+msgstr "Supprimer les plis"
+
+#: engine/src/gui/patcher/PatcherCanvasNodeMenu.cpp
 msgctxt "patcher-canvas-menus.rename"
 msgid "Rename... (F2)"
 msgstr "Renommer... (F2)"
@@ -6222,17 +8818,17 @@ msgctxt "patcher-canvas-menus.rename-pod"
 msgid "Rename Pod"
 msgstr "Renommer le pod"
 
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+#: engine/src/gui/patcher/PatcherCanvasNodeMenu.cpp
 msgctxt "patcher-canvas-menus.replace"
 msgid "Replace"
 msgstr "Remplacer"
 
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+#: engine/src/gui/patcher/PatcherCanvasNodeMenu.cpp
 msgctxt "patcher-canvas-menus.replace-dots"
 msgid "Replace..."
 msgstr "Remplacer..."
 
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+#: engine/src/gui/patcher/PatcherCanvasNodeMenu.cpp
 msgctxt "patcher-canvas-menus.restart-plugin"
 msgid "Restart Plugin"
 msgstr "Redémarrer le plug-in"
@@ -6243,21 +8839,26 @@ msgid "Search..."
 msgstr "Rechercher..."
 
 #: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+msgctxt "patcher-canvas-menus.style"
+msgid "Style"
+msgstr "Style"
+
+#: engine/src/gui/patcher/PatcherCanvasNodeMenu.cpp
 msgctxt "patcher-canvas-menus.substitute"
 msgid "Substitute"
 msgstr "Substituer"
 
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+#: engine/src/gui/patcher/PatcherCanvasNodeMenu.cpp
 msgctxt "patcher-canvas-menus.substitute-dots"
 msgid "Substitute..."
 msgstr "Substituer..."
 
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+#: engine/src/gui/patcher/PatcherCanvasNodeMenu.cpp
 msgctxt "patcher-canvas-menus.swap"
 msgid "Swap"
 msgstr "Échanger"
 
-#: engine/src/gui/patcher/PatcherCanvasMenus.cpp
+#: engine/src/gui/patcher/PatcherCanvasNodeMenu.cpp
 msgctxt "patcher-canvas-menus.swap-select-two-nodes"
 msgid "Swap (select two nodes)"
 msgstr "Échanger (sélectionne deux nœuds)"
@@ -6524,6 +9125,13 @@ msgctxt "piano-roll-editor.map-loop"
 msgid "Map Loop"
 msgstr "Assigner la boucle"
 
+#: engine/src/gui/pianoroll/PianoRollEditor.cpp
+msgctxt "piano-roll-editor.meter-tip"
+msgid "The meter of this roll's bars; Song follows the song's time signature"
+msgstr ""
+"La métrique des mesures de ce roll ; Song suit la signature rythmique du "
+"morceau"
+
 #: engine/src/gui/pianoroll/PianoRollRecord.cpp
 msgctxt "piano-roll-editor.play"
 msgid "Play"
@@ -6566,6 +9174,11 @@ msgstr "Ciseaux : clique sur une note pour la scinder (3)"
 msgctxt "piano-roll-editor.snap"
 msgid "snap"
 msgstr "magn."
+
+#: engine/src/gui/pianoroll/PianoRollEditor.cpp
+msgctxt "piano-roll-editor.song-meter"
+msgid "Song"
+msgstr "Song"
 
 #: engine/src/gui/pianoroll/PianoRollGrid.cpp
 msgctxt "piano-roll-grid.vel"
@@ -6651,6 +9264,43 @@ msgstr "Supprimer les points"
 msgctxt "piano-roll-lane.velocity"
 msgid "Velocity"
 msgstr "Vélocité"
+
+#: engine/src/gui/app/MainComponentShare.cpp
+msgctxt "pick.in-project"
+msgid "in the project"
+msgstr "dans le projet"
+
+#: engine/src/gui/app/MainComponentShare.cpp
+msgctxt "pick.missing"
+msgid "missing"
+msgstr "manquant"
+
+#: engine/src/gui/app/MainComponentShare.cpp
+msgctxt "pick.not-media"
+msgid "no box loads it"
+msgstr "aucune boîte ne le charge"
+
+#: engine/src/gui/app/FilePickWindow.cpp
+msgctxt "pick.select-all"
+msgid "Select All"
+msgstr "Tout sélectionner"
+
+#: engine/src/gui/app/FilePickWindow.cpp
+msgctxt "pick.select-none"
+msgid "Select None"
+msgstr "Tout désélectionner"
+
+#: engine/src/gui/app/FilePickWindow.cpp
+msgctxt "pick.total"
+msgid "{ticked} of {n} file ticked, {size}"
+msgid_plural "{ticked} of {n} files ticked, {size}"
+msgstr[0] "Cochés : {ticked} sur {n} fichier, {size}"
+msgstr[1] "Cochés : {ticked} sur {n} fichiers, {size}"
+
+#: engine/src/gui/bricks/PictureFieldBrick.h
+msgctxt "picture-field.choose-a-picture"
+msgid "Choose a picture..."
+msgstr "Choisir une image..."
 
 #: engine/src/gui/bricks/PictureFieldBrick.h
 msgctxt "picture-field.drop-a-picture-here-or"
@@ -6752,16 +9402,45 @@ msgstr ""
 "lui donner la Macro M{n}"
 
 #: engine/src/gui/plugins/PluginManagerView.h
+msgctxt "plugin-manager.about"
+msgid "Plug-ins Humus can open as boxes. It looks in this computer's usual folders and in any folder you add."
+msgstr ""
+"Les plug-ins que Humus peut ouvrir comme boîtes. Il les cherche dans les "
+"dossiers habituels de cet ordinateur et dans ceux que tu ajoutes."
+
+#: engine/src/gui/plugins/PluginManagerView.h
 msgctxt "plugin-manager.clear-ui-quarantine"
 msgid "Clear UI quarantine ("
 msgstr "Lever la quarantaine des interfaces ("
 
 #: engine/src/gui/plugins/PluginManagerView.h
-msgctxt "plugin-manager.extra-search-paths-one-per"
-msgid "Extra search paths (one per line - format defaults always scanned):"
+msgctxt "plugin-manager.extra-folders"
+msgid "Extra folders"
+msgstr "Autres dossiers"
+
+#: engine/src/gui/plugins/PluginManagerView.h
+msgctxt "plugin-manager.found"
+msgid "{n} found"
+msgid_plural "{n} found"
+msgstr[0] "{n} trouvé"
+msgstr[1] "{n} trouvés"
+
+#: engine/src/gui/plugins/PluginManagerView.h
+msgctxt "plugin-manager.found-none"
+msgid "Found"
+msgstr "Trouvés"
+
+#: engine/src/gui/plugins/PluginManagerView.h
+msgctxt "plugin-manager.none-found"
+msgid "None found yet. Press Scan for plugins to look for them."
 msgstr ""
-"Chemins de recherche supplémentaires (un par ligne - les dossiers par défaut "
-"sont toujours analysés) :"
+"Aucun trouvé pour l'instant. Appuie sur Analyser les plug-ins pour les "
+"chercher."
+
+#: engine/src/gui/plugins/PluginManagerView.h
+msgctxt "plugin-manager.one-folder-per-line"
+msgid "One folder per line. The usual folders are always searched."
+msgstr "Un dossier par ligne. Les dossiers habituels sont toujours parcourus."
 
 #: engine/src/gui/plugins/PluginManagerView.h
 msgctxt "plugin-manager.row-instrument"
@@ -6796,6 +9475,13 @@ msgstr[1] "{found} ({n} en échec)"
 msgctxt "plugin-manager.scan-for-plugins"
 msgid "Scan for plugins"
 msgstr "Analyser les plug-ins"
+
+#: engine/src/gui/plugins/PluginManagerView.h
+msgctxt "plugin-manager.scan-tooltip"
+msgid "Finds the plugins added, changed or removed since the last scan. Alt-click to scan every plugin again"
+msgstr ""
+"Trouve les plug-ins ajoutés, modifiés ou retirés depuis la dernière analyse. "
+"Alt-clic pour analyser à nouveau tous les plug-ins"
 
 #: engine/src/gui/plugins/PluginManagerView.h
 msgctxt "plugin-manager.scanning"
@@ -6889,14 +9575,14 @@ msgstr ""
 "début"
 
 #: engine/src/gui/properties/PresetActions.h
+msgctxt "preset-actions.answered-by"
+msgid "Answered by {maker}, as chosen in the AI Assistant."
+msgstr "Répondu par {maker}, comme choisi dans l'Assistant IA."
+
+#: engine/src/gui/properties/PresetActions.h
 msgctxt "preset-actions.cancel"
 msgid "Cancel"
 msgstr "Annuler"
-
-#: engine/src/gui/properties/PresetActions.h
-msgctxt "preset-actions.claude-api-key-stored-for"
-msgid "Claude API key (stored for next time):"
-msgstr "Clé API Claude (gardée pour la prochaine fois) :"
 
 #: engine/src/gui/properties/PresetActions.h
 msgctxt "preset-actions.describe-it"
@@ -7091,6 +9777,11 @@ msgstr ""
 msgctxt "preset.rename-dots"
 msgid "Rename..."
 msgstr "Renommer..."
+
+#: engine/src/gui/properties/PresetRail.cpp
+msgctxt "preset.reset"
+msgid "Reset"
+msgstr "Réinitialiser"
 
 #: engine/src/gui/properties/PresetRail.cpp
 msgctxt "preset.save"
@@ -7295,11 +9986,35 @@ msgid "Arrange"
 msgstr "Ranger"
 
 #: engine/src/gui/properties/PropertiesPane.cpp
+msgctxt "properties-pane.columns"
+msgid "{n} column"
+msgid_plural "{n} columns"
+msgstr[0] "{n} colonne"
+msgstr[1] "{n} colonnes"
+
+#: engine/src/gui/properties/PropertiesPane.cpp
+msgctxt "properties-pane.columns-auto"
+msgid "Auto columns"
+msgstr "Colonnes auto"
+
+#: engine/src/gui/properties/PropertiesPane.cpp
+msgctxt "properties-pane.columns-tip"
+msgid "How many columns the rack has; Auto adds one whenever each can stay at full size"
+msgstr ""
+"Combien de colonnes a le rack ; Auto en ajoute une dès que chacune peut "
+"garder sa pleine taille"
+
+#: engine/src/gui/properties/PropertiesPane.cpp
 msgctxt "properties-pane.empty-hint"
 msgid "Double-click an organism to edit its parameters  {dot}  right-click to add one"
 msgstr ""
 "Double-clique sur un organism pour modifier ses paramètres  {dot}  clic "
 "droit pour en ajouter un"
+
+#: engine/src/gui/properties/PropertiesPane.cpp
+msgctxt "properties-pane.free-mode"
+msgid "Free Mode"
+msgstr "Mode libre"
 
 #: engine/src/gui/properties/PropertiesPane.cpp
 msgctxt "properties-pane.lay-the-boxes-out-in-rows"
@@ -7311,17 +10026,25 @@ msgctxt "properties-pane.new-organism"
 msgid "New Organism..."
 msgstr "Nouvel organism..."
 
-#: engine/src/gui/properties/PropertiesPane.h
+#: engine/src/gui/properties/PaneMap.cpp
 msgctxt "properties-pane.overview-map-drag-to-scroll"
 msgid "Overview map - drag to scroll"
 msgstr "Vue d'ensemble - fais glisser pour défiler"
 
 #: engine/src/gui/properties/PropertiesPane.cpp
-msgctxt "properties.layout-modes"
-msgid "Layout - Rack: stacked units, right edge snaps full/half.  Free: place and resize boxes anywhere"
-msgstr ""
-"Disposition - Rack : unités empilées, le bord droit s'aligne sur pleine/demi-"
-"largeur.  Libre : place et redimensionne les boîtes où tu veux"
+msgctxt "properties-pane.rack-mode"
+msgid "Rack Mode"
+msgstr "Mode rack"
+
+#: engine/src/gui/properties/PropertiesPane.h
+msgctxt "properties-pane.snap"
+msgid "Snap"
+msgstr "Aimanter"
+
+#: engine/src/gui/properties/PropertiesPane.cpp
+msgctxt "properties-pane.snap-tip"
+msgid "Snap boxes to the grid and keep them from overlapping"
+msgstr "Aligne les boîtes sur la grille et les empêche de se chevaucher"
 
 #: engine/src/gui/patcher/QuickAddPalette.h
 msgctxt "quick-add-palette.no-matches-esc-to-close"
@@ -7585,9 +10308,14 @@ msgstr ""
 "Clique sur une frappe pour la faire taire, et encore pour la faire revenir"
 
 #: engine/src/gui/assistant/SampleLabCard.h
-msgctxt "sample-lab-card.designing"
-msgid "Designing sounds..."
-msgstr "Conception des sons..."
+msgctxt "sample-lab-card.designing-for"
+msgid "Making sounds... {seconds} s"
+msgstr "Fabrication des sons... {seconds} s"
+
+#: engine/src/gui/assistant/SampleLabCard.h
+msgctxt "sample-lab-card.making-one-of"
+msgid "Making sound {n} of {count}... {seconds} s"
+msgstr "Son {n} sur {count} en cours... {seconds} s"
 
 #: engine/src/gui/assistant/SampleLabCard.h
 msgctxt "sample-lab-card.stop"
@@ -7609,44 +10337,89 @@ msgctxt "sample-lab-card.try-again"
 msgid "Try again"
 msgstr "Réessayer"
 
-#: engine/src/gui/assistant/SampleLab.h
+#: engine/src/gui/assistant/MakerPicker.cpp
+msgctxt "sample-lab.built-in"
+msgid "Built in"
+msgstr "Intégré"
+
+#: engine/src/gui/assistant/MakerPicker.cpp
+msgctxt "sample-lab.built-in-recipes"
+msgid "Synth recipes written by your AI model"
+msgstr "Recettes de synthèse écrites par ton modèle d'IA"
+
+#: engine/src/gui/assistant/SampleLabPanel.cpp
 msgctxt "sample-lab.cancel"
 msgid "Cancel"
 msgstr "Annuler"
 
-#: engine/src/gui/assistant/SampleLab.h
-msgctxt "sample-lab.claude-api-key-stored-for"
-msgid "Claude API key (stored for next time):"
-msgstr "Clé API Claude (gardée pour la prochaine fois) :"
+#: engine/src/gui/assistant/MakerPicker.cpp
+msgctxt "sample-lab.checking"
+msgid "Checking {maker}..."
+msgstr "Vérification de {maker}..."
+
+#: engine/src/gui/assistant/SampleLabCard.h
+msgctxt "sample-lab.could-not-place"
+msgid "Could not put the sounds on the timeline."
+msgstr "Impossible de placer les sons sur la timeline."
 
 #: engine/src/gui/assistant/SampleLabCard.h
 msgctxt "sample-lab.could-not-write-the-sample"
 msgid "Could not write the sample files."
 msgstr "Impossible d'écrire les fichiers d'échantillons."
 
-#: engine/src/gui/assistant/SampleLab.h
+#: engine/src/gui/assistant/MakerPicker.cpp
+msgctxt "sample-lab.default-model"
+msgid "Its own default model"
+msgstr "Son modèle par défaut"
+
+#: engine/src/gui/assistant/SampleLabPanel.cpp
 msgctxt "sample-lab.describe-the-sounds"
 msgid "Describe the sounds:"
 msgstr "Décris les sons :"
-
-#: engine/src/gui/assistant/SampleLab.h
-msgctxt "sample-lab.dialog-message"
-msgid "Describe a family of sounds (\"dusty vinyl drum kit\", \"glass bell plucks\"). The model designs them, Humus renders them, and they land on a Sampler as a kit (one undo step)."
-msgstr ""
-"Décris une famille de sons (\"kit de batterie vinyle poussiéreux\", "
-"\"pincements de cloches de verre\"). Le modèle les conçoit, Humus les rend, "
-"et ils arrivent sur un Sampler sous forme de kit (une seule étape "
-"d'annulation)."
 
 #: engine/src/gui/assistant/SampleLab.h
 msgctxt "sample-lab.dialog-title"
 msgid "AI Sample Lab"
 msgstr "Sample Lab IA"
 
-#: engine/src/gui/assistant/SampleLab.h
+#: engine/src/gui/assistant/SampleLabPanel.cpp
+msgctxt "sample-lab.download-and-generate"
+msgid "Download {size} and generate"
+msgstr "Télécharger {size} et générer"
+
+#: engine/src/gui/assistant/SampleLabPanel.cpp
+msgctxt "sample-lab.download-then-generate"
+msgid "Download and generate"
+msgstr "Télécharger et générer"
+
+#: engine/src/gui/assistant/SampleLabPanel.cpp
 msgctxt "sample-lab.generate"
 msgid "Generate"
 msgstr "Générer"
+
+#: engine/src/gui/integrations/ModelWords.h
+msgctxt "sample-lab.gigabytes"
+msgid "{size} GB"
+msgstr "{size} Go"
+
+#: engine/src/gui/assistant/SampleLabPanel.cpp
+msgctxt "sample-lab.how-many"
+msgid "How many:"
+msgstr "Combien :"
+
+#: engine/src/gui/assistant/SampleLabPanel.cpp
+msgctxt "sample-lab.intro"
+msgid "Describe a family of sounds (\"dusty vinyl drum kit\", \"glass bell plucks\"). They land on a Sampler as a kit, or one after another on a new track, in one undo step."
+msgstr ""
+"Décris une famille de sons (« kit de batterie vinyle poussiéreux », « "
+"pincements de cloches de verre »). Ils arrivent sur un Sampler en kit, ou "
+"l'un après l'autre sur une nouvelle piste, en une seule étape d'annulation."
+
+#: engine/src/gui/assistant/SampleLabPanel.cpp
+msgctxt "sample-lab.intro-aimed"
+msgid "Describe the sound. It loads into {box}, in one undo step."
+msgstr ""
+"Décris le son. Il se charge dans {box}, en une seule étape d'annulation."
 
 #: engine/src/gui/assistant/SampleLabCard.h
 msgctxt "sample-lab.landed-from"
@@ -7657,25 +10430,111 @@ msgstr[1] ""
 "{n} sons sur '{sampler}'. Les touches à partir de {key} les jouent. Annuler "
 "les retire."
 
-#: engine/src/gui/assistant/SampleLab.h
+#: engine/src/gui/assistant/SampleLabCard.h
+msgctxt "sample-lab.landed-on-track"
+msgid "{n} sound on the new track '{track}' at the playhead's bar. Undo takes it back."
+msgid_plural "{n} sounds one after another on the new track '{track}' from the playhead's bar. Undo takes them back."
+msgstr[0] ""
+"{n} son sur la nouvelle piste '{track}' à la mesure de la tête de lecture. "
+"Annuler le retire."
+msgstr[1] ""
+"{n} sons l'un après l'autre sur la nouvelle piste '{track}' depuis la mesure "
+"de la tête de lecture. Annuler les retire."
+
+#: engine/src/gui/assistant/SampleLabPanel.cpp
+msgctxt "sample-lab.made-by-label"
+msgid "Made by:"
+msgstr "Fait par :"
+
+#: engine/src/gui/assistant/MakerPicker.cpp
+msgctxt "sample-lab.maker-off"
+msgid "{maker}, switched off"
+msgstr "{maker}, désactivé"
+
+#: engine/src/gui/integrations/ModelWords.h
+msgctxt "sample-lab.megabytes"
+msgid "{size} MB"
+msgstr "{size} Mo"
+
+#: engine/src/gui/assistant/SampleLabPanel.cpp
 msgctxt "sample-lab.new-sampler"
 msgid "New Sampler"
 msgstr "Nouveau Sampler"
 
-#: engine/src/gui/assistant/SampleLab.h
+#: engine/src/gui/assistant/SampleLabPanel.cpp
+msgctxt "sample-lab.new-track"
+msgid "New Track"
+msgstr "Nouvelle piste"
+
+#: engine/src/gui/assistant/MakerPicker.cpp
+msgctxt "sample-lab.no-maker"
+msgid "Nothing set up"
+msgstr "Rien de configuré"
+
+#: engine/src/gui/assistant/MakerPicker.cpp
+msgctxt "sample-lab.nothing-set-up"
+msgid "Nothing is set up to make sound."
+msgstr "Rien n'est configuré pour faire du son."
+
+#: engine/src/gui/assistant/SampleLabPanel.cpp
 msgctxt "sample-lab.onto"
 msgid "Onto:"
 msgstr "Sur :"
+
+#: engine/src/gui/assistant/MakerPicker.cpp
+msgctxt "sample-lab.open-settings"
+msgid "Settings..."
+msgstr "Réglages..."
+
+#: engine/src/gui/assistant/MakerPicker.cpp
+msgctxt "sample-lab.switch-on"
+msgid "Switch on"
+msgstr "Activer"
+
+#: engine/src/gui/assistant/MakerPicker.cpp
+msgctxt "sample-lab.switched-off"
+msgid "{maker} is switched off."
+msgstr "{maker} est désactivé."
 
 #: engine/src/gui/assistant/SampleLabCard.h
 msgctxt "sample-lab.the-reply-contained-no-usable"
 msgid "The reply contained no usable sounds."
 msgstr "La réponse ne contenait aucun son utilisable."
 
+#: engine/src/gui/assistant/MakerPicker.cpp
+msgctxt "sample-lab.try-again"
+msgid "Try again"
+msgstr "Réessayer"
+
 #: engine/src/gui/editor/files/BankSlotModels.h
 msgctxt "scale-browser.no-scale"
 msgid "(no scale)"
 msgstr "(aucune gamme)"
+
+#: engine/src/gui/bricks/SceneControlsBrick.h
+msgctxt "scene-controls.controls"
+msgid "Controls"
+msgstr "Contrôles"
+
+#: engine/src/gui/bricks/SceneControlsBrick.h
+msgctxt "scene-controls.none"
+msgid "This scene has no controls of its own"
+msgstr "Cette scène n'a pas de contrôles propres"
+
+#: engine/src/gui/app/MainComponentPluginUI.cpp
+msgctxt "scene-error.cannot-draw"
+msgid "{node} cannot draw {scene}: {error}"
+msgstr "{node} ne peut pas dessiner {scene} : {error}"
+
+#: engine/src/gui/app/MainComponentPluginUI.cpp
+msgctxt "scene-error.cannot-draw-its-scene"
+msgid "{node} cannot draw its scene: {error}"
+msgstr "{node} ne peut pas dessiner sa scène : {error}"
+
+#: engine/src/gui/app/MainComponentPluginUI.cpp
+msgctxt "scene-error.cannot-run-script"
+msgid "{node} cannot run the script of {scene}: {error}"
+msgstr "{node} n'arrive pas à exécuter le script de {scene} : {error}"
 
 #: engine/src/gui/bricks/ScreenButton.h
 msgctxt "screen-button.open-the-video-window"
@@ -7723,139 +10582,87 @@ msgctxt "set-value.ok"
 msgid "OK"
 msgstr "OK"
 
-#: engine/src/gui/settings/AiSettingsView.cpp
-msgctxt "settings-ai.ai"
-msgid "AI"
-msgstr "IA"
-
-#: engine/src/gui/settings/AiSettingsView.cpp
-msgctxt "settings-ai.claude-api"
-msgid "Claude API"
-msgstr "API Claude"
-
-#: engine/src/gui/settings/AiSettingsView.cpp
-msgctxt "settings-ai.claude-api-key"
-msgid "Claude API key"
-msgstr "Clé API Claude"
-
-#: engine/src/gui/settings/AiSettingsView.cpp
-msgctxt "settings-ai.connected"
-msgid "Connected to Ollama"
-msgstr "Connecté à Ollama"
-
-#: engine/src/gui/settings/AiSettingsView.cpp
-msgctxt "settings-ai.filter-hint"
-msgid "It works in a browser/curl but not here? A network filter (Little Snitch, VPN client) is likely blocking this app - allow Humus there."
-msgstr ""
-"Ça marche dans un navigateur/curl mais pas ici ? Un filtre réseau (Little "
-"Snitch, client VPN) bloque sans doute cette app - autorise Humus dans ce "
-"filtre."
-
-#: engine/src/gui/settings/AiSettingsView.cpp
-msgctxt "settings-ai.model"
-msgid "Model"
-msgstr "Modèle"
-
-#: engine/src/gui/settings/AiSettingsView.cpp
-msgctxt "settings-ai.model-default"
-msgid "empty = llama3.1 (Ollama) / claude-sonnet-5 (Claude)"
-msgstr "vide = llama3.1 (Ollama) / claude-sonnet-5 (Claude)"
-
-#: engine/src/gui/settings/AiSettingsView.cpp
-msgctxt "settings-ai.models-pulled"
-msgid "models pulled - pick one below."
-msgstr "modèles téléchargés - choisis-en un ci-dessous."
-
-#: engine/src/gui/settings/AiSettingsView.cpp
-msgctxt "settings-ai.no-models"
-msgid "No models pulled yet - pull one on the server (llama3.1, qwen2.5, mistral-nemo...)."
-msgstr ""
-"Aucun modèle téléchargé pour l'instant - télécharges-en un sur le serveur "
-"(llama3.1, qwen2.5, mistral-nemo...)."
-
-#: engine/src/gui/settings/AiSettingsView.cpp
-msgctxt "settings-ai.not-reachable"
-msgid "NOT reachable from Humus (status {status})."
-msgstr "NON joignable depuis Humus (statut {status})."
-
-#: engine/src/gui/settings/AiSettingsView.cpp
-msgctxt "settings-ai.ollama-endpoint"
-msgid "Ollama endpoint"
-msgstr "Point d'accès Ollama"
-
-#: engine/src/gui/settings/AiSettingsView.cpp
-msgctxt "settings-ai.ollama-local-server"
-msgid "Ollama (local server)"
-msgstr "Ollama (serveur local)"
-
-#: engine/src/gui/settings/AiSettingsView.cpp
-msgctxt "settings-ai.provider"
-msgid "Provider"
-msgstr "Fournisseur"
-
-#: engine/src/gui/settings/AiSettingsView.h
-msgctxt "settings-ai.test"
-msgid "Test"
-msgstr "Tester"
-
-#: engine/src/gui/settings/AiSettingsView.cpp
-msgctxt "settings-ai.testing"
-msgid "Testing {url}"
-msgstr "Vérification de {url}"
-
-#: engine/src/gui/settings/AiSettingsView.cpp
-msgctxt "settings-ai.used-by-the-preset-genie"
-msgid "Used by the Preset genie, the AI Assistant, and the Sample Lab. Ollama needs a model with tool support pulled on the server (llama3.1, qwen2.5, mistral-nemo...). Changes apply to the next request."
-msgstr ""
-"Utilisé par le génie des presets, l'assistant IA et le Sample Lab. Ollama a "
-"besoin d'un modèle qui gère les outils, téléchargé sur le serveur (llama3.1, "
-"qwen2.5, mistral-nemo...). Les changements s'appliquent à la prochaine "
-"requête."
-
-#: engine/src/gui/settings/SettingsComponent.cpp
-msgctxt "settings-category.ai"
-msgid "AI"
-msgstr "IA"
-
-#: engine/src/gui/settings/SettingsComponent.cpp
+#: engine/src/gui/integrations/IntegrationFacts.cpp
 msgctxt "settings-category.audio"
 msgid "Audio"
 msgstr "Audio"
 
-#: engine/src/gui/settings/SettingsComponent.cpp
+#: engine/src/gui/integrations/IntegrationFacts.cpp
 msgctxt "settings-category.graphics"
 msgid "Graphics & UI"
 msgstr "Graphisme et interface"
 
 #: engine/src/gui/settings/SettingsComponent.cpp
+msgctxt "settings-category.integrations"
+msgid "Integrations"
+msgstr "Intégrations"
+
+#: engine/src/gui/settings/LicensePanel.h
 msgctxt "settings-category.license"
 msgid "License & Privacy"
 msgstr "Licence et confidentialité"
 
-#: engine/src/gui/settings/SettingsComponent.cpp
+#: engine/src/gui/integrations/IntegrationFacts.cpp
 msgctxt "settings-category.midi"
 msgid "MIDI & OSC"
 msgstr "MIDI et OSC"
 
-#: engine/src/gui/settings/SettingsComponent.cpp
+#: engine/src/gui/plugins/OrganismManagerView.cpp
 msgctxt "settings-category.packs"
 msgid "Packs"
 msgstr "Packs"
 
-#: engine/src/gui/settings/SettingsComponent.cpp
+#: engine/src/gui/plugins/PluginManagerView.h
 msgctxt "settings-category.plugins"
 msgid "Plugins"
 msgstr "Plug-ins"
 
-#: engine/src/gui/settings/SettingsComponent.cpp
+#: engine/src/gui/integrations/IntegrationFacts.cpp
 msgctxt "settings-category.video"
 msgid "Video"
 msgstr "Vidéo"
+
+#: engine/src/gui/integrations/SettingsForm.cpp
+msgctxt "settings.ai-clients-cost"
+msgid "Each use is paid from your account, and an AI client can ask with no window open."
+msgstr ""
+"Chaque utilisation est payée par ton compte, et un client IA peut demander "
+"sans aucune fenêtre ouverte."
+
+#: engine/src/gui/integrations/SettingsForm.cpp
+msgctxt "settings.ai-clients-may"
+msgid "AI clients may use this"
+msgstr "Les clients IA peuvent l'utiliser"
+
+#: engine/src/gui/integrations/SettingFieldList.cpp
+msgctxt "settings.answering"
+msgid "Answering"
+msgstr "Répond"
+
+#: engine/src/gui/integrations/SettingFieldList.cpp
+msgctxt "settings.asking"
+msgid "Asking..."
+msgstr "Je demande..."
+
+#: engine/src/gui/integrations/SettingField.cpp
+msgctxt "settings.asking-models"
+msgid "Asking which models there are..."
+msgstr "Je demande quels modèles existent..."
 
 #: engine/src/gui/settings/AppearanceSettingsView.cpp
 msgctxt "settings.brightness"
 msgid "Brightness"
 msgstr "Luminosité"
+
+#: engine/src/gui/integrations/SettingsForm.cpp
+msgctxt "settings.button-failed"
+msgid "{button} did not finish: {reason}"
+msgstr "{button} n'a pas abouti : {reason}"
+
+#: engine/src/gui/integrations/SettingsForm.cpp
+msgctxt "settings.button-running"
+msgid "{button}..."
+msgstr "{button}..."
 
 #: engine/src/gui/settings/AppearanceThemes.cpp
 msgctxt "settings.cancel"
@@ -7899,6 +10706,18 @@ msgstr ""
 "Lumières de flux (les nœuds s'allument avec l'audio, les ports MIDI "
 "clignotent)"
 
+#: engine/src/gui/integrations/SettingField.cpp
+msgctxt "settings.forget"
+msgid "Forget"
+msgstr "Oublier"
+
+#: engine/src/gui/settings/AppearanceSettingsView.cpp
+msgctxt "settings.graphics-about"
+msgid "How Humus looks: its colours, its language and how you add boxes."
+msgstr ""
+"L'apparence de Humus : ses couleurs, sa langue et la façon d'ajouter des "
+"boîtes."
+
 #: engine/src/gui/settings/AppearanceSettingsView.cpp
 msgctxt "settings.graphics-and-ui"
 msgid "Graphics & UI"
@@ -7914,10 +10733,122 @@ msgctxt "settings.language"
 msgid "Language"
 msgstr "Langue"
 
+#: engine/src/gui/integrations/SettingFieldList.cpp
+msgctxt "settings.listed"
+msgid "Answering: {n} choice for {field}"
+msgid_plural "Answering: {n} choices for {field}"
+msgstr[0] "Répond : {n} choix pour {field}"
+msgstr[1] "Répond : {n} choix pour {field}"
+
 #: engine/src/gui/settings/AppearanceThemes.cpp
 msgctxt "settings.my-theme"
 msgid "My Theme"
 msgstr "Mon thème"
+
+#: engine/src/gui/integrations/SettingFieldList.cpp
+msgctxt "settings.needed"
+msgid "{field} is needed"
+msgstr "Il faut renseigner {field}"
+
+#: engine/src/gui/sheet/SheetBanner.cpp
+msgctxt "settings.needs-you"
+msgid "Needs a setting"
+msgstr "Il manque un réglage"
+
+#: engine/src/gui/settings/AppearanceSettingsView.cpp
+msgctxt "settings.new-cords"
+msgid "New cords"
+msgstr "Nouveaux câbles"
+
+#: engine/src/gui/integrations/SettingField.cpp
+msgctxt "settings.no-models"
+msgid "No list of models yet"
+msgstr "Pas encore de liste de modèles"
+
+#: engine/src/gui/integrations/SettingFieldList.cpp
+msgctxt "settings.no-program-called"
+msgid "No program called {name} was found"
+msgstr "Aucun programme nommé {name} n'a été trouvé"
+
+#: engine/src/gui/integrations/SettingFieldList.cpp
+msgctxt "settings.not-a-file"
+msgid "{path} is not a file"
+msgstr "{path} n'est pas un fichier"
+
+#: engine/src/gui/integrations/SettingFieldList.cpp
+msgctxt "settings.not-a-folder"
+msgid "{path} is not a folder"
+msgstr "{path} n'est pas un dossier"
+
+#: engine/src/gui/integrations/SettingFieldList.cpp
+msgctxt "settings.not-a-link"
+msgid "{field} must start with http:// or https://"
+msgstr "{field} doit commencer par http:// ou https://"
+
+#: engine/src/gui/integrations/SettingFieldList.cpp
+msgctxt "settings.not-a-number"
+msgid "{field} must be a number"
+msgstr "{field} doit être un nombre"
+
+#: engine/src/gui/integrations/SettingFieldList.cpp
+msgctxt "settings.not-a-program"
+msgid "{path} is not a program"
+msgstr "{path} n'est pas un programme"
+
+#: engine/src/gui/integrations/SettingFieldList.cpp
+msgctxt "settings.not-an-option"
+msgid "{field} must be one of its choices"
+msgstr "{field} doit être l'un de ses choix"
+
+#: engine/src/gui/sheet/SheetBanner.cpp
+msgctxt "settings.not-answering"
+msgid "Not answering"
+msgstr "Ne répond pas"
+
+#: engine/src/gui/integrations/SettingFieldList.cpp
+msgctxt "settings.not-reachable"
+msgid "Not reachable: {reason}"
+msgstr "Injoignable : {reason}"
+
+#: engine/src/gui/integrations/SettingFieldList.cpp
+msgctxt "settings.nothing-at"
+msgid "There is nothing at {path}"
+msgstr "Il n'y a rien à {path}"
+
+#: engine/src/gui/integrations/SettingFieldList.cpp
+msgctxt "settings.out-of-range"
+msgid "{field} must be {range}"
+msgstr "{field} doit être {range}"
+
+#: engine/src/gui/integrations/SettingFieldListLayout.cpp
+msgctxt "settings.program-missing"
+msgid "One is missing"
+msgstr "Il en manque un"
+
+#: engine/src/gui/integrations/SettingFieldList.cpp
+msgctxt "settings.program-not-found"
+msgid "{field} was not found"
+msgstr "{field} est introuvable"
+
+#: engine/src/gui/integrations/SettingFieldList.cpp
+msgctxt "settings.programs"
+msgid "Programs"
+msgstr "Programmes"
+
+#: engine/src/gui/integrations/SettingFieldListLayout.cpp
+msgctxt "settings.programs-found"
+msgid "Found"
+msgstr "Trouvés"
+
+#: engine/src/gui/integrations/SettingField.cpp
+msgctxt "settings.reload"
+msgid "Reload"
+msgstr "Recharger"
+
+#: engine/src/gui/integrations/SettingField.cpp
+msgctxt "settings.reload-tip"
+msgid "Asks for the list again"
+msgstr "Redemande la liste"
 
 #: engine/src/gui/settings/AppearanceSettingsView.cpp
 msgctxt "settings.role-accent"
@@ -7987,9 +10918,79 @@ msgid "Save Theme..."
 msgstr "Enregistrer le thème..."
 
 #: engine/src/gui/settings/AppearanceSettingsView.cpp
+msgctxt "settings.scroll-follow-system"
+msgid "Follow the system"
+msgstr "Comme le système"
+
+#: engine/src/gui/settings/AppearanceSettingsView.cpp
+msgctxt "settings.scroll-natural"
+msgid "Natural"
+msgstr "Naturel"
+
+#: engine/src/gui/settings/AppearanceSettingsView.cpp
+msgctxt "settings.scroll-standard"
+msgid "Standard"
+msgstr "Standard"
+
+#: engine/src/gui/settings/AppearanceSettingsView.cpp
+msgctxt "settings.scrolling"
+msgid "Scrolling"
+msgstr "Défilement"
+
+#: engine/src/gui/settings/AppearanceSettingsView.cpp
+msgctxt "settings.scrolling-tip"
+msgid "Which way a swipe or the wheel moves the Patcher, the Properties pane and the Timeline. Natural moves the page with your fingers, Standard moves it the other way."
+msgstr ""
+"Dans quel sens un glissement ou la molette déplacent le Patcher, le panneau "
+"Propriétés et la Timeline. Naturel déplace la page avec vos doigts, Standard "
+"dans l'autre sens."
+
+#: engine/src/gui/integrations/SettingField.cpp
+msgctxt "settings.secret-kept"
+msgid "Kept in the system's password store; type to replace"
+msgstr ""
+"Conservé dans le gestionnaire de mots de passe du système ; tape pour le "
+"remplacer"
+
+#: engine/src/gui/integrations/SettingFieldList.cpp
+msgctxt "settings.secret-not-kept"
+msgid "The system's password store did not keep it"
+msgstr "Le gestionnaire de mots de passe du système ne l'a pas conservé"
+
+#: engine/src/gui/integrations/SettingsSections.cpp
+msgctxt "settings.section-from"
+msgid "Added by {integration}"
+msgstr "Ajouté par {integration}"
+
+#: engine/src/gui/sheet/SheetBanner.cpp
+msgctxt "settings.switched-off"
+msgid "Switched off"
+msgstr "Désactivée"
+
+#: engine/src/gui/sheet/SheetBanner.cpp
+msgctxt "settings.switched-on"
+msgid "Switched on"
+msgstr "Activée"
+
+#: engine/src/gui/integrations/SettingField.cpp
+msgctxt "settings.test"
+msgid "Test"
+msgstr "Tester"
+
+#: engine/src/gui/integrations/SettingField.cpp
+msgctxt "settings.test-tip"
+msgid "Asks this address now, and says what came back"
+msgstr "Interroge cette adresse maintenant et dit ce qui est revenu"
+
+#: engine/src/gui/settings/AppearanceSettingsView.cpp
 msgctxt "settings.theme"
 msgid "Theme"
 msgstr "Thème"
+
+#: engine/src/gui/integrations/SettingsWindows.cpp
+msgctxt "settings.window-title"
+msgid "{integration} settings"
+msgstr "Réglages de {integration}"
 
 #: engine/src/gui/app/SetupWizard.cpp
 msgctxt "setup-wizard.all-set"
@@ -8170,6 +11171,78 @@ msgstr "Données d'utilisation : partagées anonymement"
 msgctxt "setup-wizard.updates-and-privacy"
 msgid "Updates and privacy"
 msgstr "Mises à jour et confidentialité"
+
+#: engine/src/gui/app/MainComponentShare.cpp
+msgctxt "share.done"
+msgid "shared as {name}"
+msgstr "partagé sous le nom {name}"
+
+#: engine/src/gui/app/MainComponentShare.cpp
+msgctxt "share.failed"
+msgid "sharing failed: {reason}"
+msgstr "le partage a échoué : {reason}"
+
+#: engine/src/gui/app/MainComponentShare.cpp
+msgctxt "share.heading"
+msgid "{name} will hold the patch and the ticked files, ready to send. Your project stays as it is."
+msgstr ""
+"{name} contiendra le patch et les fichiers cochés, prêt à envoyer. Ton "
+"projet reste tel quel."
+
+#: engine/src/gui/app/MainComponentShare.cpp
+msgctxt "share.packing"
+msgid "packing {name}..."
+msgstr "préparation de {name}..."
+
+#: engine/src/gui/app/MainComponentShare.cpp
+msgctxt "share.save-changes"
+msgid "Save your changes first, so the zip holds them."
+msgstr "Enregistre d'abord tes modifications, pour que le zip les contienne."
+
+#: engine/src/gui/app/MainComponentShare.cpp
+msgctxt "share.save-new"
+msgid "Save the patch first, so the zip has its name."
+msgstr "Enregistre d'abord le patch, pour que le zip porte son nom."
+
+#: engine/src/gui/app/MainComponentShare.cpp
+msgctxt "share.save-where"
+msgid "Save the shared patch"
+msgstr "Enregistrer le patch partagé"
+
+#: engine/src/gui/app/MainComponentShare.cpp
+msgctxt "share.save-zip"
+msgid "Save Zip..."
+msgstr "Enregistrer le zip..."
+
+#: engine/src/gui/app/MainComponentShare.cpp
+msgctxt "share.title"
+msgid "Share Patch"
+msgstr "Partager le patch"
+
+#: engine/src/gui/patcher/SizePanel.cpp
+msgctxt "size-panel.cancel"
+msgid "Cancel"
+msgstr "Annuler"
+
+#: engine/src/gui/patcher/SizePanel.cpp
+msgctxt "size-panel.create"
+msgid "Create"
+msgstr "Créer"
+
+#: engine/src/gui/patcher/SizePanel.cpp
+msgctxt "size-panel.later"
+msgid "Its panel can change these later."
+msgstr "Son panneau peut les changer plus tard."
+
+#: engine/src/gui/patcher/SizePanel.cpp
+msgctxt "size-panel.pins"
+msgid "{ins} in, {outs} out"
+msgstr "{ins} en entrée, {outs} en sortie"
+
+#: engine/src/gui/patcher/SizePanel.cpp
+msgctxt "size-panel.title"
+msgid "New {name}"
+msgstr "Ajouter {name}"
 
 #: engine/src/gui/bricks/SliceMapBrick.h
 msgctxt "slice-map.clear-all-slice-edits"
@@ -8477,6 +11550,38 @@ msgstr ""
 "Probabilité du pas : clique, puis fais glisser un pas vers le haut ou le bas "
 "pour régler la fréquence à laquelle il joue"
 
+#: engine/src/gui/bricks/StepLengthBrick.h
+msgctxt "step-length.count"
+msgid "How many steps play before the pattern loops, 1 to 32; double-click to type a number"
+msgstr ""
+"Combien de pas jouent avant que le pattern boucle, de 1 à 32 ; double-clic "
+"pour taper un nombre"
+
+#: engine/src/gui/bricks/StepLengthBrick.h
+msgctxt "step-length.fewer"
+msgid "One step fewer"
+msgstr "Un pas de moins"
+
+#: engine/src/gui/bricks/StepLengthBrick.h
+msgctxt "step-length.more"
+msgid "One step more"
+msgstr "Un pas de plus"
+
+#: engine/src/gui/bricks/StepLengthBrick.h
+msgctxt "step-length.rate"
+msgid "Rate"
+msgstr "Rate"
+
+#: engine/src/gui/bricks/StepLengthBrick.h
+msgctxt "step-length.rate-tip"
+msgid "How long each step lasts; T is a triplet, three in the time of two"
+msgstr "La durée de chaque pas ; T est un triolet, trois dans le temps de deux"
+
+#: engine/src/gui/bricks/StepLengthBrick.h
+msgctxt "step-length.steps"
+msgid "Steps"
+msgstr "Steps"
+
 #: engine/src/gui/bricks/StepNudgeBrick.h
 msgctxt "step-nudge.earlier"
 msgid "Nudge the pattern a step earlier"
@@ -8548,9 +11653,14 @@ msgid "Float: open the plugin's UI in its own window"
 msgstr "Flottant : ouvrir l'interface du plug-in dans sa propre fenêtre"
 
 #: engine/src/gui/app/ViewSwitch.h
-msgctxt "switch.view-generic-knobs-the-plugin"
-msgid "View: generic knobs / the plugin's own UI"
-msgstr "Vue : boutons rotatifs génériques / interface propre du plug-in"
+msgctxt "switch.generic-knobs"
+msgid "Generic Knobs"
+msgstr "Boutons génériques"
+
+#: engine/src/gui/app/ViewSwitch.h
+msgctxt "switch.plugins-own-ui"
+msgid "The Plugin's Own UI"
+msgstr "L'interface du plugin"
 
 #: engine/src/gui/bricks/TapButton.h
 msgctxt "tap-button.tap"
@@ -8788,6 +11898,23 @@ msgstr "Zoomer sur le clip"
 msgctxt "tracks-pane-clip.zoom-to-selection"
 msgid "Zoom to Selection"
 msgstr "Zoomer sur la sélection"
+
+#: engine/src/gui/tracks/SongViewGhosts.cpp
+msgctxt "tracks-pane-ghost.make-a-copy-here"
+msgid "Make a Copy Here"
+msgstr "Faire une copie ici"
+
+#: engine/src/gui/tracks/SongViewGhosts.cpp
+msgctxt "tracks-pane-ghost.remove-loop"
+msgid "Remove Loop"
+msgstr "Retirer la boucle"
+
+#: engine/src/gui/tracks/SongViewInput.cpp
+msgctxt "tracks-pane-ghost.tip"
+msgid "The looping clip plays again here - click to select it, right-click to remove the loop or make a real copy"
+msgstr ""
+"Le clip en boucle rejoue ici - clique pour le sélectionner, clic droit pour "
+"retirer la boucle ou en faire une vraie copie"
 
 #: engine/src/gui/tracks/SongViewHeader.cpp
 msgctxt "tracks-pane-input.cancel"
@@ -9470,6 +12597,13 @@ msgstr ""
 "Enregistrer cette piste : le clavier depuis son entrée, et ce qui lui arrive "
 "par son câble"
 
+#: engine/src/gui/tracks/SongViewInput.cpp
+msgctxt "tracks-pane.automation-switch"
+msgid "Automation: switch every lane of this row off, or all of them back on. A lane's own M turns one back on."
+msgstr ""
+"Automation : éteint tous les couloirs de cette rangée, ou les rallume tous. "
+"Le M d'un couloir en rallume un."
+
 #: engine/src/gui/tracks/TracksPaneCrumbs.cpp
 msgctxt "tracks-pane.back-to-timeline"
 msgid "{arrow} Back to Timeline"
@@ -9548,9 +12682,9 @@ msgstr ""
 "voyant montre les notes qui arrivent"
 
 #: engine/src/gui/tracks/SongViewInput.cpp
-msgctxt "tracks-pane.mute"
-msgid "Mute"
-msgstr "Muet"
+msgctxt "tracks-pane.mute-row"
+msgid "Mute: this row gives no sound and no picture, playing or stopped"
+msgstr "Muet : cette rangée ne donne ni son ni image, en lecture ou à l'arrêt"
 
 #: engine/src/gui/tracks/TimelineRuler.cpp
 msgctxt "tracks-pane.snap-auto"
@@ -9603,9 +12737,11 @@ msgid "1/32"
 msgstr "1/32"
 
 #: engine/src/gui/tracks/SongViewInput.cpp
-msgctxt "tracks-pane.solo"
-msgid "Solo"
-msgstr "Solo"
+msgctxt "tracks-pane.solo-row"
+msgid "Solo: hear only this row, with what plays it and what it plays through"
+msgstr ""
+"Solo : n'entends que cette rangée, avec ce qui la joue et ce à travers quoi "
+"elle joue"
 
 #: engine/src/gui/tracks/SongViewPointOps.cpp
 msgctxt "tracks-points.copy"
@@ -9666,31 +12802,6 @@ msgstr "Lisser"
 msgctxt "tracks-points.thin"
 msgid "Thin Points"
 msgstr "Réduire les points"
-
-#: engine/src/gui/app/TransportStrip.h
-msgctxt "transport-strip.enable-automation-loop"
-msgid "Enable Automation Loop"
-msgstr "Activer la boucle d'automation"
-
-#: engine/src/gui/app/TransportStrip.h
-msgctxt "transport-strip.play-from-start"
-msgid "Play From Start"
-msgstr "Lire depuis le début"
-
-#: engine/src/gui/app/TransportStrip.h
-msgctxt "transport-strip.play-space"
-msgid "Play (Space)"
-msgstr "Lire (Space)"
-
-#: engine/src/gui/app/TransportStrip.h
-msgctxt "transport-strip.record-the-performance"
-msgid "Record the performance"
-msgstr "Enregistrer la performance"
-
-#: engine/src/gui/app/TransportStrip.h
-msgctxt "transport-strip.stop"
-msgid "Stop"
-msgstr "Stop"
 
 #: engine/src/gui/app/TransportWidgets.h
 msgctxt "transport-widgets.automate-meter"
@@ -9952,3 +13063,128 @@ msgstr "OK"
 msgctxt "whatsnew.title"
 msgid "What's New"
 msgstr "Nouveautés"
+
+#: engine/resources/integrations/mcp-server/integration.json
+msgctxt "integration.mcp-server.name"
+msgid "MCP server"
+msgstr "Serveur MCP"
+
+#: engine/resources/integrations/mcp-server/integration.json
+msgctxt "integration.mcp-server.description"
+msgid "Lets an AI client on this computer change the open patch while it plays. Every change is one Undo."
+msgstr ""
+"Permet à un client IA sur cet ordinateur de changer le patch ouvert pendant "
+"qu'il joue. Chaque changement est une seule annulation."
+
+#: engine/resources/integrations/mcp-server/integration.json
+msgctxt "integration.mcp-server.setting.port.title"
+msgid "Port"
+msgstr "Port"
+
+#: engine/resources/integrations/mcp-server/integration.json
+msgctxt "integration.mcp-server.setting.port.description"
+msgid "Where AI clients on this computer reach it; choose another if a different app uses this one"
+msgstr ""
+"Où les clients IA de cet ordinateur le joignent ; choisis-en un autre si une "
+"autre app utilise celui-ci"
+
+#: engine/resources/integrations/ollama/integration.json
+msgctxt "integration.ollama.name"
+msgid "LLMs"
+msgstr "LLM"
+
+#: engine/resources/integrations/ollama/integration.json
+msgctxt "integration.ollama.description"
+msgid "Answers the AI Assistant and writes presets: a model server on this computer or your network, Ollama or one that speaks the common chat format, such as LM Studio or llama.cpp."
+msgstr ""
+"Répond dans l'Assistant IA et écrit des presets : un serveur de modèles sur "
+"cet ordinateur ou ton réseau, Ollama ou un qui parle le format de chat "
+"commun, comme LM Studio ou llama.cpp."
+
+#: engine/resources/integrations/ollama/integration.json
+msgctxt "integration.ollama.command.list-models.title"
+msgid "List models"
+msgstr "Lister les modèles"
+
+#: engine/resources/integrations/ollama/integration.json
+msgctxt "integration.ollama.setting.server.title"
+msgid "Server"
+msgstr "Serveur"
+
+#: engine/resources/integrations/ollama/integration.json
+msgctxt "integration.ollama.setting.server.description"
+msgid "The program that holds the models; any server that speaks the common chat format works as another server"
+msgstr ""
+"Le programme qui garde les modèles ; tout serveur qui parle le format de "
+"chat commun marche comme autre serveur"
+
+#: engine/resources/integrations/ollama/integration.json
+msgctxt "integration.ollama.setting.server.option.ollama"
+msgid "Ollama"
+msgstr "Ollama"
+
+#: engine/resources/integrations/ollama/integration.json
+msgctxt "integration.ollama.setting.server.option.other"
+msgid "Another server: LM Studio, llama.cpp, vLLM, Jan..."
+msgstr "Un autre serveur : LM Studio, llama.cpp, vLLM, Jan..."
+
+#: engine/resources/integrations/ollama/integration.json
+msgctxt "integration.ollama.setting.address.title"
+msgid "Address"
+msgstr "Adresse"
+
+#: engine/resources/integrations/ollama/integration.json
+msgctxt "integration.ollama.setting.address.description"
+msgid "Where Ollama answers: this computer, or another one on your network"
+msgstr "Là où Ollama répond : cet ordinateur, ou un autre de ton réseau"
+
+#: engine/resources/integrations/ollama/integration.json
+msgctxt "integration.ollama.setting.server_address.title"
+msgid "Address"
+msgstr "Adresse"
+
+#: engine/resources/integrations/ollama/integration.json
+msgctxt "integration.ollama.setting.server_address.description"
+msgid "Where the server answers, ending in /v1: LM Studio uses port 1234, llama.cpp 8080, vLLM 8000"
+msgstr ""
+"Là où le serveur répond, finissant par /v1 : LM Studio utilise le port 1234, "
+"llama.cpp le 8080, vLLM le 8000"
+
+#: engine/resources/integrations/ollama/integration.json
+msgctxt "integration.ollama.setting.model.title"
+msgid "Model"
+msgstr "Modèle"
+
+#: engine/resources/integrations/ollama/integration.json
+msgctxt "integration.ollama.setting.model.description"
+msgid "The models pulled on that server: the Assistant needs one that can use tools"
+msgstr ""
+"Les modèles téléchargés sur ce serveur : l'Assistant en demande un qui sait "
+"utiliser des outils"
+
+#: engine/resources/integrations/ollama/integration.json
+msgctxt "integration.ollama.setting.think.title"
+msgid "Think before answering"
+msgstr "Réfléchir avant de répondre"
+
+#: engine/resources/integrations/ollama/integration.json
+msgctxt "integration.ollama.setting.think.description"
+msgid "The model reasons before each answer: it builds patches more reliably, but answers several times slower. A model that cannot think ignores it"
+msgstr ""
+"Le modèle réfléchit avant chaque réponse : il construit les patchs de façon "
+"plus fiable, mais répond bien plus lentement. Un modèle qui ne sait pas "
+"réfléchir l'ignore"
+
+#: engine/resources/integrations/ollama/integration.json
+msgctxt "integration.ollama.setting.context.title"
+msgid "Context length"
+msgstr "Longueur du contexte"
+
+#: engine/resources/integrations/ollama/integration.json
+msgctxt "integration.ollama.setting.context.description"
+msgid "How much of the conversation the model keeps, in tokens: more takes more memory, and too little makes it forget what it was doing. Another server keeps what it was started with, so set the same here"
+msgstr ""
+"La part de la conversation que le modèle garde en tête, en jetons : plus "
+"prend plus de mémoire, et trop peu lui fait oublier ce qu'il faisait. Un "
+"autre serveur garde celle avec laquelle il a été lancé, alors mets ici la "
+"même"

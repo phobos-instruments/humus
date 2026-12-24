@@ -1,9 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Gabriele Arcangelo Scalici (Phobos Instruments)
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "core/browser/BrowserIndex.h"
+#include "core/integrations/ServiceRegistry.h"
 #include "gui/app/AboutCredits.h"
 #include "gui/app/MainComponent.h"
 #include "gui/app/UsageLog.h"
+#include "gui/editor/KeyOverview.h"
 #include "gui/patcher/PatcherCanvas.h"
 #include "gui/properties/PropertiesPane.h"
 #include "gui/tracks/TracksPane.h"
@@ -15,12 +17,14 @@
 
 #include "gui/video/VisualPlanBuilder.h"
 
-#include "gui/assistant/SampleLab.h"
 #include "gui/settings/SettingsComponent.h"
 
+#include "gui/common/CordStyleNames.h"
 #include "gui/common/Localisation.h"
 
 namespace hum {
+
+static constexpr int kCordStyleItem = 47;
 
 static std::vector<std::string> videoOutNames(EngineHost& host) {
     std::vector<std::string> out;
@@ -29,8 +33,20 @@ static std::vector<std::string> videoOutNames(EngineHost& host) {
     return out;
 }
 
+static void addAiMenu(juce::PopupMenu& m) {
+    const auto& services = integrations::ServiceRegistry::instance();
+    const bool writes = services.offered(integrations::Service::TextToText);
+    const bool makes = services.offered(integrations::Service::TextToSound);
+    if (!writes && !makes) return;
+    juce::PopupMenu ai;
+    if (writes) ai.addItem(29, tr("menu.ai.assistant", "Assistant..."));
+    if (makes) ai.addItem(30, tr("menu.ai.sample-lab", "Sample Lab..."));
+    m.addSubMenu(tr("menu.generative-ai", "Generative AI"), ai);
+}
+
 juce::StringArray MainComponent::getMenuBarNames() {
-    return {tr("menu.file", "File"), tr("menu.edit", "Edit"), tr("menu.control", "Control"), tr("menu.help", "Help")};
+    return {tr("menu.file", "File"), tr("menu.edit", "Edit"), tr("menu.control", "Control"), tr("menu.window", "Window"),
+            tr("menu.help", "Help")};
 }
 
 juce::PopupMenu MainComponent::getMenuForIndex(int index, const juce::String&) {
@@ -73,8 +89,16 @@ juce::PopupMenu MainComponent::getMenuForIndex(int index, const juce::String&) {
         m.addSeparator();
         m.addItem(6, tr("menu.revert", "Revert"), !currentFile_.isEmpty());
         m.addItem(61, tr("menu.history", "History..."));
+        if constexpr (kShowBuildDemo) {
+            const auto demo = buildDemoMenu(kBuildDemoMenuId);
+            m.addSubMenu(tr("menu.build-demo", "Build Demo of This Patch"), demo, demo.getNumItems() > 0);
+        }
         m.addItem(9, tr("menu.locate-missing-media", "Locate Missing Media..."),
                   !host_.missingMedia().empty());
+        m.addSeparator();
+        m.addItem(68, tr("menu.collect-files", "Collect Files into Project..."));
+        m.addItem(69, tr("menu.share-patch", "Share Patch..."));
+        m.addSeparator();
 #if JUCE_MAC
         m.addItem(8, tr("menu.close-project-mac", "Close Project (Cmd+W)"));
 #else
@@ -95,9 +119,23 @@ juce::PopupMenu MainComponent::getMenuForIndex(int index, const juce::String&) {
         m.addItem(13, tr("menu.clear", "Clear"));
         m.addItem(18, tr("menu.select-all", "Select All"));
         m.addItem(34, tr("menu.rename-organism", "Rename Organism... (F2)"), !canvas_->selected().empty());
+#if JUCE_MAC
+        m.addItem(66, tr("menu.find-box-mac", "Find Box... (Cmd+F)"));
+        m.addItem(67, tr("menu.find-next-mac", "Find Next (Cmd+G)"), !lastFind_.empty());
+#else
+        m.addItem(66, tr("menu.find-box-win", "Find Box... (Ctrl+F)"));
+        m.addItem(67, tr("menu.find-next-win", "Find Next (Ctrl+G)"), !lastFind_.empty());
+#endif
         m.addSeparator();
         m.addItem(33, canvas_->arrangesSelection() ? tr("menu.auto-arrange-selection", "Auto-arrange Selection")
                                                    : tr("menu.auto-arrange", "Auto-arrange"));
+        m.addItem(35, tr("menu.fit-to-screen", "Fit to Screen"));
+        {
+            const auto all = canvas_->allCords();
+            juce::PopupMenu style;
+            for (const auto s : kCordStyles) style.addItem(kCordStyleItem + (int) s, shownNameOf(s), true, all.style == s);
+            m.addSubMenu(tr("menu.all-cords", "All Cords"), style, all.any);
+        }
 #if !JUCE_MAC
         m.addSeparator();
         m.addItem(16, tr("menu.settings", "Settings..."));
@@ -113,12 +151,27 @@ juce::PopupMenu MainComponent::getMenuForIndex(int index, const juce::String&) {
                              visualWindows_.count(outs[(size_t) i]) != 0);
             m.addSubMenu(tr("menu.video-outputs", "Video Outputs"), vids, !outs.empty());
         }
+        m.addSeparator();
         m.addItem(60, tr("menu.enable-midi", "Enable MIDI"), true, host_.midi().enabled());
-        m.addItem(38, tr("menu.parameter-control", "Parameter Control... (F3)"));
         m.addItem(31, tr("menu.generate-midi-clock", "Generate MIDI Clock"), true,
                   host_.midiSyncMode() == EngineHost::kSyncGenerate);
         m.addItem(32, tr("menu.chase-midi-clock", "Chase MIDI Clock"), true,
                   host_.midiSyncMode() == EngineHost::kSyncChase);
+        m.addSeparator();
+        m.addItem(38, tr("menu.parameter-control", "Parameter Control... (F3)"));
+#if JUCE_MAC
+        m.addItem(kKeyMappingsMenuId, tr("menu.show-key-mappings-mac", "Show Key Mappings (Cmd+K)"), true, KeyOverview::instance().shown());
+#else
+        m.addItem(kKeyMappingsMenuId, tr("menu.show-key-mappings-win", "Show Key Mappings (Ctrl+K)"), true, KeyOverview::instance().shown());
+#endif
+        {
+            juce::PopupMenu mappings;
+            mappings.addItem(65, tr("menu.import-mappings", "Import Mappings..."));
+            mappings.addItem(64, tr("menu.export-mappings", "Export Mappings..."));
+            m.addSubMenu(tr("menu.mappings", "Mappings"), mappings);
+        }
+        addAiMenu(m);
+        m.addSeparator();
 #if JUCE_MAC
         m.addItem(25, tr("menu.capture-performance-mac", "Capture Performance (Cmd+R)"), true, host_.record().armed());
 #else
@@ -145,11 +198,9 @@ juce::PopupMenu MainComponent::getMenuForIndex(int index, const juce::String&) {
         autoEdit.addItem(45, tr("menu.delete-time", "Delete Time"), sel);
         autoEdit.addItem(46, tr("menu.clear", "Clear"), sel);
         m.addSubMenu(tr("menu.automation", "Automation"), autoEdit);
-        m.addSeparator();
-        m.addSeparator();
-        m.addItem(29, tr("menu.ai-assistant", "AI Assistant..."));
-        m.addItem(30, tr("menu.ai-sample-lab", "AI Sample Lab..."));
     } else if (index == 3) {
+        m = windowMenu();
+    } else if (index == 4) {
         m.addItem(55, tr("menu.humus-help", "Humus Help"));
         m.addItem(52, tr("menu.meet-humus", "Meet Humus..."));
         m.addItem(62, tr("menu.whats-new", "What's New..."));
@@ -168,6 +219,11 @@ juce::PopupMenu MainComponent::getMenuForIndex(int index, const juce::String&) {
     return m;
 }
 
+static_assert(MainComponent::kKeyMappingsMenuId >= MainComponent::kBuildDemoMenuId
+                  + (int) MainComponent::kBuildDemoSpeeds.size()
+              && MainComponent::kKeyMappingsMenuId < MainComponent::kViewMenuId,
+              "Show Key Mappings needs a menu id of its own");
+
 void MainComponent::menuItemSelected(int id, int) {
     if (id >= 70 && id <= 79) {
         const auto outs = videoOutNames(host_);
@@ -176,6 +232,11 @@ void MainComponent::menuItemSelected(int id, int) {
             if (visualWindows_.count(n) != 0) closeVisualUI(n);
             else openVisualUI(n);
         }
+        return;
+    }
+    if (viewMenuItem(id)) return;
+    if (id >= kBuildDemoMenuId && id < kBuildDemoMenuId + (int) kBuildDemoSpeeds.size()) {
+        runBuildDemo(juce::File(currentFile_), kBuildDemoSpeeds[(size_t) (id - kBuildDemoMenuId)]);
         return;
     }
     switch (id) {
@@ -188,6 +249,8 @@ void MainComponent::menuItemSelected(int id, int) {
         case 7: juce::JUCEApplication::getInstance()->systemRequestedQuit(); break;
         case 8: closeProject(); break;
         case 9: locateMissingMedia(); break;
+        case 68: collectFilesIntoProject(); break;
+        case 69: sharePatch(); break;
         case 61: openHistory(); break;
         case 63: toggleAutosaveInPlace(); break;
         case 15: canvas_->undo(); break;
@@ -216,10 +279,17 @@ void MainComponent::menuItemSelected(int id, int) {
                         : tr("menu.arranged-as-a-top-down", "arranged as a top-down flow (Undo restores the old layout)"));
             break;
         }
+        case 35: canvas_->frameContent(); break;
+        case kCordStyleItem + (int) CordStyle::Loose: canvas_->setAllCords(CordStyle::Loose); break;
+        case kCordStyleItem + (int) CordStyle::Straight: canvas_->setAllCords(CordStyle::Straight); break;
+        case kCordStyleItem + (int) CordStyle::RightAngles: canvas_->setAllCords(CordStyle::RightAngles); break;
         case 20: toggleAudio(); break;
         case 27: openAudioSettings(); break;
         case 60: toggleMidi(); break;
         case 38: openParameterControl(); break;
+        case kKeyMappingsMenuId: KeyOverview::instance().toggle(); break;
+        case 64: exportMappingsFile(); break;
+        case 65: importMappingsFile(); break;
         case 31:
             host_.setMidiSyncMode(host_.midiSyncMode() == EngineHost::kSyncGenerate
                                       ? EngineHost::kSyncOff : EngineHost::kSyncGenerate);
@@ -242,6 +312,8 @@ void MainComponent::menuItemSelected(int id, int) {
                  if (tracksPane_) tracksPane_->repaint(); break;
         case 40: { double f, t; if (tracksPane_ && tracksPane_->timeSelection(f, t)) {
                      host_.automation().setLoop(f, t, true); tracksPane_->repaint(); } } break;
+        case 66: findBox(); break;
+        case 67: findNext(false); break;
         case 41: { double f, t; if (tracksPane_ && tracksPane_->timeSelection(f, t)) {
                      host_.automation().cutTimeRange(f, t); tracksPane_->rebuild(); } } break;
         case 42: { double f, t; if (tracksPane_ && tracksPane_->timeSelection(f, t)) host_.automation().copyTimeRange(f, t); } break;
@@ -254,11 +326,7 @@ void MainComponent::menuItemSelected(int id, int) {
         case 46: { double f, t; if (tracksPane_ && tracksPane_->timeSelection(f, t)) {
                      host_.automation().clearTimeRange(f, t); tracksPane_->rebuild(); } } break;
         case 29: openAssistant(); break;
-        case 30:
-            samplelab::open(host_,
-                            [this](std::unique_ptr<juce::Component> card) { presentCard(std::move(card)); },
-                            [this] { canvas_->refresh(); propsPane_->reload(); });
-            break;
+        case 30: openSampleLab(); break;
         case 50: showAbout(); break;
         case 59:
             recents::clear();

@@ -6,7 +6,7 @@ Leg ein Band in den File-Slot, oder zieh einen Clip von der Timeline darauf, und
 
 ## Parameter
 
-**File** Das Video, das gespielt wird.
+**File** Das Video, das gespielt wird. Auch ein animiertes GIF spielt als Video, vorerst nicht unter Windows.
 
 **Follow** Übernimmt die Bildposition aus Position, statt mit eigener Rate zu spielen. Verbinde den Positions-Ausgang eines Decks mit Position, und das Video folgt der Platte: Scratche sie, schubs sie an, spul sie zurück, und das Bild geht mit der Hand mit. Aus: Die Datei spielt von selbst mit Rate.
 

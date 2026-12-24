@@ -9,6 +9,7 @@
 #include "core/packs/PackRegistry.h"
 #include "gui/bricks/RootCollar.h"
 #include "gui/common/PerfLog.h"
+#include "gui/editor/KeyOverview.h"
 #include "gui/editor/LayoutModel.h"
 #include "gui/editor/juce/JuceChoiceViews.h"
 #include "gui/editor/juce/JuceView.h"
@@ -91,6 +92,10 @@ void FaceplateView::paint(juce::Graphics& g) {
     else collar::paintSoil(g, getLocalBounds().toFloat(), familyOf(face_.className()));
     if (wearsCollar())
         collar::paint(g, host_, name_, getLocalBounds().removeFromTop(collar::kHeight));
+}
+
+void FaceplateView::paintOverChildren(juce::Graphics& g) {
+    paintKeyBadges(g, name_, face_);
 }
 
 int FaceplateView::collarHeight() const { return wearsCollar() ? collar::kHeight : 0; }

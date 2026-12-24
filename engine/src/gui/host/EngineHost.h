@@ -11,6 +11,7 @@
 #include <set>
 #include <limits>
 #include <memory>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -32,6 +33,7 @@
 #include "hum/PatternMatrix.h"
 #include "hum/caps/Audio.h"
 #include "hum/caps/Files.h"
+#include "hum/caps/HostRequests.h"
 #include "hum/caps/Midi.h"
 #include "hum/Parameter.h"
 #include "hum/dsp/DcBlock.h"
@@ -41,6 +43,7 @@
 #include "io/PatchDocument.h"
 #include "io/MediaRefs.h"
 
+#include "gui/host/CueRunner.h"
 #include "gui/host/DawBridge.h"
 #include "gui/host/StandardEnvironments.h"
 #include "gui/host/EngineHostAutomation.h"
@@ -58,6 +61,7 @@
 #include "gui/host/VideoHost.h"
 #include "gui/host/AssistantHost.h"
 #include "gui/host/PodClip.h"
+#include "gui/host/AnnotationDesk.h"
 #include "gui/host/ControlCord.h"
 #include "gui/host/HostCore.h"
 #include "gui/host/MidiState.h"
@@ -76,9 +80,23 @@
 
 #include "hum/dsp/DspMath.h"
 
+namespace hum::share {
+struct ArchivePlan;
+struct CarryPlan;
+}
+
+namespace hum::integrations {
+class CommandDesk;
+class GetDesk;
+class IntegrationRuntime;
+}
+
 namespace hum {
 
 class HostedPlugin;
+class McpIntegration;
+class McpServer;
+class McpSwitch;
 class PluginNode;
 
 class EngineHost final : public virtual BrickHost,
@@ -100,6 +118,28 @@ public:
                HostEnvironment environment = appEnvironment());
     const HostEnvironment& environment() const override { return env_; }
     std::string videoScope() const override { return videoScope_; }
+    integrations::ServiceCalls* serviceCalls() override;
+    integrations::CommandCalls* commandCalls() override;
+    McpSwitch* mcp() override;
+    McpIntegration* mcpIntegration();
+    integrations::IntegrationRuntime* integrationRuntime() override;
+    bool openSoundMaker(const std::string& organism, const std::string& param) override {
+        if (!onOpenSoundMaker) return false;
+        onOpenSoundMaker(organism, param);
+        return true;
+    }
+    void attachToolCalls();
+    bool inTransaction() const override { return txnDepth_ > 0; }
+    bool arrangeCanvas(const std::optional<std::string>& scope) override {
+        return onArrangeCanvas && onArrangeCanvas(scope);
+    }
+    PatchSaver* patchSaver() override { return patchSaver_; }
+    void setPatchSaver(PatchSaver* saver) { patchSaver_ = saver; }
+    FileShelf* fileShelf() override { return fileShelf_; }
+    void setFileShelf(FileShelf* shelf) { fileShelf_ = shelf; }
+    OfflineRender openOfflineRender(std::string& error) override;
+    OfflineRender openOfflineRenderOf(const ModelChange& change, std::string& error) override;
+    OfflineRender openOfflineRenderAt(const Ports& ports, std::string& error) override;
     ~EngineHost() override;
 
     void newDocument(juce::Point<int> masterPos = {520, 360});
@@ -109,6 +149,12 @@ public:
     bool loadDocumentText(const std::string& text, const std::string& documentPath, std::string& error);
     std::string documentText();
     bool saveIntoProject(const std::string& chosen, std::string& landed, std::string& error);
+    bool exportProject(const std::string& chosen, std::string& landed, std::string& error);
+    void collectPlan(share::CarryPlan& out) const;
+    int collectFiles(const std::vector<std::string>& chosen, std::string& error);
+    bool sharePlan(share::ArchivePlan& out, const std::vector<std::string>& leaveOut, std::string& error);
+    void keepSessionAudioIn(const std::string& folder);
+    int rebaseMissingMedia(const std::string& from, const std::string& to);
     bool saveCopy(const std::string& path, std::string& error);
     bool writeSnapshot(const std::string& path, std::string& error);
     void keepDocumentPath(const std::string& path) { docPath_ = path; }
@@ -129,6 +175,8 @@ public:
     juce::Point<int> editorPosition(const std::string& name) const override;
     bool editorVisible(const std::string& name) const override;
     void setEditorState(const std::string& name, juce::Point<int> pos, bool visible) override;
+    juce::Point<int> editorFreeSpot(const std::string& name) const override;
+    void setEditorFreeSpot(const std::string& name, juce::Point<int> pos) override;
     int  editorMode(const std::string& name) const override;
     void setEditorMode(const std::string& name, int mode) override;
     juce::Point<int> editorSize(const std::string& name) const override;
@@ -147,7 +195,7 @@ public:
                           const std::string& scope = {}, bool stereoPairs = false,
                           int midiIns = 0, int midiOuts = 0) override;
     std::string makePod(const std::vector<std::string>& nodes, juce::Point<int> at,
-                        const std::string& scope = {}) override;
+                        const std::string& scope = {}, const std::vector<std::string>& notes = {}) override;
     bool renamePod(const std::string& pod, const std::string& newLeaf) override;
     void ungroupPod(const std::string& pod) override;
     void deletePod(const std::string& pod) override;
@@ -164,6 +212,8 @@ public:
     std::string replaceOrganism(const std::string& name, const std::string& newClass) override;
     void keepMidiTailOutlets(const std::string& name, const std::string& oldClass, const std::string& newClass,
                              const MidiNode* now);
+    void keepAudioTailOutlets(const std::string& name, const std::string& oldClass, const std::string& newClass,
+                              const Organism* now);
 
     std::string substituteOrganism(const std::string& name, const std::string& newClass) override;
     std::string insertBefore(const std::string& name, const std::string& newClass) override;
@@ -177,9 +227,8 @@ public:
     void setSoloed(const std::string& name, bool on) override;
     bool soloed(const std::string& name) const override { return solo_.count(name) != 0; }
     bool anySoloed() const { return !solo_.empty(); }
-    void applySolo();
-    void refreshSilencedRows();
-    void setSoloable(std::vector<std::string> rows) override { soloable_ = std::move(rows); applySolo(); }
+    bool silenced(const std::string& name) const override { return silenced_.count(name) != 0; }
+    bool pictureOff(const std::string& name) const override;
 
     void setBypass(const std::string& name, bool on) override;
     void setTrackMuted(const std::string& name, bool on) override;
@@ -197,6 +246,9 @@ public:
     void renamePodActions(const std::string& oldPod, const std::string& newPod);
     void fireTransport(const std::string& action, bool high);
     void firePresetStep(const std::string& name, int dir, bool high);
+    void fireBankStep(const std::string& name, const std::string& action, bool high);
+    void fireCueAction(const std::string& name, const std::string& action, bool high);
+    bool stepPressed(const std::string& key, bool high);
     void pullVoiceParams(const std::string& name);
     bool asyncPluginsReady();
     int paramBankShown(const std::string& organism, const std::string& param) const;
@@ -213,13 +265,22 @@ public:
     bool socketShown(const std::string& name, const std::string& param) const;
     int controlOutletsOf(const std::string& name) override;
     std::string controlInletParam(const std::string& name, int inlet) const override;
+    std::vector<std::string> controlInletParams(const std::string& name) const;
     std::string controlOutletValue(const std::string& name, int outlet) override;
     std::string controlOutletReading(const std::string& name, int outlet) override;
     void connectControl(const std::string& src, int outlet, const std::string& dst, int inlet) override;
     void disconnectControl(const std::string& src, int outlet, const std::string& dst, int inlet) override;
     std::vector<ControlCord> controlCords();
     std::vector<ControlCord> controlCordsInScope(const std::string& scope) override;
+    CordShape cordShape(const CordId& cord) override;
+    void setCordShape(const CordId& cord, const CordShape& shape) override;
+    void changeCordShapes(const Change& change) override;
+    std::optional<CordStyle> dressNewCords(std::optional<CordStyle> style) override;
+    std::vector<ControlRoute> controlRoutes() override;
+    std::vector<std::string> controlOutputNames(const std::string& name) override;
     bool controlEndpoint(std::string& node, int& pin, bool isDstSide) const;
+    void visitControlCord(CordId id, const std::function<void(CordShape&)>& visit);
+    CordShape newCordShape() const;
     void disconnectInto(const std::string& dst, int inlet);
     void removeConnection(const std::string& src, int outlet, const std::string& dst, int inlet) override;
     bool isConnected(const std::string& src, int outlet, const std::string& dst, int inlet) const override;
@@ -330,12 +391,17 @@ public:
     std::function<void(const std::function<bool(const std::string&)>& survives)>
         onBeforeRebuild;
     std::function<void()> onTopologyChanged;
+    std::function<void(const std::string& organism, const std::string& param)> onOpenSoundMaker;
+    std::function<void(const std::string& from, const std::string& to)> onRenamed;
+    std::function<void()> onDocumentAdopted;
+    std::function<PatcherViewModel()> patcherViewSource;
     std::function<void(const std::string& error)> onBuildFailed;
     std::function<void()> onArrangementChanged;
 
     std::function<void(const std::string& organism, const std::string& param)>
         openParameterControl;
     std::function<void(const std::string& organism, int width, int height)> openVisuals;
+    std::function<bool(const std::optional<std::string>&)> onArrangeCanvas;
     void showVisuals(const std::string& organism, int width = 0, int height = 0) override {
         if (openVisuals) openVisuals(organism, width, height);
     }
@@ -351,6 +417,8 @@ public:
     std::function<void(const std::string& organism)> onNodeRolled;
     std::function<void(const std::string& organism)> onPanelEdit;
     void notePanelEdit(const std::string& organism) override { if (onPanelEdit) onPanelEdit(organism); }
+    void retargetParams(const std::string& organism,
+                        const std::function<std::string(const std::string&)>& renamed) override;
 
     PresetHost& presets() override { return presets_; }
 
@@ -379,6 +447,9 @@ public:
     SampleEditor& samples() override { return samples_; }
 
     MetaEditor& metapad() override { return metapad_; }
+    CueEdits* cues() override { return &cues_; }
+    CueRunner& cueRunner() { return cues_; }
+    AnnotationDesk& annotations() override { return annotationDesk_; }
 
     double songLengthBeats() const { return model_.clock.songLength; }
     void setSongLengthBeats(double beats) override;
@@ -466,6 +537,7 @@ public:
     }
 
     std::string metapadNodeName() override;
+    void adoptPatchLayer(const PatchDocumentModel& from);
     std::string metapadNodeNameIfAny() const override {
         for (const auto& cm : model_.organisms)
             if (isMetapadPseudo(cm.displayClass)) return cm.name;
@@ -475,6 +547,9 @@ public:
     double metapadY() const override { return metapad_.y(); }
 
     void nodeActivity(const std::string& name, float& audioPeak, float& midiCount) override;
+    float takeHeldPeak(const std::string& name) override;
+    float nodeOutputPeak(const std::string& name) override;
+    float nodeInputPeak(const std::string& name) override;
 
     int nodeMeter(const std::string& name, float* levels, int maxCh) override;
     int nodeInletMeter(const std::string& name, float* levels, int maxCh) override;
@@ -529,6 +604,8 @@ public:
     int maxTrackHeldForTest() const { return graph_ ? graph_->maxTrackHeld() : 0; }
     void resetMaxTrackHeldForTest() { if (graph_) graph_->resetMaxTrackHeld(); }
     const AudioGraph* graphForTest() const { return graph_.get(); }
+    void markSavedForTest() { dirty_ = false; }
+    int fileReloadsForTest() const { return fileReloads_; }
     void startDeviceForTest(juce::AudioIODevice& d) { audioDeviceAboutToStart(&d); }
     void renderOrganismForTest(const std::string& name, float* const* out, int numOut, int n) {
         const AudioLock::Scope sl(lock_);
@@ -615,7 +692,10 @@ public:
     void setTempo(double bpm);
     void performTempo(double bpm) override;
     double tempo() const override { return model_.clock.tempo; }
-    double liveTempo() const { return graph_ ? graph_->transport().tempo() : model_.clock.tempo; }
+    double liveTempo() const {
+        if (const double pending = tempoReq_.load(std::memory_order_relaxed); pending > 0.0) return pending;
+        return graph_ ? graph_->transport().tempo() : model_.clock.tempo;
+    }
     double liveGroove() const { return graph_ ? graph_->transport().groove().amount : model_.groove; }
     int liveGrooveGrid() const;
     void performGroove(double amount);
@@ -623,11 +703,7 @@ public:
     bool routesAlive() const override { return graph_ != nullptr && graph_->modRouteCount() > 0; }
 
     const std::string& notes() const { return model_.notes; }
-    void setNotes(const std::string& s) {
-        if (model_.notes == s) return;
-        model_.notes = s;
-        markDirty();
-    }
+    void setNotes(const std::string& s);
     int positionBar();
     double positionBeat();
     double positionBeats() override;
@@ -649,6 +725,8 @@ public:
     std::vector<std::string> noteTargets(const std::string& node) override;
     std::vector<AudioTakeInfo> audioTakesOf(const std::string& node) override;
     std::string exportAudioTake(const std::string& node, int take, const std::string& folder = {}) override;
+    int soundsToTimeline(const std::vector<std::string>& paths, const std::vector<std::string>& names, std::string& track) override;
+    int barAtPlayhead();
     int audioToTimeline(const std::string& node, int take, std::string& error, int atTick = -1,
                         const std::string& folder = {}) override;
 
@@ -657,13 +735,13 @@ public:
     struct OfflineSound {
         std::unique_ptr<AudioGraph> graph;
         MasterTap* tap = nullptr;
+        std::vector<std::pair<int, int>> ports;
     };
-    bool openOfflineSound(OfflineSound& made, std::string& error);
+    bool openOfflineSound(OfflineSound& made, std::string& error, const PatchDocumentModel* from = nullptr);
     bool renderOfflineSound(OfflineSound& made, double fromSeconds, double toSeconds,
                             const SoundSink& sink, std::string& error);
     bool renderRange(double fromSeconds, double toSeconds, const SoundSink& sink,
                      std::string& error);
-    void primeNoteTracks(AudioGraph& g) const;
 
     bool startMixRecording(const std::string& path, std::string& error);
     void stopMixRecording();
@@ -689,6 +767,8 @@ private:
 
     HostScheduler& scheduler_;
     MetaEditor metapad_{*this, *this};
+    CueRunner cues_{*this, *this};
+    AnnotationDesk annotationDesk_{*this, *this};
     ClipEditor clips_{*this, *this};
     SampleEditor samples_{*this, *this};
     DeckHost decks_{*this, *this};
@@ -700,6 +780,7 @@ private:
     MidiHost midi_{*this, *this, midiState_};
     OscHost osc_{*this, *this, scheduler_};
     ModHost mod_{*this, *this};
+    std::optional<CordStyle> newCordStyle_;
     GamepadHost gamepads_{*this, scheduler_};
     RecordHost record_{*this, *this};
 public:
@@ -750,6 +831,8 @@ private:
     static int countInlets(const PatchDocumentModel&, const std::string& name);
     static int countOutlets(const PatchDocumentModel&, const std::string& name);
     const Organism* liveNode(const std::string& name);
+    const Organism* reclassProbe(const std::string& name) const;
+    const Organism* currentNode(const std::string& name);
     void dropInvalidConnections();
     void syncAutomation() override;
     void syncMeter() override;
@@ -769,6 +852,7 @@ private:
     RecordHost& recorder() override { return record_; }
     const std::vector<std::pair<std::string, Recorder*>>& recorders() const override { return recorders_; }
     void renameReferences(const std::string& oldName, const std::string& newName);
+    void lowerPodInsideBelowCrumb(const std::string& pod);
     void promotePodStrays(const std::string& pod, int domain,
                           juce::Point<int> topLeft, juce::Point<int> bottomLeft);
     void splicePodPorts(const std::string& pod, int domain);
@@ -861,7 +945,11 @@ private:
     MidiReach keyboardReachOf(const std::string& node) const;
     std::vector<LiveTarget> liveTargets_;
     std::set<std::string> solo_;
-    std::vector<std::string> soloable_;
+    std::set<std::string> silenced_;
+    void findSilence();
+    void silenceInto(AudioGraph& graph) const;
+    void refreshSilence();
+    bool showsPicture(const std::string& name) const;
     std::atomic<double> liveBeats_{0.0};
     bool midiOnlyEdit_ = false;
     unsigned fadedRebuilds_ = 0;
@@ -913,6 +1001,7 @@ private:
     static void trimHistory(std::deque<UndoState>& d);
     std::deque<UndoState> undo_, redo_;
     bool paramStepOpen_ = false;
+    bool notesTypingOpen_ = false;
     void recordParamRevert(const std::string& organism, const std::string& param);
     void recordPatternRevert(const std::string& organism) override;
     UndoState inverseOf(const UndoState& step) const;
@@ -923,13 +1012,18 @@ private:
     int undoGroupDepth_ = 0;
     bool groupPushed_ = false;
     bool rebuildDue_ = false;
+    std::map<std::string, OrganismPtr> reclassProbes_;
     unsigned rebuilds_ = 0;
     bool dirty_ = false;
     juce::uint64 changeStamp_ = 0;
     unsigned textStamp_ = 0;
+    int fileReloads_ = 0;
     bool writeDocumentTo(const std::string& path, std::string& error,
                          bool pullPluginState = true);
     void storeSessionAudioTo(const std::string& path);
+    void adoptSessionText(OrganismModel& cm, const std::string& param, const std::string& text);
+    void exportSessionAudioInto(PatchDocumentModel& copy, const std::string& path);
+    static Parameter& soundSlot(OrganismModel& cm, const std::string& param);
     void gatherRecordingsFor(const std::string& path);
     bool liveControl_ = false;
     bool derivedControl_ = false;
@@ -993,6 +1087,7 @@ public:
     void setDawControlRange(const std::string& organism, const std::string& param, double from, double to) override;
     void setDawControlTargets(int slot, const std::vector<DawMacroTarget>& targets);
     void serviceTick();
+    void serviceOrganismAsks();
 
     static bool linkAllowed() { return linkAllowed_; }
     static void allowLink() { linkAllowed_ = true; }
@@ -1016,6 +1111,15 @@ private:
     static inline bool linkAllowed_ = false;
     bool auxCheckPending_ = false;
     std::shared_ptr<bool> hostAlive_ = std::make_shared<bool>(true);
+    std::shared_ptr<std::atomic<bool>> hostClosing_ = std::make_shared<std::atomic<bool>>(false);
+    std::unique_ptr<integrations::GetDesk> getDesk_;
+    std::unique_ptr<McpServer> mcp_;
+    PatchSaver* patchSaver_ = nullptr;
+    FileShelf* fileShelf_ = nullptr;
+    std::unique_ptr<McpIntegration> mcpIntegration_;
+    std::unique_ptr<integrations::IntegrationRuntime> integrationRuntime_;
+    std::unique_ptr<integrations::CommandDesk> commandDesk_;
+    int toolCallsToken_ = 0;
     int asyncPluginListener_ = 0;
     std::atomic<bool> playing_{false};
     std::atomic<float> level_[2] {0.0f, 0.0f};
@@ -1054,6 +1158,15 @@ private:
     void syncApplyChase();
 
     std::unique_ptr<LinkSync> link_;
+    struct PlayAsk {
+        const void* who = nullptr;
+        unsigned count = 0;
+    };
+    std::map<std::string, PlayAsk> playAsks_;
+    double linkLedTempo_ = 0.0;
+    bool notePlayAsk(const std::string& organism, const void* who, unsigned count);
+    void takeEchoesFrom(const std::string& organism, EchoesParams& source);
+    void followLeadTempo(double bpm);
     std::atomic<bool> linkEnabled_{false};
     std::atomic<bool> linkAlign_{false};
     std::atomic<bool> linkStartStop_{false};
@@ -1071,7 +1184,7 @@ private:
     std::map<std::string, bool> randomHigh_;
     std::map<std::string, bool> evolveHigh_;
     std::map<std::string, bool> transportHigh_;
-    std::map<std::string, bool> presetStepHigh_;
+    std::map<std::string, bool> stepHigh_;
     int patternBatch_ = 0;
     std::set<std::string> patternPending_;
     std::map<std::string, std::vector<float>> oscOutLast_;

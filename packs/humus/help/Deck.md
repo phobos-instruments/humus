@@ -6,15 +6,17 @@ A DJ deck for sound files and videos: pitch fader, beatgrid, cues, loops, and ti
 
 **Beatmatching** Loading a track detects its BPM, grid and key. Flag two decks Sync and both ride the patch's tempo, in time with every sequencer and delay in the patch.
 
-**Videos** Load a video and the deck plays its sound and sends its picture from the video outlet; the picture follows the platter, scratching included. PictureSync trims the picture against the sound in milliseconds if your screen is late or early.
+**Videos** Load a video and the deck plays its sound and sends its picture from the video outlet; the picture follows the platter, scratching included, and a roll stutters the picture with the sound while the track runs on underneath. PictureSync trims the picture against the sound in milliseconds if your screen is late or early.
 
 **Peak** Press Peak and the deck loops the loudest part of the track for eight beats, starting on the beat before it when Quantize is on, so levels can be set on the biggest hit. Press again for the second loudest, and again for the third; all three are marked on the overview. The number beside the button is the loudest sample in the track, and turns red at full scale. A video's picture follows, so its loudest scene loops too.
+
+**Roll** Hold one of the roll pads, an eighth, a quarter, a half or a whole beat, and the deck repeats that much of the track from where it was, while the track runs on underneath; let go and it plays on from where it would have been. With Latch on, a press locks the roll: it keeps going after you let go, another pad changes its length, and pressing the lit pad again lets go. A pad you are holding shows a ring; a locked pad lights up.
 
 **Playhead anywhere** Right-click any knob in the patch and the deck's position, speed and seconds are under Control with.
 
 ## Parameters
 
-**File** The sound file or video the deck plays.
+**File** The sound file or video the deck plays. An animated GIF plays as a video with no sound, its picture following the platter, except on Windows for now.
 
 **AudioTrack** Which sound track of a video to play, when it has more than one.
 
@@ -67,6 +69,8 @@ A DJ deck for sound files and videos: pitch fader, beatgrid, cues, loops, and ti
 **LoopOut** Loop end, in samples.
 
 **LoopBeats** Beat-loop length, a quarter beat to 32 beats.
+
+**RollLatch** Shown as Latch: a roll pad stays on when you let go, until you press it again. Turning it off lets a locked roll go.
 
 **Peak** Loops the loudest part of the track; each press moves on to the next of the three loudest.
 

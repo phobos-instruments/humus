@@ -3,8 +3,10 @@
 #include "core/plugins/PluginHost.h"
 
 #include <algorithm>
+#include <utility>
 
 #include "core/packs/ClassString.h"
+#include "core/plugins/PluginRollRule.h"
 #include "hum/Registry.h"
 
 #include "hum/dsp/DspMath.h"
@@ -239,7 +241,12 @@ const std::vector<ParamDesc>& PluginHost::learnFrom(const std::string& classRaw,
         if (name.empty()) name = "Param";
         if (++seen[name] > 1 || name == "Param")
             name += " #" + std::to_string(i);
-        schema.push_back({name, 0.0, 1.0, (double) p->getDefaultValue()});
+        ParamDesc d{name, 0.0, 1.0, (double) p->getDefaultValue()};
+        d.randomize = pluginroll::rolls({p->getName(64).trim().toStdString(), p->isAutomatable(),
+                                         p->isMetaParameter(),
+                                         p->getCategory() == juce::AudioProcessorParameter::genericParameter,
+                                         p == instance.getBypassParameter()});
+        schema.push_back(std::move(d));
     }
     return schemaCache_.emplace(classRaw, std::move(schema)).first->second;
 }

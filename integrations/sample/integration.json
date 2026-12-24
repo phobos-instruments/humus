@@ -1,0 +1,67 @@
+{
+  "id": "sample",
+  "name": "Sample",
+  "version": "1.0.0",
+  "description": "A small integration to learn from: makes a test tone for a sound slot, describes a box, and fits the tempo to a length.",
+  "author": "Phobos Instruments",
+  "api": "1.0",
+  "protocol": "1",
+  "permissions": ["read", "edit"],
+  "runtime": {"kind": "process", "program": "python", "args": ["{integration}/main.py"], "idle_seconds": 120},
+  "contributes": {
+    "commands": [
+      {
+        "id": "make-tone",
+        "title": "Make a test tone",
+        "description": "A steady tone at one note, to check a chain with.",
+        "result": "file",
+        "input": {
+          "type": "object",
+          "properties": {
+            "note": {"type": "string", "title": "Note", "description": "A name such as A3 or C#4, or a MIDI number", "default": "A3"},
+            "seconds": {"type": "number", "title": "Seconds", "minimum": 0.5, "maximum": 30, "default": 4},
+            "shape": {"type": "string", "title": "Shape", "enum": ["sine", "triangle", "square"], "default": "sine"}
+          },
+          "required": ["note"]
+        }
+      },
+      {
+        "id": "describe-box",
+        "title": "Describe this box",
+        "description": "Says what the box is and how many controls it has.",
+        "result": "text"
+      },
+      {
+        "id": "fit-tempo",
+        "title": "Fit the tempo to a length",
+        "description": "Sets the tempo so that a number of bars lasts a number of seconds.",
+        "input": {
+          "type": "object",
+          "properties": {
+            "bars": {"type": "integer", "title": "Bars", "minimum": 1, "maximum": 64, "default": 8},
+            "seconds": {"type": "number", "title": "Seconds", "minimum": 1, "maximum": 600, "default": 15}
+          },
+          "required": ["bars", "seconds"]
+        }
+      },
+      {
+        "id": "check",
+        "title": "Check",
+        "description": "Says which Python runs the integration.",
+        "result": "text"
+      }
+    ],
+    "menus": [
+      {"command": "make-tone", "on": "slot", "when": {"slot": "sound"}},
+      {"command": "describe-box", "on": "box"},
+      {"command": "fit-tempo", "on": "canvas"}
+    ],
+    "settings": [
+      {"key": "python", "type": "program", "title": "Python", "look": ["python3", "python", "py"],
+       "description": "The Python 3 that runs this integration"},
+      {"key": "level", "type": "number", "title": "Tone level (dB)", "minimum": -48, "maximum": 0, "default": -12}
+    ],
+    "actions": [{"id": "check", "title": "Check", "command": "check"}],
+    "sections": [{"page": "audio", "title": "Test tone", "settings": ["level"]}]
+  }
+}

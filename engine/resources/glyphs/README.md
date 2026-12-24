@@ -15,6 +15,12 @@ The five edit tools ship here as examples - `Pointer.svg`, `Pencil.svg`,
 for itself. Edit one, or swap in your own, to change the tool strip and the
 mouse cursor that goes with it. Delete a file and the drawn icon comes back.
 
+Three more are drawn only here, because the version in code reads badly at
+toolbar size: `Panic.svg` (a crossed circle; the drawn one is the Warning
+triangle), `Metapad.svg` (a puck moved across a field) and
+`ParameterControl.svg` (a signal going into a knob; the drawn one is a twin of
+`KnobView`). Deleting one of these brings the weak drawing back.
+
 Draw on a square canvas, in black, with no background. The app recolours the
 whole drawing to whatever the theme asks for, so a multi-coloured icon comes
 out flat. `Record` takes a second file, `Record-active.svg`, because it is the

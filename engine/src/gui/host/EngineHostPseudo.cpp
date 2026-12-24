@@ -28,6 +28,21 @@ std::string EngineHost::clockNodeName() {
     return model_.organisms.back().name;
 }
 
+void EngineHost::adoptPatchLayer(const PatchDocumentModel& from) {
+    model_.clock = from.clock;
+    model_.metapad = from.metapad;
+    model_.masterLevel = from.masterLevel;
+    model_.masterLimiter = from.masterLimiter;
+    const std::string pseudo = "PseudoSP";
+    for (const auto& c : from.organisms) {
+        const auto& cls = c.classRaw;
+        const bool isPseudo = cls.size() >= pseudo.size() && cls.compare(cls.size() - pseudo.size(), pseudo.size(), pseudo) == 0;
+        if (isPseudo && model_.byName(c.name) == nullptr) model_.organisms.push_back(c);
+    }
+    setTempo(from.clock.tempo);
+    requestRebuild();
+}
+
 std::string EngineHost::metapadNodeName() {
     for (auto& cm : model_.organisms)
         if (isMetapadPseudo(cm.displayClass)) return cm.name;

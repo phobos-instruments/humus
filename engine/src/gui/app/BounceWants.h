@@ -51,6 +51,7 @@ struct BounceOffer {
     double selectFrom = 0.0, selectTo = 0.0;
     juce::File folder;
     juce::String stem;
+    juce::String song;
 };
 
 }

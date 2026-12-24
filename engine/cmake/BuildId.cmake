@@ -7,7 +7,7 @@ set(BUILD_ID "")
 find_package(Git QUIET)
 if(GIT_FOUND AND EXISTS "${SRC_DIR}/.git")
   execute_process(
-    COMMAND "${GIT_EXECUTABLE}" describe --tags --always --dirty
+    COMMAND "${GIT_EXECUTABLE}" describe --tags --match "v[0-9]*" --always --dirty
     WORKING_DIRECTORY "${SRC_DIR}"
     OUTPUT_VARIABLE BUILD_ID
     OUTPUT_STRIP_TRAILING_WHITESPACE

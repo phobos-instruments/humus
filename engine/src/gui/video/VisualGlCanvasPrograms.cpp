@@ -1,30 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Gabriele Arcangelo Scalici (Phobos Instruments)
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "gui/video/VisualGlCanvas.h"
+#include "gui/video/BuiltinScene.h"
+#include "gui/video/SceneCompile.h"
 
 #include <cmath>
 
 namespace hum {
 
-const char* GlCanvas::builtinScene() {
-    return
-        "void main() {\n"
-        "    vec2 p = uv * 2.0 - 1.0;\n"
-        "    p.x *= hum_Resolution.x / max(hum_Resolution.y, 1.0);\n"
-        "    float t = hum_Time * 0.5;\n"
-        "    float r = length(p);\n"
-        "    float a = atan(p.y, p.x);\n"
-        "    float v = sin(r * (5.0 + 9.0 * hum_Knob1) - t * 2.5 + hum_Bands[1] * 7.0)\n"
-        "            + sin(a * 3.0 + t + hum_Bands[4] * 5.0)\n"
-        "            + sin((p.x + p.y) * (3.0 + 3.0 * hum_Knob3) + t * 1.7);\n"
-        "    v *= 0.3333;\n"
-        "    vec3 col = 0.5 + 0.5 * sin(v * 3.14159 + 6.28318 * hum_Knob2\n"
-        "                               + vec3(0.0, 2.1, 4.2));\n"
-        "    col *= (0.25 + 0.75 * hum_Level) * hum_Brightness;\n"
-        "    col += vec3(0.9, 0.65, 0.3) * hum_OnBeat * 0.3 * hum_Brightness;\n"
-        "    gl_FragColor = vec4(col, 1.0);\n"
-        "}\n";
-}
+const char* GlCanvas::builtinScene() { return builtinSceneSource(); }
 
 void GlCanvas::drawNoSignal(int w, int h) {
     if (w <= 0 || h <= 0) return;
@@ -89,6 +73,7 @@ void GlCanvas::fadeStep(float opacity) {
 
 void GlCanvas::drawQuad(unsigned int programId) {
     using namespace juce::gl;
+    if (vao_ != 0) glBindVertexArray(vao_);
     glBindBuffer(GL_ARRAY_BUFFER, quad_);
     const auto pos = glGetAttribLocation(programId, "pos");
     glEnableVertexAttribArray((GLuint) pos);
@@ -100,7 +85,8 @@ void GlCanvas::drawQuad(unsigned int programId) {
 
 std::unique_ptr<juce::OpenGLShaderProgram> GlCanvas::build(const char* frag, juce::String* err) {
     auto p = std::make_unique<juce::OpenGLShaderProgram>(ctx_);
-    if (p->addVertexShader(vertexSrc()) && p->addFragmentShader(frag) && p->link())
+    if (p->addVertexShader(forThisContext(vertexSrc(), false))
+        && p->addFragmentShader(forThisContext(juce::String::fromUTF8(frag), true)) && p->link())
         return p;
     if (err != nullptr) *err = p->getLastError();
     return nullptr;

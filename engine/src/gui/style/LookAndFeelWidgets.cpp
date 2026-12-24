@@ -3,9 +3,18 @@
 #include "gui/style/Colours.h"
 #include "gui/style/LookAndFeel.h"
 
+#include "gui/style/Contrast.h"
+
 namespace hum {
 
 namespace {
+float textFieldRadius(int height) { return juce::jmin(6.0f, (float) height * 0.3f); }
+
+constexpr float kWellFont = 14.0f;
+constexpr int kWellInset = 3;
+
+float controlRadius(float height) { return juce::jmin(5.0f, height * 0.3f); }
+
 juce::Path pillPath(juce::Rectangle<float> r, float rad, int connectedEdges) {
     const bool l = (connectedEdges & juce::Button::ConnectedOnLeft) != 0;
     const bool rr = (connectedEdges & juce::Button::ConnectedOnRight) != 0;
@@ -18,29 +27,14 @@ juce::Path pillPath(juce::Rectangle<float> r, float rad, int connectedEdges) {
 }
 }
 
-void fillOrganicPill(juce::Graphics& g, juce::Rectangle<float> r, float rad,
-                     juce::Colour fill, juce::Colour outline, bool raised) {
-    if (raised) {
-        g.setColour(juce::Colours::black.withAlpha(alpha::veil));
-        g.fillRoundedRectangle(r.translated(0.0f, 1.0f), rad);
-    }
-    juce::ColourGradient grad(fill.brighter(raised ? 0.10f : 0.02f), 0.0f, r.getY(),
-                              fill.darker(raised ? 0.12f : 0.04f), 0.0f, r.getBottom(), false);
-    g.setGradientFill(grad);
-    g.fillRoundedRectangle(r, rad);
-    g.setColour(outline);
-    g.drawRoundedRectangle(r.reduced(0.5f), rad, 1.0f);
-}
-
 void HumLookAndFeel::drawButtonBackground(juce::Graphics& g, juce::Button& b,
                                           const juce::Colour& backgroundColour,
                                           bool highlighted, bool down) {
-    auto r = b.getLocalBounds().toFloat().reduced(0.5f);
-    const float rad = juce::jmin(r.getHeight() * 0.45f, 9.0f);
-    juce::Colour fill = backgroundColour;
-    if (down) fill = fill.darker(0.15f);
-    else if (highlighted) fill = fill.brighter(0.06f);
-    juce::Colour outline = b.getToggleState() ? Palette::accent : Palette::border;
+    const auto r = b.getLocalBounds().toFloat().reduced(0.5f);
+    const float rad = controlRadius(r.getHeight());
+    const bool lit = b.isEnabled() && (highlighted || down);
+    juce::Colour fill = down ? backgroundColour.darker(0.15f) : lit ? backgroundColour.brighter(0.08f) : backgroundColour;
+    juce::Colour outline = b.getToggleState() ? Palette::accent : lit ? Palette::textDim : Palette::border;
 
     if (b.getProperties()["flatPill"]) {
         if (b.getToggleState()) {
@@ -48,18 +42,11 @@ void HumLookAndFeel::drawButtonBackground(juce::Graphics& g, juce::Button& b,
             return;
         }
         outline = juce::Colours::transparentBlack;
-        if (!down && !highlighted) fill = juce::Colours::transparentBlack;
+        if (!lit) fill = juce::Colours::transparentBlack;
     }
 
-    const int edges = b.getConnectedEdgeFlags();
-    if (edges == 0) {
-        fillOrganicPill(g, r, rad, fill, outline, !down);
-        return;
-    }
-    const juce::Path p = pillPath(r, rad, edges);
-    juce::ColourGradient grad(fill.brighter(down ? 0.02f : 0.10f), 0.0f, r.getY(),
-                              fill.darker(down ? 0.04f : 0.12f), 0.0f, r.getBottom(), false);
-    g.setGradientFill(grad);
+    const juce::Path p = pillPath(r, rad, b.getConnectedEdgeFlags());
+    g.setColour(fill);
     g.fillPath(p);
     g.setColour(outline);
     g.strokePath(p, juce::PathStrokeType(1.0f));
@@ -68,45 +55,46 @@ void HumLookAndFeel::drawButtonBackground(juce::Graphics& g, juce::Button& b,
 void HumLookAndFeel::drawTickBox(juce::Graphics& g, juce::Component&, float x, float y,
                                  float w, float h, bool ticked, bool enabled,
                                  bool highlighted, bool down) {
-    const float side = juce::jmin(w, h);
+    const float side = juce::jmin(w, h, 16.0f);
     juce::Rectangle<float> r(x + (w - side) * 0.5f, y + (h - side) * 0.5f, side, side);
-    r = r.reduced(1.0f);
-    const float rad = r.getWidth() * 0.40f;
+    r = r.reduced(1.5f);
+    const float rad = juce::jmax(1.5f, r.getWidth() * 0.18f);
 
-    g.setColour(juce::Colours::black.withAlpha(alpha::veil));
-    g.fillRoundedRectangle(r.translated(0.0f, 1.0f), rad);
-    juce::Colour base = ticked ? Palette::accent : Palette::panelLight;
-    if (!enabled) base = base.withAlpha(alpha::dim);
-    else if (down) base = base.darker(0.12f);
-    else if (highlighted) base = base.brighter(0.08f);
-    juce::ColourGradient grad(base.brighter(0.18f), 0.0f, r.getY(),
-                              base.darker(0.22f), 0.0f, r.getBottom(), false);
-    g.setGradientFill(grad);
+    juce::Colour fill = ticked ? Palette::accent : Palette::background;
+    juce::Colour edge = ticked ? Palette::accent : Palette::border;
+    if (down) fill = fill.darker(0.15f);
+    else if (highlighted) {
+        fill = fill.brighter(0.10f);
+        if (!ticked) edge = Palette::textDim;
+    }
+    if (!enabled) {
+        fill = fill.withMultipliedAlpha(alpha::dim);
+        edge = edge.withMultipliedAlpha(alpha::dim);
+    }
+    g.setColour(fill);
     g.fillRoundedRectangle(r, rad);
-    g.setColour(ticked ? Palette::accent.darker(0.2f) : Palette::border);
+    g.setColour(edge);
     g.drawRoundedRectangle(r.reduced(0.5f), rad, 1.0f);
 
     if (!ticked) return;
-    const auto stem = r.getRelativePoint(0.26f, 0.74f);
-    const auto tip = r.getRelativePoint(0.78f, 0.22f);
-    juce::Path leaf;
-    leaf.startNewSubPath(stem);
-    leaf.quadraticTo(r.getRelativePoint(0.72f, 0.68f), tip);
-    leaf.quadraticTo(r.getRelativePoint(0.32f, 0.28f), stem);
-    leaf.closeSubPath();
-    g.setColour(Palette::background);
-    g.fillPath(leaf);
-    g.setColour(Palette::accent.withAlpha(alpha::strong));
-    g.drawLine({stem, tip}, 1.0f);
+    juce::Path tick;
+    tick.startNewSubPath(r.getRelativePoint(0.24f, 0.53f));
+    tick.lineTo(r.getRelativePoint(0.42f, 0.71f));
+    tick.lineTo(r.getRelativePoint(0.77f, 0.31f));
+    g.setColour(contrast::readable(fill, Palette::background, Palette::text).withMultipliedAlpha(enabled ? 1.0f : alpha::dim));
+    g.strokePath(tick, juce::PathStrokeType(juce::jmax(1.6f, r.getWidth() * 0.14f), juce::PathStrokeType::curved,
+                                            juce::PathStrokeType::rounded));
 }
 
 void HumLookAndFeel::drawComboBox(juce::Graphics& g, int width, int height, bool isDown,
                                   int, int, int, int, juce::ComboBox& box) {
-    auto r = juce::Rectangle<float>(0.0f, 0.0f, (float) width, (float) height).reduced(0.5f);
-    const float rad = juce::jmin(r.getHeight() * 0.45f, 9.0f);
-    fillOrganicPill(g, r, rad,
-                    box.findColour(juce::ComboBox::backgroundColourId).darker(isDown ? 0.10f : 0.0f),
-                    Palette::border, !isDown);
+    const auto r = juce::Rectangle<float>(0.0f, 0.0f, (float) width, (float) height).reduced(0.5f);
+    const float rad = textFieldRadius(height);
+    const bool lit = box.isEnabled() && (isDown || box.isMouseOver(true) || box.hasKeyboardFocus(true));
+    g.setColour(Palette::background);
+    g.fillRoundedRectangle(r, rad);
+    g.setColour(box.hasKeyboardFocus(true) ? Palette::accent : lit ? Palette::textDim : Palette::border);
+    g.drawRoundedRectangle(r, rad, 1.0f);
     const float cx = r.getRight() - r.getHeight() * 0.55f, cy = r.getCentreY();
     const float s = juce::jmin(5.0f, r.getHeight() * 0.22f);
     juce::Path v;
@@ -119,10 +107,27 @@ void HumLookAndFeel::drawComboBox(juce::Graphics& g, int width, int height, bool
 }
 
 void HumLookAndFeel::positionComboBoxText(juce::ComboBox& box, juce::Label& label) {
-    const int inset = juce::jmax(6, (int) (box.getHeight() * 0.30f));
-    label.setBounds(inset, 1, box.getWidth() - inset - (int) (box.getHeight() * 0.9f),
-                    box.getHeight() - 2);
-    label.setFont(getComboBoxFont(box));
+    label.setBounds(kWellInset, 1, box.getWidth() - kWellInset - (int) (box.getHeight() * 0.9f), box.getHeight() - 2);
+    label.setFont(juce::Font(juce::FontOptions(juce::jmin(kWellFont, getComboBoxFont(box).getHeight()))));
+}
+
+void HumLookAndFeel::fillTextEditorBackground(juce::Graphics& g, int width, int height, juce::TextEditor& editor) {
+    const auto fill = editor.findColour(juce::TextEditor::backgroundColourId);
+    if (fill.isTransparent()) return;
+    g.setColour(fill);
+    g.fillRoundedRectangle(juce::Rectangle<float>(0.0f, 0.0f, (float) width, (float) height), textFieldRadius(height));
+}
+
+void HumLookAndFeel::drawTextEditorOutline(juce::Graphics& g, int width, int height, juce::TextEditor& editor) {
+    if (!editor.isEnabled()) return;
+    const bool focused = editor.hasKeyboardFocus(true) && !editor.isReadOnly();
+    const auto colour = editor.findColour(focused ? juce::TextEditor::focusedOutlineColourId
+                                                  : juce::TextEditor::outlineColourId);
+    if (colour.isTransparent()) return;
+    const float stroke = focused ? 1.5f : 1.0f;
+    g.setColour(colour);
+    g.drawRoundedRectangle(juce::Rectangle<float>(0.0f, 0.0f, (float) width, (float) height).reduced(stroke * 0.5f),
+                           textFieldRadius(height), stroke);
 }
 
 void HumLookAndFeel::drawPopupMenuBackground(juce::Graphics& g, int width, int height) {

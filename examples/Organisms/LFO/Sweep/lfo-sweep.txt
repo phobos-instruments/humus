@@ -1,0 +1,1 @@
+a pad whose brightness an LFO opens and closes in time with the song

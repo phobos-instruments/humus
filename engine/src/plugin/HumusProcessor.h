@@ -13,6 +13,7 @@
 #include "plugin/PluginAudioIo.h"
 #include "plugin/PatchPanes.h"
 #include "plugin/PluginSession.h"
+#include "plugin/SessionLoops.h"
 #include "plugin/VideoWindows.h"
 
 namespace hum {
@@ -28,6 +29,7 @@ public:
     struct Setup {
         HostScheduler* scheduler = nullptr;
         bool loadUserExtensions = true;
+        SessionLoops::DocumentSource dawDocument;
     };
     HumusProcessor() : HumusProcessor(Setup{}) {}
     explicit HumusProcessor(Setup setup);
@@ -36,6 +38,7 @@ public:
     EngineHost& host() { return *host_; }
     VideoWindows& videoWindows() { return *videoWindows_; }
     PaneLayout& paneLayout() { return paneLayout_; }
+    const SessionLoops& sessionLoops() const { return loops_; }
     juce::AudioParameterFloat& macro(int i) { return *macros_[(size_t) i]; }
     bool loadPatch(const juce::File& file, std::string& error);
     bool loadPatchText(const std::string& text, const std::string& documentPath, std::string& error);
@@ -71,6 +74,7 @@ private:
     std::array<juce::AudioParameterFloat*, DawBridge::kControls> macros_{};
     std::unique_ptr<EngineHost> host_;
     std::unique_ptr<VideoWindows> videoWindows_;
+    SessionLoops loops_;
     PaneLayout paneLayout_;
     juce::AudioBuffer<float> inScratch_;
     juce::MidiBuffer dawIn_;

@@ -22,7 +22,6 @@ public:
 
     static bool available();
     static juce::StringArray containers();
-    static std::string extraContainers();
     static std::vector<std::string> audioTrackNames(const juce::File& file);
 
     juce::Array<int> getPossibleSampleRates() override { return {}; }

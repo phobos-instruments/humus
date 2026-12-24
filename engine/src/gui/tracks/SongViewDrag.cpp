@@ -11,6 +11,7 @@
 #include <cmath>
 #include "gui/tracks/AutoPointPopup.h"
 #include "gui/app/QwertyPiano.h"
+#include "gui/common/Dialogs.h"
 #include "gui/common/Localisation.h"
 #include "gui/tracks/ClipChrome.h"
 
@@ -312,8 +313,8 @@ void SongView::itemDropped(const juce::DragAndDropTarget::SourceDetails& d) {
     std::string err;
     host().printToTimeline(node, err, at);
     if (!err.empty())
-        juce::AlertWindow::showMessageBoxAsync(juce::MessageBoxIconType::InfoIcon, tr("tracks-pane-input.midi-to-track", "MIDI to Track"),
-                                               juce::String(err));
+        dialogs::message(juce::MessageBoxIconType::InfoIcon, tr("tracks-pane-input.midi-to-track", "MIDI to Track"),
+                         juce::String(err), this);
     rebuild();
     repaintAll();
 }

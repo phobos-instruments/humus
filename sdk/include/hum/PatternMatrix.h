@@ -38,6 +38,14 @@ inline int stepTicksFor(const std::string& resolution) {
     return (Pattern::kTicksPerBeat * 4) / denom;
 }
 
+inline constexpr int kMaxPatternSteps = 32;
+
+inline bool tripletStep(int stepTicks) {
+    return stepTicks > 0 && (Pattern::kTicksPerBeat * 4 / stepTicks) % 3 == 0;
+}
+
+inline bool tripletResolution(const std::string& resolution) { return tripletStep(stepTicksFor(resolution)); }
+
 inline int wrappedNudge(int current, int by, int steps) {
     if (steps <= 0) return 0;
     int r = ((current + by) % steps + steps) % steps;

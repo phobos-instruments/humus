@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "core/params/PatternRolls.h"
+#include "core/pattern/StepBanks.h"
 #include "core/params/RollScope.h"
 #include "gui/host/BrickHost.h"
 #include "gui/editor/Words.h"
@@ -24,7 +25,7 @@ inline constexpr Words kUnwiredRow{"sequence-grid.unwired-row", "(row {n})"};
 
 class SequenceGridModel {
 public:
-    static constexpr int kRows = 8, kSteps = 16;
+    static constexpr int kRows = 8;
     static constexpr int kStepTicks = Pattern::kTicksPerBeat / 4;
 
     struct Params {
@@ -39,6 +40,17 @@ public:
     }
 
     int rows() const { return rows_; }
+
+    int stepTicks() const {
+        const auto* cm = host_.model().byName(organism_);
+        return cm != nullptr && cm->pattern.present ? stepbanks::stepTicksOf(cm->pattern) : kStepTicks;
+    }
+    int steps() const {
+        const auto* cm = host_.model().byName(organism_);
+        if (cm == nullptr || !cm->pattern.present) return Pattern::kTicksPerBeat * 4 / kStepTicks;
+        return std::min(stepbanks::laneSteps(cm->pattern), kMaxPatternSteps);
+    }
+    int stepsPerBeat() const { return std::max(1, Pattern::kTicksPerBeat / stepTicks()); }
 
     static std::string param(const std::string& prefix, int row) { return prefix + std::to_string(row + 1); }
 
@@ -75,7 +87,7 @@ public:
 
     bool on(int row, int step) const {
         const auto t = triggers(row);
-        return std::find(t.begin(), t.end(), step * kStepTicks) != t.end();
+        return std::find(t.begin(), t.end(), step * stepTicks()) != t.end();
     }
 
     void beginPaint(int row, int step) {
@@ -87,7 +99,7 @@ public:
 
     bool paintAt(int row, int step) {
         if (!painting_) return false;
-        const int tick = step * kStepTicks;
+        const int tick = step * stepTicks();
         const bool has = on(row, step);
         if (paintOn_ && !has) patterns_.addTrigger(organism_, row, tick);
         else if (!paintOn_ && has) patterns_.removeTrigger(organism_, row, tick);
@@ -109,9 +121,10 @@ public:
             if (action == BankAction::Random && rowLocked(row)) continue;
             std::vector<int> ticks;
             if (action == BankAction::Random) {
-                const auto cells = randomTriggerRow(kSteps, 0.10 + dice.nextDouble() * 0.35, dice);
-                for (int s = 0; s < kSteps && s < (int) cells.size(); ++s)
-                    if (cells[(size_t) s]) ticks.push_back(s * kStepTicks);
+                const int n = steps(), at = stepTicks();
+                const auto cells = randomTriggerRow(n, 0.10 + dice.nextDouble() * 0.35, dice);
+                for (int s = 0; s < n && s < (int) cells.size(); ++s)
+                    if (cells[(size_t) s]) ticks.push_back(s * at);
             } else if (action == BankAction::CopyTo) {
                 ticks = triggers(row);
             }
@@ -128,9 +141,10 @@ public:
 
     bool setChance(int row, int step, int percent) {
         auto updated = chances(row);
-        updated.resize((size_t) kSteps, kFullChance);
+        const int n = steps();
+        if ((int) updated.size() < n) updated.resize((size_t) n, kFullChance);
         const int value = std::clamp(percent, 0, kFullChance);
-        if (step < 0 || step >= kSteps || updated[(size_t) step] == value) return false;
+        if (step < 0 || step >= n || updated[(size_t) step] == value) return false;
         updated[(size_t) step] = value;
         patterns_.setStepChances(organism_, chanceOrdinal(bank(), row), updated);
         return true;
@@ -155,7 +169,7 @@ public:
             const int dur = cm && cm->pattern.present ? cm->pattern.duration : 0;
             if (dur > 0) {
                 const double tick = std::fmod(host_.positionBeats() * Pattern::kTicksPerBeat, (double) dur);
-                step = (int) (tick / kStepTicks) % kSteps;
+                step = (int) (tick / stepTicks()) % steps();
             }
         }
         const int b = bank();

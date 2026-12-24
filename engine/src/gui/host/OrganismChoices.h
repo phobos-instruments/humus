@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Gabriele Arcangelo Scalici (Phobos Instruments)
 // SPDX-License-Identifier: AGPL-3.0-only
 #pragma once
+#include <cstddef>
 #include <optional>
 #include <string>
 #include <utility>
@@ -10,6 +11,7 @@
 #include "gui/editor/Words.h"
 #include "gui/host/ModelHost.h"
 #include "hum/caps/Files.h"
+#include "hum/caps/Graph.h"
 #include "hum/caps/Params.h"
 
 namespace hum {
@@ -36,6 +38,11 @@ inline std::optional<ChoiceItems> organismChoiceItems(ModelHost& host, const std
         }
         if (items.empty()) items.push_back({0, host.translated(kOneTrack.key, kOneTrack.written)});
         return items;
+    }
+    if (auto* named = dynamic_cast<NamedChoices*>(host.liveOrganism(organism))) {
+        const auto names = named->namedChoices(source);
+        for (std::size_t i = 0; i < names.size(); ++i) items.push_back({(int) i + 1, names[i]});
+        if (!items.empty()) return items;
     }
     return std::nullopt;
 }

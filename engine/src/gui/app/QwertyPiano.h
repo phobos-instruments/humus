@@ -3,6 +3,8 @@
 #pragma once
 #include <functional>
 #include <map>
+#include <string>
+#include <string_view>
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
@@ -44,10 +46,10 @@ public:
         if (!active() || typingInTextEditor()) return false;
         if (k.getModifiers().isAnyModifierKeyDown()) return false;
         const auto c = (char) juce::CharacterFunctions::toLowerCase(k.getTextCharacter());
-        if (c == 'z' || c == 'x') {
+        if (c == kOctaveDown || c == kOctaveUp) {
             silenceHeld();
             baseNote_ = juce::jlimit(kMinBaseNote, kMaxBaseNote,
-                                     baseNote_ + (c == 'x' ? 12 : -12));
+                                     baseNote_ + (c == kOctaveUp ? 12 : -12));
             if (auto* strip = MidiKeyboardStrip::activeStrip())
                 strip->ensureKeyRangeVisible(baseNote_, baseNote_ + (int) kKeys.size() - 1);
             return true;
@@ -60,7 +62,7 @@ public:
         if (typingInTextEditor()) { releaseAll(); return false; }
         const bool shortcutHeld = juce::ModifierKeys::currentModifiers.testFlags(
             juce::ModifierKeys::ctrlModifier | juce::ModifierKeys::altModifier
-            | juce::ModifierKeys::commandModifier);
+            | juce::ModifierKeys::commandModifier | juce::ModifierKeys::shiftModifier);
         auto* strip = MidiKeyboardStrip::activeStrip();
         bool changed = false;
         for (size_t i = 0; i < kKeys.size(); ++i) {
@@ -82,11 +84,18 @@ public:
         return changed;
     }
 
-private:
     static bool typingInTextEditor() {
         return dynamic_cast<juce::TextEditor*>(
                    juce::Component::getCurrentlyFocusedComponent()) != nullptr;
     }
+
+    static bool playsNotes(const std::string& key) {
+        if (key.size() != 1) return false;
+        const char c = (char) juce::CharacterFunctions::toLowerCase((juce::juce_wchar) key[0]);
+        return c == kOctaveDown || c == kOctaveUp || kKeys.find(c) != std::string_view::npos;
+    }
+
+private:
 
     void releaseAll() {
         for (auto& [c, h] : held_) if (h.note >= 0) sound(h.strip, h.note, false);
@@ -114,6 +123,7 @@ private:
     }
 
     static constexpr std::string_view kKeys{"awsedftgyhujkolp;"};
+    static constexpr char kOctaveDown = 'z', kOctaveUp = 'x';
 
 public:
     static constexpr int kDefaultBaseNote = 24;

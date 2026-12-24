@@ -30,9 +30,11 @@ public:
         return f;
     }
     static juce::File file();
+    void useFile(const juce::File& f);
 
 private:
     AppSettings();
+    void read();
     void save();
 
     std::unique_ptr<juce::XmlElement> root_;

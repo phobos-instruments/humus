@@ -12,6 +12,7 @@
 #include "core/params/Randomize.h"
 #include <algorithm>
 #include <map>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -100,7 +101,7 @@ void EngineHost::promotePodStrays(const std::string& pod, int domain,
 }
 
 std::string EngineHost::makePod(const std::vector<std::string>& nodes, juce::Point<int> at,
-                                const std::string& scope) {
+                                const std::string& scope, const std::vector<std::string>& notes) {
     std::vector<std::string> members;
     for (const auto& n : nodes) {
         if (!pods::inScope(n, scope)) continue;
@@ -140,7 +141,15 @@ std::string EngineHost::makePod(const std::vector<std::string>& nodes, juce::Poi
             if (c.name.rfind(pre, 0) == 0)
                 moves.emplace_back(c.name, pod + "/" + leaf + "/" + c.name.substr(pre.size()));
     }
+    std::set<std::string> movers;
+    for (const auto& m : moves) movers.insert(m.first);
+    changeCordShapes([&](const std::string& src, const std::string& dst, CordShape& shape) {
+        if (movers.count(src) != movers.count(dst)) shape.bends.clear();
+    });
     for (const auto& m : moves) renameReferences(m.first, m.second);
+    for (const auto& n : members) annotation::movePod(model_.annotations, n, pod + "/" + pods::leafOf(n));
+    for (const auto& id : notes)
+        if (auto* a = annotation::find(model_.annotations, id); a != nullptr && a->pod == scope) a->pod = pod;
     for (const auto& n : members)
         if (auto it = positions_.find(n); it != positions_.end()) {
             positions_[pod + "/" + pods::leafOf(n)] = it->second;
@@ -153,8 +162,26 @@ std::string EngineHost::makePod(const std::vector<std::string>& nodes, juce::Poi
     promotePodStrays(pod, 0, above, below);
     promotePodStrays(pod, 1, above + juce::Point<int>{0, -80}, below + juce::Point<int>{0, 80});
     promotePodStrays(pod, 2, above + juce::Point<int>{0, -160}, below + juce::Point<int>{0, 160});
+    lowerPodInsideBelowCrumb(pod);
     endTransaction();
     return pod;
+}
+
+void EngineHost::lowerPodInsideBelowCrumb(const std::string& pod) {
+    int top = pods::kInnerTopY;
+    for (const auto& [name, at] : positions_)
+        if (pods::parentOf(name) == pod) top = std::min(top, at.y);
+    for (const auto& a : model_.annotations)
+        if (a.pod == pod) top = std::min(top, a.y);
+    const int down = pods::kInnerTopY - top;
+    if (down <= 0) return;
+    for (auto& [name, at] : positions_)
+        if (pods::parentOf(name) == pod) at.y += down;
+    for (auto& a : model_.annotations)
+        if (a.pod == pod) a.y += down;
+    changeCordShapes([&](const std::string& src, const std::string& dst, CordShape& shape) {
+        if (pods::scopeOfCord(src, dst) == pod) shape.shift(0, down);
+    });
 }
 
 bool EngineHost::renamePod(const std::string& pod, const std::string& newLeaf) {
@@ -171,6 +198,7 @@ bool EngineHost::renamePod(const std::string& pod, const std::string& newLeaf) {
     for (auto& n : inner)
         renameReferences(n, target + "/" + n.substr(pre.size()));
     renamePodActions(pod, target);
+    annotation::movePod(model_.annotations, pod, target);
     if (auto it = positions_.find(pod); it != positions_.end()) {
         positions_[target] = it->second;
         positions_.erase(it);
@@ -275,6 +303,7 @@ void EngineHost::ungroupPod(const std::string& pod) {
         for (int n = 2; model_.byName(target) != nullptr || pods::isPod(model_, target); ++n)
             target = prefix + seg + "_" + std::to_string(n);
         const std::string from = pre + seg;
+        annotation::movePod(model_.annotations, from, target);
         for (const auto& c : model_.organisms) {
             if (c.name == from) moves.emplace_back(c.name, target);
             else if (c.name.rfind(from + "/", 0) == 0)
@@ -282,6 +311,7 @@ void EngineHost::ungroupPod(const std::string& pod) {
         }
     }
     for (const auto& m : moves) renameReferences(m.first, m.second);
+    annotation::movePod(model_.annotations, pod, scope);
     positions_.erase(pod);
     endTransaction();
     requestRebuild();
@@ -300,8 +330,13 @@ void EngineHost::deletePod(const std::string& pod) {
                                        return under(c.src) || under(c.dst);
                                    }),
                     list->end());
+    auto& pb = model_.perfBoxes;
+    pb.erase(std::remove_if(pb.begin(), pb.end(), [&](const PerformanceBox& b) { return under(b.organism); }),
+             pb.end());
     for (auto it = positions_.begin(); it != positions_.end();)
         it = (under(it->first) || it->first == pod) ? positions_.erase(it) : std::next(it);
+    annotation::erasePod(model_.annotations, pod);
+    annotationDesk_.tidy();
     requestRebuild();
 }
 

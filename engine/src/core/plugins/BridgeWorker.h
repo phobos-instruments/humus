@@ -13,10 +13,13 @@
 
 namespace hum {
 
-class BridgeWorker : public juce::ChildProcessWorker, private juce::Thread {
+class BridgeWorker : public juce::ChildProcessWorker, private juce::Thread, private juce::Timer {
 public:
     BridgeWorker() : juce::Thread("hum-bridge-render") {}
-    ~BridgeWorker() override { stopServing(); }
+    ~BridgeWorker() override {
+        stopTimer();
+        stopServing();
+    }
 
     std::function<void()> onQuit;
 
@@ -39,6 +42,8 @@ private:
                                 const juce::String& classRaw, double sr, int maxBlock,
                                 const juce::String& stateB64);
     void run() override;
+    void timerCallback() override;
+    void sendLabels();
     void stopServing();
     void quit() {
         stopServing();
@@ -50,6 +55,8 @@ private:
     Transport transport_;
     uint32_t lastSeq_ = 0;
     std::atomic<bool> serving_{false};
+    unsigned touchSeen_ = 0, labelsSeen_ = 0;
+    static constexpr int kWatchMs = 50;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(BridgeWorker)
 };

@@ -24,7 +24,8 @@
     "4",
     "5"
    ],
-   "reclass": "inputs"
+   "reclass": "inputs",
+   "size-name": "Bands"
   },
   {
    "type": "knob",

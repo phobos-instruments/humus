@@ -168,6 +168,7 @@ void PatcherCanvas::moveCarried(const PortRef& to, const juce::ModifierKeys& mod
     host_.beginTransaction();
     for (const auto& c : carried_) {
         if (c.shift > 0 && !pair) continue;
+        const NewCordsLike alike(host_, host_.cordShape(idOf(c.cord.real)).style);
         removeCord(c.cord.real);
         reconnect(c.cord, to, to.port + c.shift);
     }

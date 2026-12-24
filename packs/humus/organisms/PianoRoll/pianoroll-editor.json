@@ -6,6 +6,7 @@
     {
       "type": "piano-roll",
       "bars": "Bars",
+      "meter": "Meter",
       "swing": "Swing",
       "swing-follow": "SwingFollow",
       "swing-unit": "SwingUnit",

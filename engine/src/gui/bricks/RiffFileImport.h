@@ -10,6 +10,7 @@
 #include <juce_gui_basics/juce_gui_basics.h>
 
 #include "gui/bricks/BankBrowser.h"
+#include "gui/common/Dialogs.h"
 #include "gui/editor/BankSlotSpec.h"
 #include "gui/editor/files/RiffImportPlan.h"
 #include "gui/editor/juce/JuceFilePicker.h"
@@ -49,11 +50,11 @@ inline void importRiffFiles(BrickHost& host, const std::string& name, const juce
     for (const auto& p : paths) list.push_back(p.toStdString());
     const auto all = files::readRiffPaths(list);
     if (all.empty()) {
-        juce::AlertWindow::showMessageBoxAsync(
+        dialogs::message(
             juce::MessageBoxIconType::InfoIcon, tr("riff-import.nothing-title", "No pattern found"),
             tr("riff-import.nothing",
                "Nothing in that file reads as a bassline pattern. Riff takes standard MIDI files "
-               "and the .syx pattern dumps and .seq pattern files of the common acid-box clones."));
+               "and the .syx pattern dumps and .seq pattern files of the common acid-box clones."), nullptr);
         return;
     }
     host.pushUndo();
@@ -65,11 +66,11 @@ inline void importRiffFiles(BrickHost& host, const std::string& name, const juce
         host.patterns().setBasslineSteps(name, plan.firstBank + i, all[(size_t) i].steps);
     rememberRiffs(host, name, paths);
     if (plan.overflow)
-        juce::AlertWindow::showMessageBoxAsync(
+        dialogs::message(
             juce::MessageBoxIconType::InfoIcon, tr("riff-import.overflow-title", "Some patterns left out"),
             tr("riff-import.overflow",
                "Not every pattern in that file fitted: they fill the banks from the one showing "
-               "up to H. Pick bank A first to take up to eight."));
+               "up to H. Pick bank A first to take up to eight."), nullptr);
 }
 
 inline void browseRiffs(BrickHost& host, const std::string& name, juce::Rectangle<int> anchor,

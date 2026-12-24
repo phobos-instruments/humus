@@ -124,6 +124,18 @@ void BridgeClient::handleMessageFromWorker(const juce::MemoryBlock& mb) {
         case BridgeMsg::FloatClosed:
             juce::MessageManager::callAsync([cb = onFloatClosed] { if (cb) cb(); });
             break;
+        case BridgeMsg::Touched: {
+            const int index = is.readInt();
+            if (onTouched) onTouched(index);
+            break;
+        }
+        case BridgeMsg::Labels: {
+            const int n = juce::jlimit(0, kBridgeMaxParams, is.readInt());
+            std::vector<std::string> labels;
+            for (int i = 0; i < n; ++i) labels.push_back(is.readString().toStdString());
+            if (onLabels) onLabels(std::move(labels));
+            break;
+        }
         default:
             break;
     }

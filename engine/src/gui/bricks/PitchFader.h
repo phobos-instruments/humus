@@ -104,16 +104,17 @@ private:
             b.onRightClick = [this, param](juce::Point<int> at) {
                 showAutomateMenu(host_, name_, param, at, [this] { repaint(); });
             };
-            learned_.push_back({[&b](bool controlled, bool locked, bool lit) {
+            learned_.push_back({[&b](bool controlled, bool locked, bool lit, bool learning) {
                                     b.setMarks(controlled, locked);
                                     b.setLit(lit);
+                                    b.setLearning(learning);
                                 },
                                 param});
         }
         addAndMakeVisible(b);
     }
 
-    struct Learned { std::function<void(bool, bool, bool)> mark; std::string param; };
+    struct Learned { std::function<void(bool, bool, bool, bool)> mark; std::string param; };
 
     void timerCallback() override {
         const double r = pitch_.range();
@@ -123,7 +124,7 @@ private:
         range_.setButtonText(juce::String(pitch_.rangeText()));
         for (const auto& [mark, param] : learned_)
             mark(paramIsControlled(host_, name_, param), host_.rollLocked(name_, param),
-                 host_.firedRecently(name_, param));
+                 host_.firedRecently(name_, param), host_.isLearnTarget(name_, param));
         repaint();
     }
 

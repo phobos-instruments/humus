@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Gabriele Arcangelo Scalici (Phobos Instruments)
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "gui/tracks/TracksPane.h"
+#include "gui/common/ScrollDirection.h"
 
 #include <algorithm>
 #include <cmath>
@@ -54,18 +55,19 @@ void TracksPane::mouseMagnify(const juce::MouseEvent& e, float scaleFactor) {
     zoomAbout((float) e.getPosition().x, scaleFactor);
 }
 
-void TracksPane::mouseWheelMove(const juce::MouseEvent& e, const juce::MouseWheelDetails& wheel) {
+void TracksPane::mouseWheelMove(const juce::MouseEvent& e, const juce::MouseWheelDetails& raw) {
     if (e.mods.isCommandDown() || e.mods.isCtrlDown()) {
-        zoomAbout((float) e.getPosition().x, wheel.deltaY > 0 ? 1.15 : 1.0 / 1.15);
+        zoomAbout((float) e.getPosition().x, raw.deltaY > 0 ? 1.15 : 1.0 / 1.15);
         return;
     }
+    const auto wheel = scrolling::oriented(raw);
     const auto scrollBy = [this](double d) {
         view_.scrollBeats = std::max(0.0, view_.scrollBeats - d * 0.5 * (getWidth() - kStripW) / view_.ppb);
     };
     if (e.mods.isShiftDown() || mode_ == Mode::Clip) {
         scrollBy(std::abs(wheel.deltaX) > std::abs(wheel.deltaY) ? wheel.deltaX : wheel.deltaY);
     } else if (mode_ == Mode::Track) {
-        rollView_.mouseWheelMove(e.getEventRelativeTo(&rollView_), wheel);
+        rollView_.mouseWheelMove(e.getEventRelativeTo(&rollView_), raw);
         return;
     } else {
         if (wheel.deltaX != 0.0f) scrollBy(wheel.deltaX);

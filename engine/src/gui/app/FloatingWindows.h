@@ -137,27 +137,27 @@ public:
 
     FloatingPaneWindow(const juce::String& name, juce::Component* content,
                        juce::Rectangle<int> bounds, std::function<void()> onCloseRequested,
-                       juce::Component* strip = nullptr, int stripH = 0)
+                       juce::Component* strip = nullptr, int stripH = 0, int minW = kPaneMinW)
         : juce::DocumentWindow(name, Palette::background, juce::DocumentWindow::closeButton),
-          onClose_(std::move(onCloseRequested)) {
+          onClose_(std::move(onCloseRequested)), minW_(juce::jmax(kPaneMinW, minW)) {
         setUsingNativeTitleBar(true);
         holder_.setParts(strip, stripH, content);
         setContentNonOwned(&holder_, false);
         setResizable(true, false);
         if (bounds.getWidth() > 50 && bounds.getHeight() > 50) setBounds(bounds);
         else                                                   centreWithSize(360, 420);
-        setWindowMinimumSize(*this, kPaneMinW, kPaneMinH);
+        setWindowMinimumSize(*this, minW_, kPaneMinH);
         setVisible(true);
-        setWindowMinimumSize(*this, kPaneMinW, kPaneMinH);
+        setWindowMinimumSize(*this, minW_, kPaneMinH);
     }
 
     void moved() override {
         juce::DocumentWindow::moved();
-        refreshWindowMinimum(*this, kPaneMinW, kPaneMinH);
+        refreshWindowMinimum(*this, minW_, kPaneMinH);
     }
     void resized() override {
         juce::DocumentWindow::resized();
-        refreshWindowMinimum(*this, kPaneMinW, kPaneMinH);
+        refreshWindowMinimum(*this, minW_, kPaneMinH);
     }
 
     void releaseContent() { holder_.release(); }
@@ -176,6 +176,7 @@ public:
 private:
     PaneHolder holder_;
     std::function<void()> onClose_;
+    int minW_ = kPaneMinW;
 };
 
 }

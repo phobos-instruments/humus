@@ -19,7 +19,7 @@ void MainComponent::buildDock() {
 
     patcherView_.setViewedComponent(canvas_.get(), false);
     patcherView_.setScrollBarsShown(true, true);
-    paneCenter_.setContent(&patcherView_);
+    paneCenter_.setContent(&patcherBody_);
     paneRight_.setContent(propsPane_.get());
     paneBottom_.setContent(tracksPane_.get());
     addAndMakeVisible(paneCenter_);
@@ -29,24 +29,20 @@ void MainComponent::buildDock() {
     addAndMakeVisible(splitH_);
     organismTree_ = std::make_unique<OrganismTreePanel>();
     organismTree_->onAdd = [this](const std::string& cls) {
-        addAt(cls, patcherView_.getViewArea().getCentre());
+        addAt(cls, canvas_->seenArea().getCentre());
     };
-    paneLeft_.setContent(organismTree_.get());
-    addChildComponent(paneLeft_);
-    addChildComponent(splitL_);
+    patcherBody_.listPane().setContent(organismTree_.get());
 
-    center_ = {&paneCenter_, &patcherView_, &viewPatcher_, "Patcher"};
+    center_ = {&paneCenter_, &patcherBody_, &viewPatcher_, "Patcher"};
     right_  = {&paneRight_, propsPane_.get(), &viewProperties_, "Properties"};
     bottom_ = {&paneBottom_, tracksPane_.get(), &viewAutomation_, "Timeline"};
     bottom_.wantsTransport = true;
-    left_   = {&paneLeft_, organismTree_.get(), &viewOrganisms_, "Organisms"};
-    paneLeft_.onClose = [this] { viewOrganisms_.setToggleState(false, juce::sendNotification); };
-    paneLeft_.onDetach = [this] { detach(left_); };
-    splitL_.onDrag = [this](int d) {
-        leftW_ = juce::jlimit(160, juce::jmax(180, getWidth() - 400), leftW_ + d);
-        queueDockRelayout();
-    };
-    splitL_.onDragEnd = [this] { resized(); persistDock(); };
+    left_   = {&patcherBody_.listPane(), organismTree_.get(), &viewOrganisms_, "Organisms"};
+    patcherBody_.onUnfold = [this] { viewOrganisms_.setToggleState(true, juce::sendNotification); };
+    patcherBody_.onFold = [this] { viewOrganisms_.setToggleState(false, juce::sendNotification); };
+    patcherBody_.onDetachList = [this] { detach(left_); };
+    patcherBody_.onWidthChosen = [this] { persistDock(); };
+    patcherBody_.onCoverChanged = [this](int width) { if (canvas_) canvas_->setCoveredLeft(width); };
 
     paneCenter_.onClose = [this] { viewPatcher_.setToggleState(false, juce::sendNotification); };
     paneRight_.onClose  = [this] { viewProperties_.setToggleState(false, juce::sendNotification); };
@@ -74,7 +70,10 @@ void MainComponent::updateDock() {
     paneCenter_.setVisible(vis(center_));
     paneRight_.setVisible(vis(right_));
     paneBottom_.setVisible(vis(bottom_));
-    paneLeft_.setVisible(vis(left_));
+    patcherBody_.setShelf(left_.floated ? PatcherBody::Shelf::Away
+                          : viewOrganisms_.getToggleState() ? PatcherBody::Shelf::Open
+                                                            : PatcherBody::Shelf::Folded);
+    patcherBody_.setOpenerShown(center_.floated);
     resized();
 }
 
@@ -85,21 +84,46 @@ void MainComponent::detach(Dockable& d) {
     d.toggle->setFloated(true);
     if (d.wantsTransport) {
         d.strip = std::make_unique<TransportStrip>(host_);
-        d.strip->onPlay          = [this] { playBtn_.triggerClick(); };
-        d.strip->onPlayFromStart = [this] { playFromStartBtn_.triggerClick(); };
-        d.strip->onStop          = [this] { stopBtn_.triggerClick(); };
-        d.strip->onRecord        = [this] { recordBtn_.triggerClick(); };
-        d.strip->onLoop          = [this] { loopBtn_.triggerClick(); };
-        d.strip->onTempoMenu     = [this](juce::Point<int> at) { showTempoMenu(at); };
+        d.strip->onPress = [this](TransportControl c) { transportButton(c).triggerClick(); };
+        d.strip->onMenu = [this](TransportControl c, juce::Point<int> at) { showTransportMenu(c, at); };
+        d.strip->onTempoMenu = [this](juce::Point<int> at) { showTempoMenu(at); };
     }
+    if (d.floatBounds.getWidth() < kFirstFloatMin || d.floatBounds.getHeight() < kFirstFloatMin)
+        d.floatBounds = firstFloatBounds(d);
     d.win = std::make_unique<FloatingPaneWindow>(d.pane->title(), d.content, d.floatBounds,
                                                  [this, &d] { redock(d); },
                                                  d.strip.get(),
-                                                 d.strip ? TransportStrip::kHeight : 0);
+                                                 d.strip ? TransportStrip::kHeight : 0,
+                                                 d.strip ? TransportStrip::kMinWidth : FloatingPaneWindow::kPaneMinW);
     d.win->onUnhandledKey = [this](const juce::KeyPress& k) { return keyPressed(k); };
     d.win->onUnhandledKeyState = [this](bool down) { return keyStateChanged(down); };
     updateDock();
     persistDock();
+}
+
+juce::Button& MainComponent::transportButton(TransportControl c) {
+    switch (c) {
+        case TransportControl::GoToStart: return goStartBtn_;
+        case TransportControl::PlayFromStart: return playFromStartBtn_;
+        case TransportControl::Play: return playBtn_;
+        case TransportControl::Stop: return stopBtn_;
+        case TransportControl::Record: return recordBtn_;
+        case TransportControl::Loop: return loopBtn_;
+        case TransportControl::Click: return metroBtn_;
+        case TransportControl::Undo: return undoBtn_;
+        case TransportControl::Redo: return redoBtn_;
+        case TransportControl::Panic: return panicBtn_;
+    }
+    return playBtn_;
+}
+
+void MainComponent::showTransportMenu(TransportControl c, juce::Point<int> at) {
+    if (c == TransportControl::Click) {
+        showMetroMenu(juce::Rectangle<int>(at.x, at.y, 1, 1));
+        return;
+    }
+    if (auto* mappable = dynamic_cast<Mappable<IconButton>*>(&transportButton(c)))
+        if (mappable->onRightClick) mappable->onRightClick(at);
 }
 
 void MainComponent::redock(Dockable& d) {
@@ -123,7 +147,7 @@ void MainComponent::persistDock() {
     s.beginBatch();
     s.set("dock.rightW", rightW_);
     s.set("dock.bottomH", bottomH_);
-    s.set("dock.leftW", leftW_);
+    s.set("dock.leftW", patcherBody_.listWidth());
     auto save = [&](Dockable& d) {
         s.set("dock." + d.key + ".visible", d.toggle->getToggleState() ? 1 : 0);
         s.set("dock." + d.key + ".floated", d.floated ? 1 : 0);
@@ -138,7 +162,7 @@ void MainComponent::restoreDock() {
     auto& s = AppSettings::instance();
     rightW_ = s.getInt("dock.rightW", rightW_);
     bottomH_ = s.getInt("dock.bottomH", bottomH_);
-    leftW_ = s.getInt("dock.leftW", leftW_);
+    patcherBody_.setListWidth(s.getInt("dock.leftW", patcherBody_.listWidth()));
     auto load = [&](Dockable& d, int shownByDefault = 1) {
         d.toggle->setToggleState(s.getInt("dock." + d.key + ".visible", shownByDefault) != 0, juce::dontSendNotification);
         auto bs = s.getString("dock." + d.key + ".bounds", "");
@@ -147,6 +171,12 @@ void MainComponent::restoreDock() {
     };
     load(center_); load(right_); load(bottom_); load(left_, 0);
     updateDock();
+}
+
+void MainComponent::refreshAfterOutsideEdit() {
+    canvas_->refresh();
+    propsPane_->reload();
+    refreshTimelinePanes();
 }
 
 void MainComponent::refreshTimelinePanes() {

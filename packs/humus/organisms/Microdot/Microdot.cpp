@@ -66,7 +66,7 @@ void Microdot::process(const float* const*, int, float* const* out, int numOut,
     if (transport.playing() && !steps_.empty()) {
         const double step0 = transport.beats() * stepsPerBeat_;
         const double ticksPerStep = (double) Pattern::kTicksPerBeat / stepsPerBeat_;
-        const auto groove = swing::resolve(params, transport, (int) std::lround(ticksPerStep));
+        const auto groove = swing::resolveForSteps(params, transport, (int) std::lround(ticksPerStep));
         double next = std::ceil(step0 - 1e-9) - 1.0;
         while (nT < 32) {
             const double pos = next + swing::delaySteps(next, ticksPerStep, groove);

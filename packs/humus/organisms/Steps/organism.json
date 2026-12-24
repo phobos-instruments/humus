@@ -32,6 +32,13 @@
           "random": true
         },
         {
+          "name": "SwingTriplets",
+          "min": 0.0,
+          "max": 1.0,
+          "def": 0.0,
+          "bool": true
+        },
+        {
           "name": "Gate",
           "min": 0.05,
           "max": 1.0,
@@ -183,6 +190,134 @@
         },
         {
           "name": "Chance_16",
+          "min": 0.0,
+          "max": 100.0,
+          "def": 100.0,
+          "int": true,
+          "unit": "pct"
+        },
+        {
+          "name": "Chance_17",
+          "min": 0.0,
+          "max": 100.0,
+          "def": 100.0,
+          "int": true,
+          "unit": "pct"
+        },
+        {
+          "name": "Chance_18",
+          "min": 0.0,
+          "max": 100.0,
+          "def": 100.0,
+          "int": true,
+          "unit": "pct"
+        },
+        {
+          "name": "Chance_19",
+          "min": 0.0,
+          "max": 100.0,
+          "def": 100.0,
+          "int": true,
+          "unit": "pct"
+        },
+        {
+          "name": "Chance_20",
+          "min": 0.0,
+          "max": 100.0,
+          "def": 100.0,
+          "int": true,
+          "unit": "pct"
+        },
+        {
+          "name": "Chance_21",
+          "min": 0.0,
+          "max": 100.0,
+          "def": 100.0,
+          "int": true,
+          "unit": "pct"
+        },
+        {
+          "name": "Chance_22",
+          "min": 0.0,
+          "max": 100.0,
+          "def": 100.0,
+          "int": true,
+          "unit": "pct"
+        },
+        {
+          "name": "Chance_23",
+          "min": 0.0,
+          "max": 100.0,
+          "def": 100.0,
+          "int": true,
+          "unit": "pct"
+        },
+        {
+          "name": "Chance_24",
+          "min": 0.0,
+          "max": 100.0,
+          "def": 100.0,
+          "int": true,
+          "unit": "pct"
+        },
+        {
+          "name": "Chance_25",
+          "min": 0.0,
+          "max": 100.0,
+          "def": 100.0,
+          "int": true,
+          "unit": "pct"
+        },
+        {
+          "name": "Chance_26",
+          "min": 0.0,
+          "max": 100.0,
+          "def": 100.0,
+          "int": true,
+          "unit": "pct"
+        },
+        {
+          "name": "Chance_27",
+          "min": 0.0,
+          "max": 100.0,
+          "def": 100.0,
+          "int": true,
+          "unit": "pct"
+        },
+        {
+          "name": "Chance_28",
+          "min": 0.0,
+          "max": 100.0,
+          "def": 100.0,
+          "int": true,
+          "unit": "pct"
+        },
+        {
+          "name": "Chance_29",
+          "min": 0.0,
+          "max": 100.0,
+          "def": 100.0,
+          "int": true,
+          "unit": "pct"
+        },
+        {
+          "name": "Chance_30",
+          "min": 0.0,
+          "max": 100.0,
+          "def": 100.0,
+          "int": true,
+          "unit": "pct"
+        },
+        {
+          "name": "Chance_31",
+          "min": 0.0,
+          "max": 100.0,
+          "def": 100.0,
+          "int": true,
+          "unit": "pct"
+        },
+        {
+          "name": "Chance_32",
           "min": 0.0,
           "max": 100.0,
           "def": 100.0,

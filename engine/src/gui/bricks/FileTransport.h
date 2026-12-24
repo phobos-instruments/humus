@@ -193,6 +193,7 @@ private:
         holdNudge();
         for (const auto& [button, param] : learned_) {
             button->setMarks(paramIsControlled(host_, name_, param), host_.rollLocked(name_, param));
+            button->setLearning(host_.isLearnTarget(name_, param));
             button->setLit(host_.firedRecently(name_, param));
         }
     }

@@ -31,6 +31,28 @@
      "max": 1.0,
      "def": 1.0,
      "bool": true
+    },
+    {
+     "name": "Scaling",
+     "min": 0.0,
+     "max": 2.0,
+     "def": 0.0,
+     "enum": true
+    },
+    {
+     "name": "Resolution",
+     "min": 0.0,
+     "max": 5.0,
+     "def": 0.0,
+     "enum": true
+    },
+    {
+     "name": "ScreenSize",
+     "min": 0.0,
+     "max": 0.0,
+     "def": 0.0,
+     "isText": true,
+     "hidden": true
     }
    ]
   }

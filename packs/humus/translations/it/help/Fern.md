@@ -8,7 +8,7 @@ Body, Damp e Drive stanno dentro il loop di feedback, quindi ogni passaggio nel 
 
 **Mode** Stereo tiene ogni lato per sé. Ping-pong incrocia il feedback, così ogni ripetizione cade sul lato opposto rispetto alla precedente.
 
-**Time** Tempo di ritardo in millisecondi. Ignorato mentre Sync è attivo.
+**Time** Tempo di ritardo in millisecondi. Ignorato mentre Sync è attivo. Premi Tap a tempo con la musica e Time prende l'intervallo tra i tuoi tocchi, spegnendo Sync.
 
 **Sync** Aggancia il tempo di ritardo al transport invece che ai millisecondi.
 

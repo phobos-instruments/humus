@@ -12,6 +12,7 @@
 
 #include "core/timeline/ClipOps.h"
 #include "gui/common/Localisation.h"
+#include "gui/common/ScrollDirection.h"
 #include "gui/host/TracksHost.h"
 #include "gui/pianoroll/NoteEdit.h"
 #include "gui/tracks/CutGuide.h"
@@ -148,11 +149,12 @@ void TrackRollView::mouseMove(const juce::MouseEvent& e) {
     setMouseCursor(juce::MouseCursor::NormalCursor);
 }
 
-void TrackRollView::mouseWheelMove(const juce::MouseEvent& e, const juce::MouseWheelDetails& wheel) {
+void TrackRollView::mouseWheelMove(const juce::MouseEvent& e, const juce::MouseWheelDetails& raw) {
     if (e.mods.isCommandDown() || e.mods.isCtrlDown() || e.mods.isShiftDown()) {
-        juce::Component::mouseWheelMove(e, wheel);
+        juce::Component::mouseWheelMove(e, raw);
         return;
     }
+    const auto wheel = scrolling::oriented(raw);
     if (wheel.deltaX != 0.0f) {
         view_.scrollBeats = std::max(0.0, view_.scrollBeats
                                          - wheel.deltaX * 0.5 * (getWidth() - tracksgeo::kStripW) / view_.ppb);
@@ -160,7 +162,7 @@ void TrackRollView::mouseWheelMove(const juce::MouseEvent& e, const juce::MouseW
     }
     if (wheel.deltaY == 0.0f) return;
     if (e.mods.isAltDown()) {
-        rowH_ = juce::jlimit(3.0f, 24.0f, rowH_ * (wheel.deltaY > 0 ? 1.15f : 1.0f / 1.15f));
+        rowH_ = juce::jlimit(3.0f, 24.0f, rowH_ * (raw.deltaY > 0 ? 1.15f : 1.0f / 1.15f));
         ctx_.viewChanged();
         return;
     }

@@ -40,6 +40,8 @@ public:
     virtual void setArpStep(const std::string& name, int index, const ArpStep& s) = 0;
     virtual std::vector<bool> arpUps(const std::string& name) const = 0;
     virtual void setArpUp(const std::string& name, int index, bool up) = 0;
+    virtual void setBankSteps(const std::string& name, int bank, int steps) = 0;
+    virtual void setStepRate(const std::string& name, const std::string& resolution) = 0;
     virtual std::vector<int> stepChances(const std::string& name, int ordinal) const = 0;
     virtual void setStepChances(const std::string& name, int ordinal, const std::vector<int>& chances) = 0;
     virtual void copyParamBankTo(const std::string& name, int bank) = 0;

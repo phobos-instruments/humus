@@ -46,6 +46,7 @@ struct Block {
     int level = 0;
     bool rich = false;
     bool bullet = false;
+    juce::String mark;
 };
 
 struct LinkToken { juce::String text; bool link = false; };

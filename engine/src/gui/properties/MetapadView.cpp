@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "gui/properties/MetapadView.h"
 
+#include "gui/common/Dialogs.h"
+
 namespace hum {
 
 MetapadView::MetapadView(PropertiesHost& host)
@@ -307,7 +309,7 @@ void MetapadView::syncFromHost() {
 
 void MetapadView::confirmClear(int index) {
     const juce::String nm = nameFor(index);
-    juce::AlertWindow::showOkCancelBox(
+    dialogs::okCancel(
         juce::MessageBoxIconType::QuestionIcon, tr("metapad.delete-snapshot", "Delete snapshot"),
         nm.isEmpty() ? tr("metapad.delete-this-snapshot-question", "Delete this snapshot? Its points on the surface go with it.")
                      : tr("metapad.delete-named-snapshot-question", "Delete \"{name}\"? Its points on the surface go with it.",

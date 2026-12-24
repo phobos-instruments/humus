@@ -35,9 +35,6 @@ void EngineHost::routeLiveMidi(const juce::MidiMessage& m, int port) {
             if (port < 0 || in->liveMidiPort() == kLiveMidiAllPorts || in->liveMidiPort() == port)
                 in->pushLiveMidi(ev, port);
     const bool note = m.isNoteOn() || m.isNoteOff();
-    auto sounds = [&](const std::string& node) {
-        return !m.isNoteOn() || midiState_.silenced.count(node) == 0;
-    };
     auto thruNow = [&](const MidiState::RecordTarget& tg) {
         return tg.thru && tg.hears(port, m.getChannel()) && (tg.inlet || (playing_ && note));
     };
@@ -46,7 +43,7 @@ void EngineHost::routeLiveMidi(const juce::MidiMessage& m, int port) {
         for (const auto& tg : midiState_.recordTargets)
             if (tg.inlet && tg.hears(port, m.getChannel())) ++midiState_.keyboardHits[tg.node];
     for (const auto& tg : midiState_.recordTargets)
-        if (thruNow(tg) && sounds(tg.node))
+        if (thruNow(tg))
             for (auto& [nm, in] : namedLiveIns_)
                 if (nm == tg.node) { in->pushLiveMidi(ev); break; }
     if (!midiState_.recordTargets.empty() && playing_ && note) {
@@ -59,7 +56,7 @@ void EngineHost::routeLiveMidi(const juce::MidiMessage& m, int port) {
     for (const auto& target : liveTargets_) {
         const bool already = std::any_of(midiState_.recordTargets.begin(), midiState_.recordTargets.end(),
                                           [&](const MidiState::RecordTarget& tg) { return thruNow(tg) && tg.node == target.node; });
-        if (already || !sounds(target.node)) continue;
+        if (already) continue;
         if (port >= 0 && !target.reach.hears(port, m.getChannel())) continue;
         for (auto& [nm, in] : namedLiveIns_)
             if (nm == target.node) { in->pushLiveMidi(ev); break; }

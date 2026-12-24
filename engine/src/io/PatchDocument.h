@@ -9,6 +9,7 @@
 #include <set>
 #include <cstring>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -17,8 +18,11 @@
 #include "hum/Meter.h"
 #include "hum/Pattern.h"
 #include "hum/Transport.h"
+#include "core/annotations/Annotation.h"
+#include "core/cords/CordShape.h"
 #include "core/net/ControlShape.h"
 #include "core/params/RollScope.h"
+#include "io/SharedString.h"
 
 namespace hum::xml { class Element; }
 
@@ -88,26 +92,7 @@ struct ModControllerSource {
     double mapMin = 0.0;
     double mapMax = 1.0;
     ControlShape shape;
-};
-
-class SharedString {
-public:
-    SharedString() = default;
-    SharedString& operator=(std::string s) {
-        p_ = std::make_shared<const std::string>(std::move(s));
-        return *this;
-    }
-    bool empty() const { return p_ == nullptr || p_->empty(); }
-    const std::string& str() const {
-        static const std::string kEmpty;
-        return p_ != nullptr ? *p_ : kEmpty;
-    }
-    operator const std::string&() const { return str(); }
-    bool operator==(const SharedString& o) const { return str() == o.str(); }
-    bool operator!=(const SharedString& o) const { return !(*this == o); }
-
-private:
-    std::shared_ptr<const std::string> p_;
+    CordShape cord;
 };
 
 struct OrganismModel {
@@ -158,6 +143,7 @@ inline constexpr const char* kTrackMuteParam = "TrackMute";
 
 inline constexpr const char* kSoloParam = "Solo";
 inline constexpr const char* kArmParam = "Arm";
+inline constexpr const char* kAutomationOffParam = "Automation Off";
 
 inline constexpr const char* kRandomAction = "Random";
 inline constexpr const char* kEvolveAction = "Evolve";
@@ -168,6 +154,56 @@ inline constexpr const char* kPresetPrevAction = "Preset Prev";
 inline bool isPresetStepAction(const std::string& param) {
     return param == kPresetNextAction || param == kPresetPrevAction;
 }
+
+inline constexpr std::string_view kStepNextSuffix = " Next";
+inline constexpr std::string_view kStepPrevSuffix = " Prev";
+
+inline std::string stepAction(const std::string& param, int direction) {
+    return param + std::string(direction > 0 ? kStepNextSuffix : kStepPrevSuffix);
+}
+
+inline int stepDirectionOf(const std::string& action) {
+    auto endsWith = [&action](std::string_view suffix) {
+        return action.size() > suffix.size()
+               && std::string_view(action).substr(action.size() - suffix.size()) == suffix;
+    };
+    return endsWith(kStepNextSuffix) ? 1 : endsWith(kStepPrevSuffix) ? -1 : 0;
+}
+
+inline std::string stepBaseOf(const std::string& action) {
+    const int direction = stepDirectionOf(action);
+    if (direction == 0) return action;
+    const auto suffix = direction > 0 ? kStepNextSuffix : kStepPrevSuffix;
+    return action.substr(0, action.size() - suffix.size());
+}
+
+inline bool isBankStepAction(const std::string& param) {
+    return stepDirectionOf(param) != 0 && !isPresetStepAction(param);
+}
+
+inline constexpr std::string_view kCueActionPrefix = "Play Cue ";
+inline constexpr std::size_t kCueActionDigits = 3;
+inline constexpr int kDecimalBase = 10;
+
+inline std::string cueAction(int cue) {
+    return std::string(kCueActionPrefix) + std::to_string(cue + 1);
+}
+
+inline int cueOfAction(const std::string& param) {
+    const std::string_view text(param);
+    if (text.size() <= kCueActionPrefix.size() || text.substr(0, kCueActionPrefix.size()) != kCueActionPrefix)
+        return -1;
+    const auto digits = text.substr(kCueActionPrefix.size());
+    if (digits.size() > kCueActionDigits || digits.front() == '0') return -1;
+    int number = 0;
+    for (const char c : digits) {
+        if (c < '0' || c > '9') return -1;
+        number = number * kDecimalBase + (c - '0');
+    }
+    return number - 1;
+}
+
+inline bool isCueAction(const std::string& param) { return cueOfAction(param) >= 0; }
 
 inline constexpr const char* kPlayAction = "Play";
 inline constexpr const char* kStopAction = "Stop";
@@ -250,14 +286,20 @@ inline bool isMetapadAction(const std::string& param) {
 
 inline bool isHostSwitchTarget(const std::string& param) {
     return param == kBypassParam || param == kTrackMuteParam
-        || param == kSoloParam || param == kArmParam
+        || param == kSoloParam || param == kArmParam || param == kAutomationOffParam
         || param == kRandomAction || param == kEvolveAction || rollscope::isPodAction(param) || isPresetStepAction(param)
-        || isTransportAction(param);
+        || isBankStepAction(param) || isCueAction(param) || isTransportAction(param);
 }
 
 inline bool modelBypassed(const OrganismModel& cm) {
     for (const auto& p : cm.properties)
         if (p.name == kBypassParam) return p.value >= 0.5;
+    return false;
+}
+
+inline bool laneDrives(const OrganismModel& cm, const std::string& param) {
+    for (const auto& lane : cm.automation)
+        if (lane.propertyName == param && !lane.mute && !lane.points.empty()) return true;
     return false;
 }
 
@@ -281,6 +323,7 @@ struct ConnectionModel {
     std::string dst;
     int dstInlet = 0;
     int midiChannel = 0;
+    CordShape shape;
 };
 
 struct PerformanceBox {
@@ -362,6 +405,8 @@ struct OrganismView {
     bool editorCollapsed = false;
     bool editorFloating = false;
     int floatX = 0, floatY = 0, floatW = 0, floatH = 0;
+    bool hasFreeSpot = false;
+    int freeX = 0, freeY = 0;
 };
 
 struct AutomationView {
@@ -422,6 +467,12 @@ struct MidiModifierModel {
     bool ownAction = false;
 };
 
+struct PatcherViewModel {
+    double zoom = 1.0;
+    int left = 0;
+    int top = 0;
+};
+
 struct PatchDocumentModel {
     static constexpr int kFormatVersion = 1;
     std::string version;
@@ -438,8 +489,10 @@ struct PatchDocumentModel {
     std::vector<OrganismView> views;
     std::vector<AutomationView> automationViews;
     std::vector<PerformanceBox> perfBoxes;
+    std::vector<AnnotationModel> annotations;
     MetapadModel metapad;
     std::string notes;
+    PatcherViewModel patcherView;
 
     double masterLevel = 1.0;
     bool masterLimiter = false;

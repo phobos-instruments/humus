@@ -4,6 +4,7 @@
 #include <atomic>
 #include <memory>
 #include <string>
+#include <vector>
 
 #include <functional>
 
@@ -41,6 +42,8 @@ public:
     std::function<void(unsigned long xid, int w, int h)> onEditorCreated;
     std::function<void(int w, int h)> onSizeChanged;
     std::function<void()> onFloatClosed;
+    std::function<void(int index)> onTouched;
+    std::function<void(std::vector<std::string> labels)> onLabels;
 
     void shutdown();
 

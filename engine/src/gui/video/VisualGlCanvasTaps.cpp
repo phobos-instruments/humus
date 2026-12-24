@@ -71,8 +71,9 @@ void GlCanvas::publishTaps(const visual::Plan& p) {
         visual::Tap t;
         t.node = previewNode_;
         t.step = p.root;
-        t.w = prevW_;
-        t.h = prevH_;
+        const auto shape = VideoPreviewStore::widened({prevW_, prevH_}, store.wantedWidth(storeScope_ + previewNode_));
+        t.w = shape.first;
+        t.h = shape.second;
         t.fade = p.masterFade;
         t.everyOther = true;
         taps.push_back(std::move(t));
